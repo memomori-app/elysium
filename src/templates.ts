@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { basename, join, posix, resolve, sep } from 'node:path'
 import {
   ExecError,
@@ -8,7 +8,15 @@ import {
 } from '@memomori-app/obol'
 import { ElysiumError } from './errors.ts'
 import { packagePath } from './package-files.ts'
-import { filesUnder, type DocPage } from './site.ts'
+import type { DocPage } from './site.ts'
+import {
+  disk,
+  memory,
+  memoryPath,
+  readText,
+  type DocsFiles,
+  type Source,
+} from './source.ts'
 
 /** The values a page template can print. */
 export const PLACEHOLDERS = [
@@ -56,6 +64,8 @@ export type PageTemplatesOptions = {
   dir: string
   /** A page template, or a folder of them; default: `<dir>/_templates`. */
   template?: string
+  /** The site's files in memory, which `dir` and `template` then name. */
+  files?: DocsFiles
 }
 
 /** The name of Elysium's own page template, which every template can call. */
@@ -84,7 +94,7 @@ type Loaded = {
   shared: TemplateFile[]
 }
 
-function load(path: string, given: boolean): Loaded {
+function load(source: Source, path: string, given: boolean): Loaded {
   const loaded: Loaded = {
     from: 'elysium',
     pages: new Map(BUILT_IN.map((name) => [name, builtIn(name)])),
@@ -95,19 +105,20 @@ function load(path: string, given: boolean): Loaded {
     loaded.pages.set(name, file)
     loaded.own.push(name)
   }
-  if (!existsSync(path)) {
+  const kind = source.kind(path)
+  if (kind === undefined) {
     if (given) throw new ElysiumError(`no template file or folder ${path}`)
     return loaded
   }
-  if (!statSync(path).isDirectory()) {
+  if (kind === 'file') {
     loaded.from = 'file'
-    add('page', { name: basename(path), text: readFileSync(path, 'utf8') })
+    add('page', { name: basename(path), text: readText(source, path)! })
     return loaded
   }
   loaded.from = 'folder'
-  for (const name of filesUnder(path)) {
+  for (const name of source.list(path)) {
     if (!name.endsWith('.html')) continue
-    const file = { name, text: readFileSync(join(path, name), 'utf8') }
+    const file = { name, text: readText(source, source.join(path, name))! }
     if (posix.basename(name).startsWith('_')) loaded.shared.push(file)
     else add(name.slice(0, -'.html'.length), file)
   }
@@ -152,14 +163,19 @@ function fillHint(error: TemplateError, set: Template): string {
 export function pageTemplates({
   dir,
   template,
+  files,
 }: PageTemplatesOptions): PageTemplates {
-  const path = resolve(template ?? join(dir, '_templates'))
+  const source = files ? memory(files) : disk
+  const path = files
+    ? memoryPath(template ?? source.join(dir, '_templates'))
+    : resolve(template ?? join(dir, '_templates'))
   let loaded: Loaded | undefined
   let shared: Template | undefined
   const sets = new Map<string, { file: string; set: Template }>()
 
-  const current = () => (loaded ??= load(path, template !== undefined))
+  const current = () => (loaded ??= load(source, path, template !== undefined))
   const reload = () => {
+    source.reload?.()
     loaded = undefined
     shared = undefined
     sets.clear()
@@ -248,7 +264,7 @@ export function pageTemplates({
       return [...problems]
     },
     changed: (file) => {
-      if (file !== path && !file.startsWith(path + sep)) return false
+      if (files || (file !== path && !file.startsWith(path + sep))) return false
       reload()
       return true
     },

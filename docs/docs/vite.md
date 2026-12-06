@@ -74,10 +74,12 @@ what `startDocs` does.
 ## Custom fences
 
 ```ts
+import { base64FromUtf8 } from '@memomori-app/charon/base64'
+
 docs({
   fences: {
     chart: (block) =>
-      `<div class="chart" data-spec="${btoa(block.value)}"></div>`,
+      `<div class="chart" data-spec="${base64FromUtf8(block.value)}"></div>`,
   },
 })
 ```

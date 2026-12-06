@@ -2,11 +2,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { ElysiumError } from './errors.ts'
-import { mathStylesheetUrl } from '@memomori-app/charon/node'
 import { docsClient } from './package-files.ts'
-import { createDocs, type DocsOptions } from './build.ts'
-import { themeFiles } from './theme.ts'
-import { writeDocs } from './write.ts'
+import type { DocsOptions } from './build.ts'
+import { buildDocsWith } from './build-docs.ts'
 
 export const USAGE = `Usage: elysium build <dir> [options]
 
@@ -39,7 +37,7 @@ Build a docs site from every Markdown file under <dir>.
 
 export type BuildConfig = Omit<
   DocsOptions,
-  'dir' | 'mathStylesheet' | 'fences' | 'exclude'
+  'dir' | 'files' | 'mathStylesheet' | 'fences' | 'exclude'
 > & {
   out?: string
 }
@@ -73,19 +71,7 @@ export async function buildSite({
   client,
   exclude = [],
 }: BuildRequest) {
-  const out = resolve(config.out ?? 'site')
-  const { out: _out, ...rest } = config
-  const docs = createDocs({
-    ...rest,
-    dir,
-    mathStylesheet: mathStylesheetUrl(),
-    exclude,
-  })
-  const pages = await writeDocs(docs, {
-    out,
-    extras: themeFiles(docs.base, client()),
-  })
-  return { out, pages }
+  return buildDocsWith({ ...config, dir, exclude }, client)
 }
 
 async function buildCommand(argv: string[], io: Io): Promise<number> {
@@ -116,7 +102,8 @@ async function buildCommand(argv: string[], io: Io): Promise<number> {
     for (const key of ['out', 'template', 'assets'] as const)
       if (fromFile[key])
         fromFile[key] = resolve(dirname(configFile), fromFile[key])
-    for (const font of (fromFile.og !== true && fromFile.og?.fonts) || [])
+    const fileFonts = fromFile.og !== true && fromFile.og?.fonts
+    for (const font of Array.isArray(fileFonts) ? fileFonts : [])
       if (font.path !== undefined)
         font.path = resolve(dirname(configFile), font.path)
     const config: BuildConfig = {

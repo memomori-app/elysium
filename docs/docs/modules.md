@@ -3,8 +3,8 @@ title: Modules
 description: Every import path in the package and what it holds.
 ---
 
-`@memomori-app/elysium` holds `createDocs`, `writeDocs`, `DEFAULT_LABELS` and
-`ElysiumError`.
+`@memomori-app/elysium` holds `buildDocs`, `createDocs`, `writeDocs`,
+`themeFiles`, `DEFAULT_LABELS` and `ElysiumError`.
 Import everything else by its own path, such as `@memomori-app/elysium/vite`.
 
 | Path        | Holds                                                              |
@@ -24,21 +24,86 @@ Import everything else by its own path, such as `@memomori-app/elysium/vite`.
 Each piece has its own path, so you can build a different kind of site from
 them.
 
-`createDocs` takes the Vite plugin's options, with `base` in place of `route`.
-`dir`, `template` and `assets` resolve from `root`, the working folder unless
-you give one:
+## Build from code
+
+`buildDocs` does what `elysium build` does, in one call:
+
+```ts
+import { buildDocs } from '@memomori-app/elysium'
+
+const { out, pages } = await buildDocs({
+  dir: 'docs',
+  out: 'site',
+  name: 'Acme Docs',
+})
+```
+
+It takes the Vite plugin's options, with `base` in place of `route`, plus
+`out`, which defaults to `site`. `dir`, `out`, `template` and `assets` resolve
+from `root`, the working folder unless you give one. It checks the site first
+and throws an `ElysiumError` listing anything broken, so a broken site writes
+nothing.
+
+To serve pages yourself or write them somewhere else, take the steps apart:
 
 ```ts
 import { createDocs } from '@memomori-app/elysium/build'
 import { writeDocs } from '@memomori-app/elysium/write'
 
 const docs = createDocs({ dir: 'docs', name: 'Acme Docs' })
+await docs.page('/guide') // the HTML of one page
+await docs.file('/search-index.json') // { type, body }
 await writeDocs(docs, { out: 'site' })
 ```
 
-`writeDocs` checks the site, throws an `ElysiumError` listing anything broken,
-then writes every page and file, `_assets` included. It leaves out the default
-theme's CSS and script, which the CLI adds.
+`writeDocs` checks the site and writes every page and file, `_assets`
+included, but not the default theme's CSS and script, which `buildDocs` adds.
+`themeFiles(base)` returns those files by path, `_elysium/docs.css` and the
+rest, for a server that serves pages from `createDocs` itself.
+A file that copies one on disk, from the docs folder or `_assets`, names it in
+`source`.
+
+## Files in memory
+
+Pass `files` in place of `dir` to build a site no folder holds, such as one
+from a database or a request:
+
+```ts
+const docs = createDocs({
+  files: {
+    'index.md': '# Home\n\nSee [[Ferry]].',
+    'ferry.md': '# Ferry',
+    '_assets/boat.svg': svg,
+  },
+  updated: (path) => dates[path],
+})
+```
+
+Each key is a slash path and each value its text or bytes. The keys follow the
+folder's rules: `_assets` and `_templates` work as they do on disk, and paths
+starting with `_` or `.` are no pages. `dir`, `template` and `assets` name
+paths among the keys, so `dir: 'docs'` builds from the keys under `docs/`.
+
+Git cannot date files in memory, so give `updated` for "Last updated". Change
+the object and call `docs.invalidate()` to read it again. `buildDocs` takes
+`files` too, and still writes to `out` on disk.
+
+## Errors
+
+An `ElysiumError` is a problem in the site, such as bad frontmatter or a
+broken link. When it is in one file, `path` names it, relative to the docs
+folder, as the message does:
+
+```ts
+import { buildDocs, ElysiumError } from '@memomori-app/elysium'
+
+try {
+  await buildDocs({ dir: 'docs' })
+} catch (error) {
+  if (error instanceof ElysiumError && error.path) point(error.path)
+  throw error
+}
+```
 
 ## Stylesheets and templates
 

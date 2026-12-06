@@ -11,7 +11,7 @@ import { themeRouteOf } from './site.ts'
  * stylesheet with its imports inlined, the browser script and its fonts. The
  * fonts sit beside the stylesheet, so its font URLs are rebased to them.
  */
-export function themeFiles(
+export function builtTheme(
   base: string,
   client: string,
 ): Record<string, string | Uint8Array> {

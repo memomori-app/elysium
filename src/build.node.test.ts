@@ -14,8 +14,9 @@ import { expect, test } from 'vitest'
 import { ElysiumError } from './errors.ts'
 import { packagePath } from './package-files.ts'
 import { createDocs } from './build.ts'
+import { buildDocsWith, themeFiles } from './build-docs.ts'
 import { buildSite } from './cli.ts'
-import { loadFonts } from './og.ts'
+import { DEFAULT_CARD_FONTS, loadFonts } from './og.ts'
 
 function folder(files: Record<string, string>) {
   const dir = mkdtempSync(join(tmpdir(), 'elysium-'))
@@ -662,4 +663,183 @@ test('at names the page or file a URL asks for, however the browser writes it', 
   expect(docs.at('/docs/guide.md')).toEqual({ file: '/docs/guide.md' })
   expect(docs.at('/docs/nope')).toBeUndefined()
   expect(docs.at('/docs/%E0%A4%A')).toBeUndefined()
+})
+
+test('buildDocs writes what the CLI does, theme included, into a folder from root', async () => {
+  const root = folder({ 'docs/index.md': '# Home\n\n$x^2$' })
+  const built = await buildDocsWith(
+    { root, dir: 'docs', out: 'public' },
+    () => 'console.log("client")',
+  )
+  expect(built).toEqual({ out: join(root, 'public'), pages: 1 })
+  expect(readFileSync(join(root, 'public/_elysium/docs.js'), 'utf8')).toBe(
+    'console.log("client")',
+  )
+  expect(existsSync(join(root, 'public/_elysium/docs.css'))).toBe(true)
+  expect(readFileSync(join(root, 'public/index.html'), 'utf8')).toMatch(
+    /<link rel="stylesheet" href="https:\/\/cdn\.jsdelivr\.net\/npm\/katex@[^"]+\/katex\.min\.css">/,
+  )
+})
+
+test('an error in a page names its file in path as well as in the message', async () => {
+  const yaml = folder({
+    'index.md': '# Home',
+    'bad.md': '---\ntitle: [\n---\n',
+  })
+  const thrown = (() => {
+    try {
+      createDocs({ dir: yaml, template }).pageRoutes()
+    } catch (error) {
+      return error
+    }
+  })()
+  expect(thrown).toBeInstanceOf(ElysiumError)
+  expect(thrown).toMatchObject({ path: 'bad.md' })
+  expect((thrown as Error).message).toMatch(/^bad\.md: /)
+
+  const outside = folder({
+    'index.md': '# Home',
+    'guide/x.md': '![x](../../s.png)',
+  })
+  const error = await createDocs({ dir: outside, template })
+    .page('/guide/x')
+    .catch((error: unknown) => error)
+  expect(error).toMatchObject({ name: 'ElysiumError', path: 'guide/x.md' })
+})
+
+test('a file says which file on disk it copies, and one Elysium makes says none', async () => {
+  const dir = folder({
+    'index.md': '# Home',
+    'logo.svg': '<svg/>',
+    '_assets/boat.svg': '<svg/>',
+  })
+  const docs = createDocs({ dir, template })
+  expect((await docs.file('/logo.svg'))!.source).toBe(join(dir, 'logo.svg'))
+  expect((await docs.file('/_assets/boat.svg'))!.source).toBe(
+    join(dir, '_assets/boat.svg'),
+  )
+  expect((await docs.file('/index.md'))!.source).toBeUndefined()
+})
+
+test('og fonts can be picked per card, from what the card says', async () => {
+  const font = (name: string) =>
+    createRequire(import.meta.url).resolve(`katex/dist/fonts/${name}`)
+  const dir = folder({
+    'index.md': '# Home',
+    'ferry.md': '---\ndescription: Boats.\n---\n# Ferry',
+  })
+  const asked: string[] = []
+  const docs = createDocs({
+    dir,
+    template,
+    siteUrl: 'https://x.dev',
+    og: {
+      fonts: (card) => {
+        asked.push(`${card.title}: ${card.description}`)
+        return [{ path: font('KaTeX_Main-Regular.ttf') }]
+      },
+    },
+  })
+  const card = (await docs.file('/ferry/og.png'))!
+  expect(Buffer.from(card.body).subarray(1, 4).toString()).toBe('PNG')
+  expect(asked).toEqual(['Ferry: Boats.'])
+})
+
+test('a site builds from files in memory as it does from a folder', async () => {
+  const files: Record<string, string | Uint8Array> = {
+    'index.md':
+      '# Home\n\nSee [[Ferry]] and ![Boat](_assets/boat.svg).\n\n![[fare]]',
+    'river/ferry.md':
+      '---\ndescription: Boats.\n---\n# Ferry\n\n## Fares\n\n![Map](map.png)',
+    'river/map.png': new Uint8Array([137, 80, 78, 71]),
+    '_assets/boat.svg': '<svg/>',
+    '_assets/fare.md': 'Three coins.',
+    '_drafts/wip.md': '# Not yet',
+    '_templates/page.html': '<main>{{.title}} {{.updated}}{{.content}}</main>',
+  }
+  const docs = createDocs({
+    files,
+    updated: (path) => (path === 'index.md' ? '2026-12-01' : undefined),
+  })
+  expect(docs.pageRoutes()).toEqual(['/', '/river/ferry'])
+  const home = (await docs.page('/'))!
+  expect(home).toMatch(/^<main>Home <p class="elysium-updated">/)
+  expect(home).toContain('<a href="/river/ferry" class="wiki-link"')
+  expect(home).toContain('<img alt="Boat" src="/_assets/boat.svg">')
+  expect(home).toContain('Three coins.')
+  expect(await docs.page('/river/ferry')).toContain(
+    '<img alt="Map" src="/river/map.png">',
+  )
+  expect(docs.fileRoutes()).toContain('/river/map.png')
+  expect(await docs.file('/river/map.png')).toEqual({
+    type: 'image/png',
+    body: files['river/map.png'],
+    source: 'river/map.png',
+  })
+  expect((await docs.file('/_assets/boat.svg'))!.source).toBe(
+    '_assets/boat.svg',
+  )
+  expect(await docs.check()).toEqual([])
+  expect(docs.inputs()).toEqual([])
+  expect(docs.changed('/anything')).toBe(false)
+
+  files['river/ferry.md'] = '# Ferry boat'
+  docs.invalidate()
+  expect(docs.site().pages.get('river/ferry')!.title).toBe('Ferry boat')
+})
+
+test('files in memory can hold the docs in a folder, and nothing climbs out of it', async () => {
+  const docs = createDocs({
+    dir: 'docs',
+    files: {
+      'docs/index.md': '# Home\n\n![x](../secret.png)',
+      'secret.png': 'png',
+      'README.md': '# Elsewhere',
+    },
+  })
+  expect(docs.pageRoutes()).toEqual(['/'])
+  await expect(docs.page('/')).rejects.toThrow(
+    'index.md: image ../secret.png is outside the docs folder',
+  )
+  expect(() => createDocs({ dir: 'gone', files: {} }).pageRoutes()).toThrow(
+    'no folder gone in files',
+  )
+  expect(() => createDocs({}).pageRoutes()).toThrow('give a dir or files')
+})
+
+test('a heading with & shows escaped once in both contents lists', async () => {
+  const docs = createDocs({
+    files: { 'index.md': '# Home\n\n## Fares & hours\n\n## Stops\n\n## Boats' },
+  })
+  const home = (await docs.page('/'))!
+  expect(home).toContain(
+    '<a href="#fares-hours" data-elysium-spy>Fares &amp; hours</a>',
+  )
+  expect(home).toContain('<a href="#fares-hours">Fares &amp; hours</a>')
+  expect(home).not.toContain('&amp;amp;')
+})
+
+test('themeFiles holds the theme buildDocs writes, under the base', () => {
+  const files = themeFiles('/docs/')
+  expect(Object.keys(files)).toEqual(
+    expect.arrayContaining(['docs/_elysium/docs.css', 'docs/_elysium/docs.js']),
+  )
+  expect(
+    Object.keys(files).some((path) =>
+      /^docs\/_elysium\/fonts\/.+\.woff2$/.test(path),
+    ),
+  ).toBe(true)
+  expect(files['docs/_elysium/docs.css']).toContain("url('./fonts/")
+})
+
+test('cards for pages in memory still read their fonts from disk', async () => {
+  const docs = createDocs({
+    files: { 'index.md': '# Home' },
+    siteUrl: 'https://x.dev',
+    og: { fonts: () => DEFAULT_CARD_FONTS },
+  })
+  const card = (await docs.file('/og.png'))!
+  expect(Buffer.from(card.body).subarray(1, 4).toString()).toBe('PNG')
+  const plain = createDocs({ files: { 'index.md': '# Home' }, og: true })
+  expect((await plain.file('/og.png'))!.type).toBe('image/png')
 })

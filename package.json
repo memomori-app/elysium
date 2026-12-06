@@ -123,7 +123,7 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
   },
   "dependencies": {
-    "@memomori-app/charon": "^2.0.0",
+    "@memomori-app/charon": "^3.0.0",
     "@memomori-app/obol": "^1.1.1",
     "entities": "^4.5.0",
     "minisearch": "^7.2.0"

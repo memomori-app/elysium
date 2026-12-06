@@ -61,6 +61,7 @@ test('a page lists its contents only from three second-level headings up', () =>
       level: 2,
       id: `h${i}`,
       text: `H${i}`,
+      html: `H${i}`,
     }))
   expect(contentsAsideHtml(headings(2), labels)).toBe(
     '<div class="elysium-contents-empty"></div>',

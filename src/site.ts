@@ -1,12 +1,20 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, resolve, sep } from 'node:path'
+import { readdirSync } from 'node:fs'
+import { join, posix, relative, resolve, sep } from 'node:path'
 import { CharonError } from '@memomori-app/charon/errors'
 import { ElysiumError } from './errors.ts'
 import {
   frontmatterFields,
-  parseFrontmatter,
+  findFrontmatter,
   textField as text,
 } from '@memomori-app/charon/frontmatter'
+import {
+  disk,
+  memory,
+  memoryPath,
+  readText,
+  type DocsFiles,
+  type Source,
+} from './source.ts'
 
 export type Section = { title: string; pages: string[] }
 
@@ -37,7 +45,10 @@ export type Site = {
 }
 
 export type SiteOptions = {
-  dir: string
+  /** The docs folder on disk, or in `files`, where it defaults to the top. */
+  dir?: string
+  /** The site's files in memory, by slash path, in place of a folder on disk. */
+  files?: DocsFiles
   base?: string
   sections?: Section[]
   exclude?: string[]
@@ -82,13 +93,16 @@ function humanize(name: string): string {
 }
 
 export function parsePage(source: string, file: string, slug: string): DocPage {
-  const frontmatter = parseFrontmatter(source)
+  const frontmatter = findFrontmatter(source)
   let fields: Record<string, unknown>
   try {
     fields = frontmatterFields(source)
   } catch (error) {
     if (!(error instanceof CharonError)) throw error
-    throw new ElysiumError(`${file}: ${error.message}`, { cause: error })
+    throw new ElysiumError(`${file}: ${error.message}`, {
+      cause: error,
+      path: file,
+    })
   }
   let body = frontmatter
     ? source
@@ -135,26 +149,6 @@ export function filesUnder(dir: string): string[] {
     .sort()
 }
 
-function folderFiles(dir: string, exclude: string[]): string[] {
-  const found: string[] = []
-  const walk = (at: string) => {
-    for (const name of readdirSync(at).sort()) {
-      if (
-        name.startsWith('.') ||
-        name.startsWith('_') ||
-        name === 'node_modules'
-      )
-        continue
-      const path = join(at, name)
-      if (exclude.includes(path)) continue
-      if (statSync(path).isDirectory()) walk(path)
-      else found.push(path)
-    }
-  }
-  walk(dir)
-  return found
-}
-
 function defaultSections(pages: Map<string, DocPage>): Section[] {
   const slugs = [...pages.keys()]
   const keyOf = (slug: string) => {
@@ -182,21 +176,46 @@ function defaultSections(pages: Map<string, DocPage>): Section[] {
   }))
 }
 
-export function loadSite({
-  dir,
-  base = '',
-  sections,
-  exclude = [],
-}: SiteOptions): Site {
-  const root = resolve(dir)
-  if (!existsSync(root)) throw new ElysiumError(`no folder ${dir}`)
+/** Folders and files a site leaves out: drafts in `_`, and node_modules. */
+function leftOut(name: string): boolean {
+  return name.startsWith('_') || name === 'node_modules'
+}
+
+export function loadSite({ dir, files, ...options }: SiteOptions): Site {
+  if (files) return loadSiteFrom(memory(files), { dir: dir ?? '', ...options })
+  if (dir === undefined) throw new ElysiumError('give a dir or files')
+  return loadSiteFrom(disk, { dir, ...options })
+}
+
+/** `loadSite`, reading from `source`; Elysium's own. */
+export function loadSiteFrom(
+  source: Source,
+  { dir, base = '', sections, exclude = [] }: SiteOptions & { dir: string },
+): Site {
+  const at = source.memory ? memoryPath : (path: string) => resolve(path)
+  const root = at(dir)
+  const shown = source.memory && !root ? 'files' : dir
+  if (source.kind(root) !== 'folder')
+    throw new ElysiumError(
+      !source.memory
+        ? `no folder ${dir}`
+        : root
+          ? `no folder ${dir} in files`
+          : 'no files',
+    )
+  const excluded = new Set(
+    exclude.flatMap((path) => source.within(root, at(path)) ?? []),
+  )
+  const found = source
+    .list(
+      root,
+      (folder) => leftOut(posix.basename(folder)) || excluded.has(folder),
+    )
+    .filter((path) => !leftOut(posix.basename(path)) && !excluded.has(path))
   const pages = new Map<string, DocPage>()
   const files: string[] = []
-  for (const file of folderFiles(
-    root,
-    exclude.map((path) => resolve(path)),
-  )) {
-    const path = relativePath(root, file)
+  for (const path of found) {
+    const file = source.join(root, path)
     if (!file.endsWith('.md')) {
       files.push(path)
       continue
@@ -206,16 +225,18 @@ export function loadSite({
     if (taken)
       throw new ElysiumError(
         `${taken.path} and ${path} are both "${routeOf(base, slug)}"`,
+        { path },
       )
-    const page = parsePage(readFileSync(file, 'utf8'), path, slug)
+    const page = parsePage(readText(source, file)!, path, slug)
     if (!page.draft) pages.set(slug, { ...page, file })
   }
-  if (!pages.size) throw new ElysiumError(`no Markdown files in ${dir}`)
+  if (!pages.size) throw new ElysiumError(`no Markdown files in ${shown}`)
   const listed = new Map([...pages].filter(([, page]) => !page.hidden))
   const chosen = sections ?? defaultSections(listed)
   const order = chosen.flatMap((section) => section.pages)
   for (const slug of order) {
-    if (!pages.has(slug)) throw new ElysiumError(`no page "${slug}" in ${dir}`)
+    if (!pages.has(slug))
+      throw new ElysiumError(`no page "${slug}" in ${shown}`)
     if (pages.get(slug)!.hidden)
       throw new ElysiumError(`"${slug}" is hidden, so it cannot be in sections`)
   }

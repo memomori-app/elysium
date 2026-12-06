@@ -15,8 +15,14 @@ type LoadedFont = {
   style: 'normal' | 'italic'
 }
 
+/**
+ * The fonts to draw cards in, or a function that picks them for each card,
+ * such as one that adds a CJK font only to cards whose text needs it.
+ */
+export type OgFonts = OgFont[] | ((card: OgCard) => OgFont[])
+
 export type OgOptions = {
-  fonts?: OgFont[]
+  fonts?: OgFonts
   background?: string
   foreground?: string
   muted?: string
@@ -87,7 +93,9 @@ async function renderers() {
 
 export async function ogImage(card: OgCard, options: OgOptions) {
   const { satori, renderAsync } = await renderers()
-  const fonts = loadFonts(options.fonts)
+  const fonts = loadFonts(
+    typeof options.fonts === 'function' ? options.fonts(card) : options.fonts,
+  )
   const {
     background = '#0a0a0a',
     foreground = '#f5f5f5',

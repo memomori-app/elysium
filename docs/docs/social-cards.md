@@ -93,14 +93,41 @@ Leave out `fonts` to keep JetBrains Mono and change only the colors.
 - The shipped JetBrains Mono covers Latin only. For titles in other scripts,
   pass a font that has them.
 
+From code, `fonts` can also be a function that gets each card's `name`,
+`title`, `description` and `address`, and returns its fonts. Use it to load a
+large font only for the cards that need it:
+
+```ts
+import { readFileSync } from 'node:fs'
+import { DEFAULT_CARD_FONTS, type OgFont } from '@memomori-app/elysium/og'
+
+const japanese: OgFont = {
+  name: 'Noto Sans JP',
+  weight: 400,
+  data: readFileSync('fonts/noto-sans-jp-400.woff'),
+}
+
+docs({
+  og: {
+    fonts: (card) =>
+      /\p{Script=Han}/u.test(card.title + card.description)
+        ? [...DEFAULT_CARD_FONTS, japanese]
+        : DEFAULT_CARD_FONTS,
+  },
+})
+```
+
+Elysium reads a font's `path` for each card it draws, so give `data` when many
+cards share a large font.
+
 ## Options
 
-| Key          | Sets                 | Default        |
-| ------------ | -------------------- | -------------- |
-| `fonts`      | the fonts            | JetBrains Mono |
-| `background` | the background       | `#0a0a0a`      |
-| `foreground` | the title            | `#f5f5f5`      |
-| `muted`      | the rest of the text | `#8a8a8a`      |
+| Key          | Sets                                 | Default        |
+| ------------ | ------------------------------------ | -------------- |
+| `fonts`      | the fonts, or a function of the card | JetBrains Mono |
+| `background` | the background                       | `#0a0a0a`      |
+| `foreground` | the title                            | `#f5f5f5`      |
+| `muted`      | the rest of the text                 | `#8a8a8a`      |
 
 ## In your template
 

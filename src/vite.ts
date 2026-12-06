@@ -8,7 +8,7 @@ import { themeSources } from './theme.ts'
 
 export type DocsPluginOptions = Omit<
   DocsOptions,
-  'dir' | 'base' | 'mathStylesheet' | 'exclude'
+  'dir' | 'files' | 'base' | 'mathStylesheet' | 'exclude'
 > & {
   /** The content folder, from the Vite root; default: `docs`. */
   dir?: string

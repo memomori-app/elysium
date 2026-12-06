@@ -1,18 +1,22 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { isAbsolute, join, posix, relative, resolve, sep } from 'node:path'
+import { posix, resolve, sep } from 'node:path'
 import { folderImages } from '@memomori-app/charon/assets'
 import type { DiagramOptions } from '@memomori-app/charon/diagrams'
 import { contentsHtml } from '@memomori-app/charon/contents'
 import { ElysiumError } from './errors.ts'
 import { escapeHtml } from '@memomori-app/charon/html'
 import type { Heading } from '@memomori-app/charon/heading-links'
-import { assetFolder } from '@memomori-app/charon/node'
 import { createRenderer } from '@memomori-app/charon/parser'
 import type { Fences } from '@memomori-app/charon/render-code'
 import { renderStaticPage } from '@memomori-app/charon/static-page'
 import { extractToc } from '@memomori-app/charon/toc'
 import { DEFAULT_LABELS, fillLabel, type Labels } from './labels.ts'
-import { loadFonts, ogImage, type OgOptions } from './og.ts'
+import {
+  loadFonts,
+  ogImage,
+  type OgCard,
+  type OgFont,
+  type OgOptions,
+} from './og.ts'
 import {
   brokenLinks,
   llmsIndex,
@@ -37,14 +41,20 @@ import {
   fileRouteOf,
   siteBase,
   imageRouteOf,
-  loadSite,
   markdownRouteOf,
-  filesUnder,
   routeOf,
   type Section,
   type Site,
 } from './site.ts'
 import { gitDates, type PageDates } from './dates.ts'
+import {
+  disk,
+  memory,
+  memoryPath,
+  sourceAssets,
+  type DocsFiles,
+} from './source.ts'
+import { loadSiteFrom } from './site.ts'
 import { pageTemplates, type Placeholder } from './templates.ts'
 
 type Target =
@@ -63,12 +73,24 @@ type Index = {
   files: Set<string>
 }
 
+export type { DocsFiles } from './source.ts'
+
 export type DocsFont = { family?: string; stylesheet?: string }
 
 export type DocsOptions = {
   /** The folder relative paths resolve from; default: the working folder. */
   root?: string
-  dir: string
+  /**
+   * The docs folder. With `files`, a folder in them; default: their top.
+   * Without, a folder on disk, and required.
+   */
+  dir?: string
+  /**
+   * The site's files in memory, by slash path, such as
+   * `{ 'index.md': '# Home', '_assets/boat.svg': svg }`, in place of a folder
+   * on disk. `dir`, `template` and `assets` then name paths in them.
+   */
+  files?: DocsFiles
   /**
    * A page template, or a folder of them that pages pick from; default:
    * `<dir>/_templates` if it exists, else Elysium's own.
@@ -97,7 +119,17 @@ export type DocsOptions = {
   updated?: (path: string) => string | undefined
 }
 
-export type DocsFile = { type: string; body: string | Uint8Array }
+export type DocsFile = {
+  /** The Content-Type to serve it with. */
+  type: string
+  body: string | Uint8Array
+  /**
+   * Where the file it copies as is came from, for the docs folder's own files
+   * and assets: its absolute path on disk, or its path in `files`. None for a
+   * file Elysium makes, such as the search index.
+   */
+  source?: string
+}
 
 /** What a URL names: a page by its route, or a file by its route. */
 export type Served = { page: string } | { file: string }
@@ -111,7 +143,38 @@ type Rendered = {
   broken: string[]
 }
 
-export type Docs = ReturnType<typeof createDocs>
+/** A docs site, read from its folder when first asked and kept until it changes. */
+export interface Docs {
+  /** The URL path the site lives under, such as `/docs`, or empty. */
+  readonly base: string
+  /** The pages, their order and the sections of the sidebar. */
+  site(): Site
+  /** The route of every page, such as `/docs/guide`. */
+  pageRoutes(): string[]
+  /** The route of every file: Markdown copies, search, assets and the rest. */
+  fileRoutes(): string[]
+  /**
+   * The page or file the site serves at `url`, a path as a browser asks for
+   * it: percent-encoded or not, with a query, a hash, a trailing slash or
+   * `/index.html`.
+   */
+  at(url: string): Served | undefined
+  /** The HTML of the page at `route`, or none when no page has it. */
+  page(route: string): Promise<string | undefined>
+  /** The file at `route`, or none when no file has it. */
+  file(route: string): Promise<DocsFile | undefined>
+  /** Every broken link, embed, image and template problem, one per line. */
+  check(): Promise<string[]>
+  /** Reads the whole site again next time. */
+  invalidate(): void
+  /** The files and folders the site is built from, for a watcher. */
+  inputs(): string[]
+  /**
+   * Drops what `file` changed, keeping the rendered pages when only a
+   * template did. False when the site does not read `file`.
+   */
+  changed(file: string): boolean
+}
 
 function fontHead({ family, stylesheet }: DocsFont = {}): string {
   const link = stylesheet
@@ -180,9 +243,13 @@ function typeOf(name: string): string {
   )
 }
 
-export function createDocs(options: DocsOptions) {
-  const fromRoot = (path: string) => resolve(options.root ?? '', path)
-  const dir = fromRoot(options.dir)
+export function createDocs(options: DocsOptions): Docs {
+  const source = options.files ? memory(options.files) : disk
+  const fromRoot = (path: string) =>
+    source.memory ? memoryPath(path) : resolve(options.root ?? '', path)
+  if (options.dir === undefined && !source.memory)
+    throw new ElysiumError('give a dir or files')
+  const dir = fromRoot(options.dir ?? '')
   const base = siteBase(options.base)
   const name = options.name ?? 'Docs'
   const siteUrl = (options.siteUrl ?? '').replace(/\/+$/, '')
@@ -192,23 +259,29 @@ export function createDocs(options: DocsOptions) {
   const renderer = createRenderer({ fences: options.fences })
   const assetsDir = options.assets
     ? fromRoot(options.assets)
-    : join(dir, '_assets')
+    : source.join(dir, '_assets')
   const template = options.template && fromRoot(options.template)
-  const dates: PageDates = options.updated ?? gitDates(dir)
-  const templates = pageTemplates({ dir, template })
+  const dates: PageDates =
+    options.updated ?? (source.memory ? () => undefined : gitDates(dir))
+  const templates = pageTemplates({ dir, template, files: options.files })
   const sources = [options.assets && assetsDir, template].filter(
     (path) => path !== undefined,
   )
-  const assets = assetFolder(assetsDir, fileRouteOf(base, '_assets'))
+  const assets = sourceAssets(source, assetsDir, fileRouteOf(base, '_assets'))
   const inAssets = folderImages(assets)
   const ogOptions = options.og === true ? {} : options.og
+  // Fonts sit on disk even when the pages are in memory.
+  const fontFromRoot = (font: OgFont): OgFont =>
+    font.path === undefined
+      ? font
+      : { ...font, path: resolve(options.root ?? '', font.path) }
+  const ogFonts = ogOptions?.fonts
   const og = ogOptions && {
     ...ogOptions,
-    fonts: loadFonts(
-      ogOptions.fonts?.map((font) =>
-        font.path === undefined ? font : { ...font, path: fromRoot(font.path) },
-      ),
-    ),
+    fonts:
+      typeof ogFonts === 'function'
+        ? (card: OgCard) => ogFonts(card).map(fontFromRoot)
+        : loadFonts(ogFonts?.map(fontFromRoot)),
   }
   let index: Index | undefined
   const rendered = new Map<string, Promise<Rendered>>()
@@ -257,17 +330,17 @@ export function createDocs(options: DocsOptions) {
   }
 
   const assetFiles = (): string[] => {
-    if (!existsSync(assetsDir)) {
+    if (source.kind(assetsDir) !== 'folder') {
       if (options.assets !== undefined)
         throw new ElysiumError(`no folder ${options.assets}`)
       return []
     }
-    return filesUnder(assetsDir)
+    return source.list(assetsDir)
   }
 
   const current = () =>
     (index ??= indexOf(
-      loadSite({
+      loadSiteFrom(source, {
         dir,
         base,
         sections: options.sections,
@@ -297,9 +370,8 @@ export function createDocs(options: DocsOptions) {
         const target = posix.normalize(
           posix.join(from, decodeURIComponent(raw)),
         )
-        const asset = relative(assetsDir, join(dir, target))
-        if (!asset.startsWith('..') && !isAbsolute(asset)) {
-          const name = asset.split(sep).join('/')
+        const name = source.within(assetsDir, source.join(dir, target))
+        if (name !== undefined) {
           return assets.has(name)
             ? encodeURI(`${assets.url}/${name}`)
             : undefined
@@ -354,7 +426,10 @@ export function createDocs(options: DocsOptions) {
             links: pageLinks,
           })
         } catch (error) {
-          throw new ElysiumError(`${doc.path}: ${(error as Error).message}`)
+          throw new ElysiumError(`${doc.path}: ${(error as Error).message}`, {
+            cause: error,
+            path: doc.path,
+          })
         }
         const { html, searchHtml, headings, broken } = result
         const minHeadings = options.contents?.minHeadings
@@ -465,6 +540,7 @@ export function createDocs(options: DocsOptions) {
 
   const invalidate = () => {
     index = undefined
+    source.reload?.()
     templates.reload()
     rendered.clear()
     dates.reload?.()
@@ -541,25 +617,22 @@ export function createDocs(options: DocsOptions) {
         }
       }
       case 'own':
+      case 'asset': {
+        const path = source.join(
+          target.kind === 'own' ? dir : assetsDir,
+          target.path,
+        )
         return {
           type: typeOf(target.path),
-          body: readFileSync(join(dir, target.path)),
+          body: source.read(path)!,
+          source: path,
         }
-      case 'asset':
-        return {
-          type: typeOf(target.path),
-          body: readFileSync(join(assetsDir, target.path)),
-        }
+      }
     }
   }
 
   const fileRoutes = () => [...current().fileOfRoute.keys()]
 
-  /**
-   * The page or file the site serves at `url`, a path as a browser asks for
-   * it: percent-encoded or not, with a query, a hash, a trailing slash or
-   * `/index.html`.
-   */
   const at = (url: string): Served | undefined => {
     const { pageOfRoute, fileOfRoute } = current()
     const path = url.split(/[?#]/)[0]!
@@ -597,7 +670,6 @@ export function createDocs(options: DocsOptions) {
   }
 
   return {
-    /** The URL path the site lives under, such as `/docs`, or empty. */
     base,
     site: () => current().site,
     pageRoutes: () => [...current().pageOfRoute.keys()],
@@ -607,13 +679,9 @@ export function createDocs(options: DocsOptions) {
     file,
     check,
     invalidate,
-    /** The files and folders the site is built from. */
-    inputs: () => [dir, ...sources],
-    /**
-     * Drops what `file` changed, keeping the rendered pages when only a
-     * template did. False when the site does not read `file`.
-     */
+    inputs: () => (source.memory ? [] : [dir, ...sources]),
     changed: (file: string): boolean => {
+      if (source.memory) return false
       if (templates.changed(file)) return true
       if (!within(file, dir) && !within(file, assetsDir)) return false
       invalidate()
