@@ -8,6 +8,8 @@
   text-transform: uppercase;
 }
 
+/* Lists of links: the menu, the nav and "On this page". */
+
 :is(.elysium-menu, .elysium-nav, .elysium-contents) :is(ul, li) {
   margin: 0;
   padding: 0;
@@ -18,13 +20,20 @@
 .elysium-step {
   color: inherit;
   text-decoration: none;
-  transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 150ms;
 }
 
 :is(.elysium-menu, .elysium-nav) a[aria-current='page'],
 .elysium-contents a[aria-current] {
   font-weight: 500;
   color: var(--charon-headings);
+}
+
+/* Narrow screens: search and a menu above the page. */
+
+.elysium-phone {
+  display: grid;
+  gap: 1rem;
 }
 
 .elysium-menu {
@@ -39,28 +48,22 @@
 }
 
 .elysium-menu nav {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 1.5rem;
   padding-top: 1rem;
 }
 
+/* Wide screens: the nav and "On this page" beside the article. Their padding
+   mirrors, so both sit the same distance from the article and the edges. */
+
 .elysium-nav,
-.elysium-contents-aside {
+.elysium-contents {
   position: sticky;
   top: 2rem;
   display: none;
   max-height: calc(100dvh - 4rem);
-  align-self: flex-start;
+  align-self: start;
   color: var(--charon-captions);
-}
-
-.elysium-contents-aside,
-.elysium-nav-pages {
-  margin-inline: -0.25rem;
-  padding-inline: 0.25rem;
-  padding-bottom: 0.25rem;
-  overflow-y: auto;
 }
 
 .elysium-nav {
@@ -69,32 +72,53 @@
   padding-inline: 0.75rem 3.25rem;
 }
 
-/* The nav's padding mirrored, plus the 0.25rem its negative margin takes back,
-   so both panels sit the same distance from the article and the page's edges. */
-.elysium-contents-aside {
-  padding-inline: 3.5rem 1rem;
-}
-
+/* The negative margin gives focus rings room the scroll box would clip. */
 .elysium-nav-pages {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 2rem;
   min-height: 0;
-  margin-top: -0.25rem;
-  padding-top: 0.25rem;
+  margin: -0.25rem -0.25rem 0;
+  padding: 0.25rem;
+  overflow-y: auto;
 }
 
 .elysium-nav-group {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 0.5rem;
 }
 
 .elysium-nav-group ul {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 0.375rem;
 }
+
+.elysium-contents {
+  padding: 0 0.75rem 0.25rem 3.25rem;
+  overflow-y: auto;
+}
+
+.elysium-contents .elysium-label {
+  margin-bottom: 0.5rem;
+}
+
+.elysium-contents > ul {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.elysium-contents ul ul {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 0.375rem;
+  border-left: 1px solid var(--charon-hr);
+  padding-left: 0.75rem;
+}
+
+.elysium-contents-empty {
+  display: none;
+}
+
+/* The article: its title row, last update, and previous and next. */
 
 .elysium-title {
   display: flex;
@@ -121,11 +145,7 @@
   font-size: 0.75rem;
   color: var(--charon-body);
   text-decoration: none;
-  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.elysium-markdown:hover {
-  background: var(--charon-code-inline-background);
+  transition: background-color 150ms;
 }
 
 .elysium-updated {
@@ -144,15 +164,14 @@
 }
 
 .elysium-step {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
+  justify-items: start;
   gap: 0.25rem;
   color: var(--charon-captions);
 }
 
 .elysium-step[data-elysium-step='next'] {
-  align-items: flex-end;
+  justify-items: end;
   text-align: right;
 }
 
@@ -161,34 +180,7 @@
   color: var(--charon-headings);
 }
 
-.elysium-contents .elysium-label {
-  margin-bottom: 0.5rem;
-}
-
-.elysium-contents-empty {
-  display: none;
-}
-
-.elysium-contents-aside > ul {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.elysium-contents-aside > ul ul {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  margin-top: 0.375rem;
-  border-left: 1px solid var(--charon-hr);
-  padding-left: 0.75rem;
-}
-
-.elysium-phone {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
+/* The search button, and the keys it and the dialog show. */
 
 .elysium-search-button {
   display: flex;
@@ -205,8 +197,8 @@
   background: none;
   cursor: pointer;
   transition:
-    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    color 150ms,
+    background-color 150ms;
 }
 
 .elysium-search-button span {
@@ -214,11 +206,7 @@
   text-align: left;
 }
 
-.elysium-search kbd,
-.elysium-search-button kbd {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+:is(.elysium-search, .elysium-search-button) kbd {
   min-width: 1.5rem;
   border: 1px solid var(--charon-hr);
   border-radius: 0.25rem;
@@ -226,17 +214,23 @@
   font: inherit;
   font-size: 0.75rem;
   line-height: 1rem;
+  text-align: center;
   color: var(--charon-captions);
   background: var(--charon-code-inline-background);
 }
 
 .elysium-search-button kbd {
   min-width: 0;
-  padding: 0 0.3125rem;
+  padding-block: 0;
+  padding-inline: 0.3125rem;
   font-size: 0.6875rem;
 }
 
+/* The search dialog. */
+
 .elysium-search {
+  --_faint: var(--elysium-faint, var(--charon-captions));
+  flex-direction: column;
   width: min(42rem, calc(100vw - 2rem));
   max-height: 70vh;
   margin: 1rem auto auto;
@@ -250,34 +244,32 @@
     0 20px 25px -5px rgb(0 0 0 / 0.1),
     0 8px 10px -6px rgb(0 0 0 / 0.1);
   outline: none;
-  opacity: 0;
-  scale: 0.98;
-  transition:
-    opacity 200ms cubic-bezier(0.4, 0, 0.2, 1),
-    scale 200ms cubic-bezier(0.4, 0, 0.2, 1),
-    overlay 200ms allow-discrete,
-    display 200ms allow-discrete;
 }
 
 .elysium-search[open] {
   display: flex;
-  flex-direction: column;
-  opacity: 1;
-  scale: 1;
+}
+
+.elysium-search,
+.elysium-search::backdrop {
+  transition-property: opacity, scale, overlay, display;
+  transition-duration: 200ms;
+  transition-behavior: allow-discrete;
 }
 
 .elysium-search::backdrop {
   background: rgb(23 23 23 / 0.25);
   backdrop-filter: blur(2px);
-  opacity: 0;
-  transition:
-    opacity 200ms cubic-bezier(0.4, 0, 0.2, 1),
-    overlay 200ms allow-discrete,
-    display 200ms allow-discrete;
 }
 
-.elysium-search[open]::backdrop {
-  opacity: 1;
+/* Fade in from these when the dialog opens, and back to them when it closes. */
+.elysium-search:not([open]) {
+  opacity: 0;
+  scale: 0.98;
+}
+
+.elysium-search:not([open])::backdrop {
+  opacity: 0;
 }
 
 @starting-style {
@@ -293,7 +285,6 @@
 
 .elysium-search-field {
   display: flex;
-  flex: none;
   align-items: center;
   gap: 0.75rem;
   height: 3.5rem;
@@ -304,17 +295,16 @@
 .elysium-search-icon,
 .elysium-search-kind {
   display: flex;
-  flex: none;
-  color: var(--elysium-faint, var(--charon-captions));
+  color: var(--_faint);
 }
 
-.elysium-search-icon svg:last-child,
-.elysium-search[data-loading] .elysium-search-icon svg:first-child {
+/* The icon is a magnifier, and a spinner while results load. */
+.elysium-search:not([data-loading]) .elysium-search-icon > :last-child,
+.elysium-search[data-loading] .elysium-search-icon > :first-child {
   display: none;
 }
 
-.elysium-search[data-loading] .elysium-search-icon svg:last-child {
-  display: block;
+.elysium-search-icon > :last-child {
   animation: elysium-search-spin 1s linear infinite;
 }
 
@@ -333,13 +323,13 @@
   font-size: 1rem;
   line-height: 1.5rem;
   font-variant-ligatures: none;
-  color: var(--charon-headings);
+  color: inherit;
   background: none;
   outline: none;
 }
 
 .elysium-search input::placeholder {
-  color: var(--elysium-faint, var(--charon-captions));
+  color: var(--_faint);
 }
 
 .elysium-search-list {
@@ -356,10 +346,15 @@
   display: none;
 }
 
-.elysium-search-group {
-  display: flex;
+.elysium-search :is(.elysium-search-field, .elysium-search-footer),
+.elysium-search-list > *,
+.elysium-search-icon,
+.elysium-search-kind {
   flex: none;
-  flex-direction: column;
+}
+
+.elysium-search-group {
+  display: grid;
 }
 
 .elysium-search-group + .elysium-search-group {
@@ -368,20 +363,19 @@
 
 .elysium-search-group .elysium-label {
   padding: 0.5rem 0.75rem 0.25rem;
-  color: var(--elysium-faint, var(--charon-captions));
+  color: var(--_faint);
 }
 
 .elysium-search-row {
-  display: flex;
-  flex: none;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   border-radius: 0.5rem;
   padding: 0.5rem 0.75rem;
   color: inherit;
   text-decoration: none;
   outline-offset: -2px;
-  transition: background-color 100ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 100ms;
 }
 
 .elysium-search-row[aria-selected='true'] {
@@ -392,13 +386,11 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-width: 0;
 }
 
 .elysium-search-name,
 .elysium-search-page,
 .elysium-search-match {
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -411,15 +403,17 @@
 
 .elysium-search-page {
   flex: 1;
+  color: var(--_faint);
+}
+
+.elysium-search-page,
+.elysium-search-match {
   font-size: 0.75rem;
   line-height: 1rem;
-  color: var(--elysium-faint, var(--charon-captions));
 }
 
 .elysium-search-match {
   padding-left: 1.375rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
   color: var(--charon-captions);
 }
 
@@ -444,9 +438,7 @@
 
 .elysium-search-footer {
   display: flex;
-  flex: none;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
   height: 2.25rem;
   border-top: 1px solid var(--charon-hr);
@@ -477,15 +469,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Hover, where the pointer can. */
+
 @media (hover: hover) {
+  :is(.elysium-menu, .elysium-nav, .elysium-contents) a:hover,
+  .elysium-step:hover,
   .elysium-search-button:hover {
     color: var(--charon-headings);
-    background: var(--charon-code-inline-background);
   }
 
-  :is(.elysium-menu, .elysium-nav, .elysium-contents) a:hover,
-  .elysium-step:hover {
-    color: var(--charon-headings);
+  .elysium-markdown:hover,
+  .elysium-search-button:hover {
+    background: var(--charon-code-inline-background);
   }
 }
 
@@ -518,8 +513,8 @@
 }
 
 @media (width >= 96rem) {
-  .elysium-contents-empty,
-  .elysium-contents-aside {
+  .elysium-contents,
+  .elysium-contents-empty {
     display: block;
   }
 
@@ -530,7 +525,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :root:has(.elysium-nav),
-  .elysium-contents-aside,
+  .elysium-contents,
   .elysium-nav-pages,
   .elysium-search-list {
     scroll-behavior: smooth;

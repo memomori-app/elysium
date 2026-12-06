@@ -28,14 +28,11 @@ body {
 
 .elysium-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
   max-width: 104rem;
   margin: 0 auto;
   padding: 2rem 1rem 5rem;
-}
-
-.elysium-main {
-  min-width: 0;
 }
 
 @media (width >= 48rem) {
