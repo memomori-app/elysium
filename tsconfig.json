@@ -13,8 +13,9 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    // Check against Charon's published types, not its sources, which a
-    // linked checkout exposes: build Charon first.
+    // Check against Charon's published types, not the sources a linked
+    // checkout exposes: build Charon first. Remove with the override in
+    // pnpm-workspace.yaml once Charon 2 is on npm.
     "paths": {
       "@memomori-app/charon/*": ["./node_modules/@memomori-app/charon/dist/*"]
     }

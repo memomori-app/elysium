@@ -1,9 +1,6 @@
-import {
-  contentsGroups,
-  contentsHtml as inlineContents,
-} from '@memomori-app/charon/contents'
+import { contentsGroups } from '@memomori-app/charon/contents'
 import type { Heading } from '@memomori-app/charon/heading-links'
-import { escapeHtml } from './escape-html.ts'
+import { escapeHtml } from '@memomori-app/charon/html'
 import { searchLabels, type Labels } from './labels.ts'
 import { fileRouteOf, routeOf, type Site } from './site.ts'
 
@@ -66,20 +63,18 @@ export function stepsHtml(site: Site, current: string, labels: Labels): string {
   ].join('')
 }
 
-export function contentsHtml(
+/**
+ * The "On this page" sidebar, which marks the section in view, or an empty
+ * placeholder that keeps the column when the page has too few sections.
+ * Charon's `contentsHtml` draws the list after the h1.
+ */
+export function contentsAsideHtml(
   headings: Heading[],
   labels: Labels,
-  minHeadings = 3,
-): {
-  inline: string
-  aside: string
-} {
+  minHeadings?: number,
+): string {
   const groups = contentsGroups(headings, minHeadings)
-  if (!groups.length)
-    return {
-      inline: '',
-      aside: '<div class="charon-docs-contents-empty"></div>',
-    }
+  if (!groups.length) return '<div class="charon-docs-contents-empty"></div>'
   const spy = ({ id, text }: Heading) =>
     `<a href="#${id}" data-charon-docs-spy>${text}</a>`
   const label = escapeHtml(labels.onThisPage)
@@ -87,18 +82,12 @@ export function contentsHtml(
     ({ top, subs }) =>
       `<li>${spy(top)}${subs.length ? `<ul>${subs.map((sub) => `<li>${spy(sub)}</li>`).join('')}</ul>` : ''}</li>`,
   )
-  return {
-    inline: inlineContents(headings, {
-      label: labels.onThisPage,
-      minHeadings,
-    }),
-    aside: [
-      `<nav aria-label="${label}" class="charon-docs-contents charon-docs-contents-aside">`,
-      `<p class="charon-docs-label">${label}</p>`,
-      `<ul>${stacked.join('')}</ul>`,
-      '</nav>',
-    ].join(''),
-  }
+  return [
+    `<nav aria-label="${label}" class="charon-docs-contents charon-docs-contents-aside">`,
+    `<p class="charon-docs-label">${label}</p>`,
+    `<ul>${stacked.join('')}</ul>`,
+    '</nav>',
+  ].join('')
 }
 
 const dateFormats = new Map<string, Intl.DateTimeFormat>()

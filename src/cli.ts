@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { CharonError } from '@memomori-app/charon/errors'
 import { mathStylesheetUrl } from '@memomori-app/charon/node'
@@ -62,10 +62,7 @@ const options = {
 /** Config files a folder may hold, first found wins; charon.json from Charon 1. */
 const CONFIG_NAMES = ['elysium.json', 'charon.json']
 
-function defaultConfig(dir: string): string {
-  const names = CONFIG_NAMES.map((name) => join(dir, name))
-  return names.find((name) => existsSync(name)) ?? names[0]!
-}
+type Io = { stdout: (text: string) => void; stderr: (text: string) => void }
 
 export type BuildRequest = {
   dir: string
@@ -95,10 +92,7 @@ export async function buildSite({
   return { out, pages }
 }
 
-export async function buildCommand(
-  argv: string[],
-  io: { stdout: (text: string) => void; stderr: (text: string) => void },
-): Promise<number> {
+async function buildCommand(argv: string[], io: Io): Promise<number> {
   let parsed
   try {
     parsed = parseArgs({ args: argv, options, allowPositionals: true })
@@ -117,7 +111,8 @@ export async function buildCommand(
   }
   const [dir] = positionals as [string]
   try {
-    const configFile = values.config ?? defaultConfig(dir)
+    const configs = CONFIG_NAMES.map((name) => resolve(dir, name))
+    const configFile = values.config ?? configs.find(existsSync) ?? configs[0]!
     if (values.config && !existsSync(configFile))
       throw new CharonError(`no config ${configFile}`)
     const fromFile: BuildConfig = existsSync(configFile)
@@ -152,12 +147,7 @@ export async function buildCommand(
       dir,
       config,
       client: docsClient,
-      exclude: [
-        ...new Set([
-          resolve(configFile),
-          ...CONFIG_NAMES.map((n) => resolve(dir, n)),
-        ]),
-      ],
+      exclude: [resolve(configFile), ...configs],
     })
     io.stderr(
       `elysium: built ${pages} page${pages === 1 ? '' : 's'} into ${out}\n`,
@@ -169,16 +159,17 @@ export async function buildCommand(
   }
 }
 
-export async function main(
-  argv: string[],
-  io: { stdout: (text: string) => void; stderr: (text: string) => void },
-): Promise<number> {
+export async function main(argv: string[], io: Io): Promise<number> {
   const [command, ...rest] = argv
   if (command === 'build') return buildCommand(rest, io)
-  if (command === undefined || command === '-h' || command === '--help') {
-    ;(command === undefined ? io.stderr : io.stdout)(USAGE)
-    return command === undefined ? 2 : 0
+  if (command === '-h' || command === '--help') {
+    io.stdout(USAGE)
+    return 0
   }
-  io.stderr(`elysium: unknown command ${command}\n\n${USAGE}`)
+  io.stderr(
+    command === undefined
+      ? USAGE
+      : `elysium: unknown command ${command}\n\n${USAGE}`,
+  )
   return 2
 }

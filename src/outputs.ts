@@ -1,8 +1,7 @@
 import { decodeHTML } from 'entities'
-import { escapeHtml } from './escape-html.ts'
 import { findExamples } from '@memomori-app/charon/examples'
 import { HEADING_ANCHOR_CLASS } from '@memomori-app/charon/heading-links'
-import { elements } from '@memomori-app/charon/html'
+import { elements, escapeHtml } from '@memomori-app/charon/html'
 import type { DocPage } from './site.ts'
 
 export type SearchSection = { anchor: string; heading: string; text: string }

@@ -2,8 +2,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { isAbsolute, join, posix, relative, resolve, sep } from 'node:path'
 import { folderImages } from '@memomori-app/charon/assets'
 import type { DiagramOptions } from '@memomori-app/charon/diagrams'
+import { contentsHtml } from '@memomori-app/charon/contents'
 import { CharonError } from '@memomori-app/charon/errors'
-import { escapeHtml } from './escape-html.ts'
+import { escapeHtml } from '@memomori-app/charon/html'
 import type { Heading } from '@memomori-app/charon/heading-links'
 import { assetFolder } from '@memomori-app/charon/node'
 import { createRenderer } from '@memomori-app/charon/parser'
@@ -24,7 +25,7 @@ import {
   type SearchSection,
 } from './outputs.ts'
 import {
-  contentsHtml,
+  contentsAsideHtml,
   markdownLinkHtml,
   navHtml,
   searchHtml,
@@ -356,15 +357,14 @@ export function createDocs(options: DocsOptions) {
           throw new CharonError(`${doc.path}: ${(error as Error).message}`)
         }
         const { html, searchHtml, headings, broken } = result
-        const contents = contentsHtml(
-          headings,
-          labels,
-          options.contents?.minHeadings,
-        )
+        const minHeadings = options.contents?.minHeadings
         return {
           content: swapLinks(html, links, 'href="'),
-          contentsInline: contents.inline,
-          contents: contents.aside,
+          contentsInline: contentsHtml(headings, {
+            label: labels.onThisPage,
+            minHeadings,
+          }),
+          contents: contentsAsideHtml(headings, labels, minHeadings),
           headings,
           sections: searchSections(searchHtml),
           broken,

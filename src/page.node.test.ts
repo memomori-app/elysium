@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { DEFAULT_LABELS as labels } from './labels.ts'
 import {
-  contentsHtml,
+  contentsAsideHtml,
   markdownLinkHtml,
   navHtml,
   stepsHtml,
@@ -62,8 +62,10 @@ test('a page lists its contents only from three second-level headings up', () =>
       id: `h${i}`,
       text: `H${i}`,
     }))
-  expect(contentsHtml(headings(2), labels).inline).toBe('')
-  expect(contentsHtml(headings(3), labels).aside).toContain(
+  expect(contentsAsideHtml(headings(2), labels)).toBe(
+    '<div class="charon-docs-contents-empty"></div>',
+  )
+  expect(contentsAsideHtml(headings(3), labels)).toContain(
     'href="#h2" data-charon-docs-spy',
   )
 })
