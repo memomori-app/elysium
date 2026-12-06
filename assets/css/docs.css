@@ -69,8 +69,10 @@
   padding-inline: 0.75rem 3.25rem;
 }
 
+/* The nav's padding mirrored, plus the 0.25rem its negative margin takes back,
+   so both panels sit the same distance from the article and the page's edges. */
 .elysium-contents-aside {
-  padding-inline: 1rem 3.5rem;
+  padding-inline: 3.5rem 1rem;
 }
 
 .elysium-nav-pages {

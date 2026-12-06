@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/elysium",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Builds a docs site from a folder of Markdown, rendered by Charon.",
   "license": "MIT",
   "homepage": "https://elysium.memomori.app",
