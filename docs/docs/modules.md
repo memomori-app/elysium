@@ -92,7 +92,9 @@ the object and call `docs.invalidate()` to read it again. `buildDocs` takes
 
 An `ElysiumError` is a problem in the site, such as bad frontmatter or a
 broken link. When it is in one file, `path` names it, relative to the docs
-folder, as the message does:
+folder. For a template that fails, `path` names the template file at fault,
+such as `_templates/_base.html`, and the message names the page too. A template
+outside the docs folder gets no `path`:
 
 ```ts
 import { buildDocs, ElysiumError } from '@memomori-app/elysium'

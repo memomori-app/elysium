@@ -102,6 +102,64 @@ test('a template that fails while filling names the page and the template it sta
   )
 })
 
+test('a template error carries the path in the docs folder of the file at fault, and none for a file outside it', () => {
+  const thrown = (fill: () => unknown) => {
+    try {
+      fill()
+    } catch (error) {
+      return error
+    }
+    expect.fail('the template should have failed')
+  }
+  const templates = (files: Record<string, string>, template?: string) =>
+    pageTemplates({
+      dir: 'docs',
+      template,
+      files: { 'docs/index.md': '# Home', ...files },
+    })
+
+  const inFolder = templates({
+    'docs/_templates/_loops.html': '{{define "loop"}}{{.nope}}{{end}}',
+    'docs/_templates/page.html': '{{template "loop" .}}',
+    'docs/_templates/blog/post.html': '<p>{{.titel}}</p>',
+    'docs/_templates/_broken.html': '{{if .title}}',
+  })
+  expect(
+    thrown(() => inFolder.fill(page('index.md'), values('Home'))),
+  ).toMatchObject({
+    name: 'ElysiumError',
+    path: '_templates/_broken.html',
+  })
+
+  const filling = templates({
+    'docs/_templates/_loops.html': '{{define "loop"}}{{.nope}}{{end}}',
+    'docs/_templates/page.html': '{{template "loop" .}}',
+    'docs/_templates/blog/post.html': '<p>{{.titel}}</p>',
+  })
+  expect(
+    thrown(() => filling.fill(page('index.md'), values('Home'))),
+  ).toMatchObject({
+    path: '_templates/_loops.html',
+  })
+  expect(
+    thrown(() => filling.fill(page('post.md', 'blog/post'), values('Post'))),
+  ).toMatchObject({
+    path: '_templates/blog/post.html',
+  })
+  expect(
+    thrown(() => filling.fill(page('guide.md', 'missing'), values('Guide'))),
+  ).toMatchObject({
+    path: 'guide.md',
+  })
+
+  const outside = templates({ 'theme/page.html': '{{.titel}}' }, 'theme')
+  expect(
+    thrown(() => outside.fill(page('index.md'), values('Home'))),
+  ).toMatchObject({
+    path: undefined,
+  })
+})
+
 test('a changed or added template is read again', () => {
   const dir = folder({ 'page.html': '<p>{{.title}}</p>' })
   const templates = pageTemplates({ dir: '/docs', template: dir })

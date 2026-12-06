@@ -74,7 +74,7 @@ const BASE = 'elysium'
 /** The page templates Elysium ships, which a page picks by name. */
 const BUILT_IN = ['top']
 
-type TemplateFile = { name: string; text: string }
+type TemplateFile = { name: string; text: string; path?: string }
 
 function builtIn(name: string): TemplateFile {
   return {
@@ -112,13 +112,14 @@ function load(source: Source, path: string, given: boolean): Loaded {
   }
   if (kind === 'file') {
     loaded.from = 'file'
-    add('page', { name: basename(path), text: readText(source, path)! })
+    add('page', { name: basename(path), text: readText(source, path)!, path })
     return loaded
   }
   loaded.from = 'folder'
   for (const name of source.list(path)) {
     if (!name.endsWith('.html')) continue
-    const file = { name, text: readText(source, source.join(path, name))! }
+    const at = source.join(path, name)
+    const file = { name, text: readText(source, at)!, path: at }
     if (posix.basename(name).startsWith('_')) loaded.shared.push(file)
     else add(name.slice(0, -'.html'.length), file)
   }
@@ -126,14 +127,20 @@ function load(source: Source, path: string, given: boolean): Loaded {
 }
 
 /** A template that does not parse, as a ElysiumError with a hint. */
-function parseError(error: unknown): never {
+function parseError(
+  error: unknown,
+  path: (file: string) => string | undefined,
+): never {
   if (!(error instanceof TemplateError)) throw error
   const bare = error instanceof ParseError ? error.undefinedFunction : undefined
   const hint =
     bare !== undefined && (PLACEHOLDERS as readonly string[]).includes(bare)
       ? `; write {{.${bare}}}: a placeholder starts with a dot`
       : ''
-  throw new ElysiumError(error.message + hint, { cause: error })
+  throw new ElysiumError(error.message + hint, {
+    cause: error,
+    path: error instanceof ParseError ? path(error.templateName) : undefined,
+  })
 }
 
 function fillHint(error: TemplateError, set: Template): string {
@@ -174,6 +181,13 @@ export function pageTemplates({
   const sets = new Map<string, { file: string; set: Template }>()
 
   const current = () => (loaded ??= load(source, path, template !== undefined))
+  const pathOf = (file: string) => {
+    const { pages, shared } = current()
+    const found = [...shared, ...pages.values()].find(
+      ({ name }) => name === file,
+    )?.path
+    return found === undefined ? undefined : source.within(dir, found)
+  }
   const reload = () => {
     source.reload?.()
     loaded = undefined
@@ -188,7 +202,7 @@ export function pageTemplates({
         for (const { name, text } of current().shared) set.new(name).parse(text)
         shared = set
       } catch (error) {
-        parseError(error)
+        parseError(error, pathOf)
       }
     return shared
   }
@@ -205,7 +219,7 @@ export function pageTemplates({
             set: sharedSet().clone().new(page.name).parse(page.text),
           }
         } catch (error) {
-          parseError(error)
+          parseError(error, pathOf)
         }
       else found = { file: BASE, set: sharedSet().lookup(BASE)! }
       sets.set(name, found)
@@ -220,6 +234,7 @@ export function pageTemplates({
     if (posix.basename(name).startsWith('_'))
       throw new ElysiumError(
         `${page.path}: ${name}.html is shared, so a page cannot pick it`,
+        { path: page.path },
       )
     if (!pages.has(name)) {
       const where =
@@ -230,6 +245,7 @@ export function pageTemplates({
             : `; add it to ${join(dir, '_templates')}`
       throw new ElysiumError(
         `${page.path}: no template ${name}.html${where}; Elysium has ${BUILT_IN.join(', ')}`,
+        { path: page.path },
       )
     }
     return setOf(name)
@@ -243,9 +259,16 @@ export function pageTemplates({
         return set.execute(values)
       } catch (error) {
         if (!(error instanceof TemplateError)) throw error
+        const failed =
+          error instanceof ExecError
+            ? set.lookup(error.templateName)?.tree?.parseName
+            : undefined
         throw new ElysiumError(
           `${page.path} (${file}): ${error.message}${fillHint(error, set)}`,
-          { cause: error },
+          {
+            cause: error,
+            path: failed === undefined ? undefined : pathOf(failed),
+          },
         )
       }
     },
