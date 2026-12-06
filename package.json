@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/elysium",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Builds a docs site from a folder of Markdown, rendered by Charon.",
   "license": "MIT",
   "homepage": "https://elysium.memomori.app",
@@ -130,10 +130,14 @@
   },
   "peerDependencies": {
     "@resvg/resvg-js": "^2.6.2",
+    "pele": "^1.6.0",
     "satori": "^0.63.2"
   },
   "peerDependenciesMeta": {
     "@resvg/resvg-js": {
+      "optional": true
+    },
+    "pele": {
       "optional": true
     },
     "satori": {
@@ -147,6 +151,7 @@
     "katex": "^0.16.47",
     "oxfmt": "^0.33.0",
     "oxlint": "^1.81.0",
+    "pele": "^1.6.0",
     "playwright": "^1.63.0",
     "satori": "^0.63.2",
     "typescript": "^5.9.3",
