@@ -1,5 +1,5 @@
 :where(:root) {
-  --charon-docs-font: 'JetBrains Mono', ui-monospace, monospace;
+  --elysium-font: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 /* The reader's system theme, or light when it does not say. */
@@ -16,7 +16,7 @@
 
 body {
   margin: 0;
-  font-family: var(--charon-docs-font);
+  font-family: var(--elysium-font);
   color: var(--charon-body);
   background: var(--charon-background);
 }
@@ -26,7 +26,7 @@ body {
   font-variant-ligatures: none;
 }
 
-.charon-docs-layout {
+.elysium-layout {
   display: grid;
   gap: 2rem;
   max-width: 104rem;
@@ -34,12 +34,12 @@ body {
   padding: 2rem 1rem 5rem;
 }
 
-.charon-docs-main {
+.elysium-main {
   min-width: 0;
 }
 
 @media (width >= 48rem) {
-  .charon-docs-layout {
+  .elysium-layout {
     grid-template-columns: 20rem minmax(0, 1fr);
     gap: 3rem;
     padding-top: 3rem;
@@ -47,43 +47,43 @@ body {
 }
 
 @media (width >= 96rem) {
-  .charon-docs-layout {
+  .elysium-layout {
     grid-template-columns: 20rem minmax(0, 1fr) 20rem;
   }
 }
 
 /* A top page: a hero above the content, without the sidebar. */
-.charon-top {
+.elysium-top {
   max-width: 48rem;
   margin: 0 auto;
   padding: 6rem 1rem 5rem;
 }
 
-.charon-top-hero {
+.elysium-top-hero {
   margin-bottom: 4rem;
 }
 
-.charon-top-hero h1 {
+.elysium-top-hero h1 {
   margin: 0;
   font-size: 3rem;
   line-height: 1.1;
   color: var(--charon-headings);
 }
 
-.charon-top-hero p {
+.elysium-top-hero p {
   margin: 1rem 0 2rem;
   font-size: 1.125rem;
   color: var(--charon-lead);
 }
 
-.charon-top-actions {
+.elysium-top-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
   align-items: center;
 }
 
-.charon-top-actions a {
+.elysium-top-actions a {
   display: inline-block;
   padding: 0.5rem 1rem;
   border: 1px solid currentColor;
@@ -92,6 +92,6 @@ body {
   text-decoration: none;
 }
 
-.charon-top-actions .charon-docs-search-button {
+.elysium-top-actions .elysium-search-button {
   width: 16rem;
 }

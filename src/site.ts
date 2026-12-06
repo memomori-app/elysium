@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { CharonError } from '@memomori-app/charon/errors'
+import { ElysiumError } from './errors.ts'
 import {
   frontmatterFields,
   parseFrontmatter,
@@ -46,7 +47,7 @@ export type SiteOptions = {
 export function siteBase(base = ''): string {
   const trimmed = base.replace(/\/+$/, '')
   if (trimmed && !trimmed.startsWith('/'))
-    throw new CharonError(`base must start with /, got ${base}`)
+    throw new ElysiumError(`base must start with /, got ${base}`)
   return trimmed
 }
 
@@ -59,7 +60,7 @@ export function fileRouteOf(base: string, name: string): string {
 }
 
 export function themeRouteOf(base: string, name: string): string {
-  return fileRouteOf(base, `_charon/${name}`)
+  return fileRouteOf(base, `_elysium/${name}`)
 }
 
 export function markdownRouteOf(base: string, slug: string): string {
@@ -87,7 +88,7 @@ export function parsePage(source: string, file: string, slug: string): DocPage {
     fields = frontmatterFields(source)
   } catch (error) {
     if (!(error instanceof CharonError)) throw error
-    throw new CharonError(`${file}: ${error.message}`, { cause: error })
+    throw new ElysiumError(`${file}: ${error.message}`, { cause: error })
   }
   let body = frontmatter
     ? source
@@ -188,7 +189,7 @@ export function loadSite({
   exclude = [],
 }: SiteOptions): Site {
   const root = resolve(dir)
-  if (!existsSync(root)) throw new CharonError(`no folder ${dir}`)
+  if (!existsSync(root)) throw new ElysiumError(`no folder ${dir}`)
   const pages = new Map<string, DocPage>()
   const files: string[] = []
   for (const file of folderFiles(
@@ -203,25 +204,25 @@ export function loadSite({
     const slug = slugOf(path)
     const taken = pages.get(slug)
     if (taken)
-      throw new CharonError(
+      throw new ElysiumError(
         `${taken.path} and ${path} are both "${routeOf(base, slug)}"`,
       )
     const page = parsePage(readFileSync(file, 'utf8'), path, slug)
     if (!page.draft) pages.set(slug, { ...page, file })
   }
-  if (!pages.size) throw new CharonError(`no Markdown files in ${dir}`)
+  if (!pages.size) throw new ElysiumError(`no Markdown files in ${dir}`)
   const listed = new Map([...pages].filter(([, page]) => !page.hidden))
   const chosen = sections ?? defaultSections(listed)
   const order = chosen.flatMap((section) => section.pages)
   for (const slug of order) {
-    if (!pages.has(slug)) throw new CharonError(`no page "${slug}" in ${dir}`)
+    if (!pages.has(slug)) throw new ElysiumError(`no page "${slug}" in ${dir}`)
     if (pages.get(slug)!.hidden)
-      throw new CharonError(`"${slug}" is hidden, so it cannot be in sections`)
+      throw new ElysiumError(`"${slug}" is hidden, so it cannot be in sections`)
   }
   const ordered = new Set(order)
   for (const slug of listed.keys())
     if (!ordered.has(slug))
-      throw new CharonError(
+      throw new ElysiumError(
         `add "${slug}" to sections, or set hidden: true in its frontmatter`,
       )
   const hidden = [...pages.keys()].filter((slug) => pages.get(slug)!.hidden)

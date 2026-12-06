@@ -5,7 +5,7 @@ import { expect, test } from 'vitest'
 import { loadSite, markdownRouteOf, parsePage, routeOf } from './site.ts'
 
 function folder(files: Record<string, string>) {
-  const dir = mkdtempSync(join(tmpdir(), 'charon-site-'))
+  const dir = mkdtempSync(join(tmpdir(), 'elysium-site-'))
   for (const [path, body] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, path)), { recursive: true })
     writeFileSync(join(dir, path), body)

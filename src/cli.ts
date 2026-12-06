@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { CharonError } from '@memomori-app/charon/errors'
+import { ElysiumError } from './errors.ts'
 import { mathStylesheetUrl } from '@memomori-app/charon/node'
 import { docsClient } from './package-files.ts'
 import { createDocs, type DocsOptions } from './build.ts'
@@ -33,8 +33,7 @@ Build a docs site from every Markdown file under <dir>.
                           instead; give it twice for a bold title
       --config <file>     JSON with any of the above, plus sections, links,
                           icon, font, lang, labels and contents;
-                          default: <dir>/elysium.json, else
-                          <dir>/charon.json
+                          default: <dir>/elysium.json
   -h, --help              show this help
 `
 
@@ -58,9 +57,6 @@ const options = {
   config: { type: 'string' },
   help: { type: 'boolean', short: 'h' },
 } as const
-
-/** Config files a folder may hold, first found wins; charon.json from Charon 1. */
-const CONFIG_NAMES = ['elysium.json', 'charon.json']
 
 type Io = { stdout: (text: string) => void; stderr: (text: string) => void }
 
@@ -111,10 +107,9 @@ async function buildCommand(argv: string[], io: Io): Promise<number> {
   }
   const [dir] = positionals as [string]
   try {
-    const configs = CONFIG_NAMES.map((name) => resolve(dir, name))
-    const configFile = values.config ?? configs.find(existsSync) ?? configs[0]!
+    const configFile = values.config ?? join(dir, 'elysium.json')
     if (values.config && !existsSync(configFile))
-      throw new CharonError(`no config ${configFile}`)
+      throw new ElysiumError(`no config ${configFile}`)
     const fromFile: BuildConfig = existsSync(configFile)
       ? JSON.parse(readFileSync(configFile, 'utf8'))
       : {}
@@ -147,7 +142,7 @@ async function buildCommand(argv: string[], io: Io): Promise<number> {
       dir,
       config,
       client: docsClient,
-      exclude: [resolve(configFile), ...configs],
+      exclude: [resolve(configFile)],
     })
     io.stderr(
       `elysium: built ${pages} page${pages === 1 ? '' : 's'} into ${out}\n`,

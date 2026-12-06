@@ -1,8 +1,7 @@
 import { startDocs } from './client.ts'
 
-const { charonDocsArrowKeys, charonDocsSearchKey } =
-  document.documentElement.dataset
+const { elysiumArrowKeys, elysiumSearchKey } = document.documentElement.dataset
 startDocs({
-  arrowKeys: charonDocsArrowKeys !== 'off',
-  searchKey: charonDocsSearchKey !== 'off',
+  arrowKeys: elysiumArrowKeys !== 'off',
+  searchKey: elysiumSearchKey !== 'off',
 })

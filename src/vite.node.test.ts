@@ -13,7 +13,7 @@ import { expect, test, vi } from 'vitest'
 import { docs } from './vite.ts'
 
 function folder(files: Record<string, string>) {
-  const dir = mkdtempSync(join(tmpdir(), 'charon-vite-'))
+  const dir = mkdtempSync(join(tmpdir(), 'elysium-vite-'))
   for (const [path, body] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, path)), { recursive: true })
     writeFileSync(join(dir, path), body)
@@ -61,8 +61,8 @@ test('with no template the plugin builds the default theme, at any route', async
   })
   const out = join(root, 'dist')
   const html = readFileSync(join(out, 'index.html'), 'utf8')
-  expect(html).toContain('href="/next" data-charon-docs-step="next"')
-  expect(html).not.toContain('_charon')
+  expect(html).toContain('href="/next" data-elysium-step="next"')
+  expect(html).not.toContain('_elysium')
   const assets = readdirSync(join(out, 'assets'))
   expect(assets.some((name) => name.endsWith('.css'))).toBe(true)
   expect(assets.some((name) => name.endsWith('.js'))).toBe(true)

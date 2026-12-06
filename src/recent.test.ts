@@ -4,7 +4,7 @@ import { recentVisits, rememberVisit } from './recent.ts'
 test('recent pages keep the six newest, each once, and skip what other scripts stored', () => {
   const site = '/recent/search-index.json'
   localStorage.setItem(
-    `charon-docs-recent:${site}`,
+    `elysium-recent:${site}`,
     JSON.stringify([
       { route: 'javascript:alert(1)', title: 'Bad' },
       { route: '/docs/old', title: 'Old' },
@@ -23,6 +23,6 @@ test('recent pages keep the six newest, each once, and skip what other scripts s
     'b',
   ])
 
-  localStorage.setItem(`charon-docs-recent:${site}`, '{not json')
+  localStorage.setItem(`elysium-recent:${site}`, '{not json')
   expect(recentVisits(site)).toEqual([])
 })

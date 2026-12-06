@@ -57,15 +57,15 @@ styles, `docs.css` and `docs-layout.css`.
 Change colors through the tokens, as on any Charon page. The search dialog
 takes four tokens of its own, each with a fallback:
 
-| Token                          | Used for                 | Fallback                          |
-| ------------------------------ | ------------------------ | --------------------------------- |
-| `--charon-docs-surface`        | dialog background        | `--charon-background`             |
-| `--charon-docs-surface-subtle` | dialog footer            | `--charon-code-inline-background` |
-| `--charon-docs-faint`          | icons and secondary text | `--charon-captions`               |
-| `--charon-docs-highlight`      | matched words            | a pale yellow                     |
+| Token                      | Used for                 | Fallback                          |
+| -------------------------- | ------------------------ | --------------------------------- |
+| `--elysium-surface`        | dialog background        | `--charon-background`             |
+| `--elysium-surface-subtle` | dialog footer            | `--charon-code-inline-background` |
+| `--elysium-faint`          | icons and secondary text | `--charon-captions`               |
+| `--elysium-highlight`      | matched words            | a pale yellow                     |
 
 To restyle the CLI's site, give it a [template](template.md) that links your
-own stylesheet after `_charon/docs.css`.
+own stylesheet after `_elysium/docs.css`.
 
 ## Light and dark
 
@@ -119,7 +119,7 @@ and italic, about 115 KB in all. A browser fetches only the ones a page uses,
 and nothing loads from a font host. Code turns off the font's ligatures,
 so `==`, `~~` and `->` show as typed.
 
-- `elysium build` writes them to `_charon/fonts/`.
+- `elysium build` writes them to `_elysium/fonts/`.
 - The Vite plugin bundles them like any other asset.
 
 To use another font, give `font` its family and, if the browser needs to
@@ -134,11 +134,11 @@ fetch it, a stylesheet that declares it:
 }
 ```
 
-Each page links the stylesheet and sets `--charon-docs-font` to the family.
+Each page links the stylesheet and sets `--elysium-font` to the family.
 Both keys are optional. The family goes into the page's CSS as written, so
 give it as you would in a `font-family` rule. Under a Content Security Policy
 without `style-src 'unsafe-inline'`, leave out `family` and set
-`--charon-docs-font` on `:root` in the stylesheet itself.
+`--elysium-font` on `:root` in the stylesheet itself.
 
 Elysium doesn't fetch the stylesheet or its font files: serve them yourself, or
 put them in the docs folder. A file there is served under the site's base, so

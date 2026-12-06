@@ -36,12 +36,15 @@ test('build needs one folder, a base that starts with a slash, and an existing c
   ).toContain('no config')
 })
 
-test('build reads the template folder from charon.json beside it, and a --template file overrides it', async () => {
+test('build reads the template folder from elysium.json beside it, and a --template file overrides it', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'elysium-'))
   mkdirSync(join(dir, 'docs'))
   mkdirSync(join(dir, 'templates'))
   writeFileSync(join(dir, 'docs/index.md'), '---\ntemplate: top\n---\n# Top')
-  writeFileSync(join(dir, 'docs/charon.json'), '{ "template": "../templates" }')
+  writeFileSync(
+    join(dir, 'docs/elysium.json'),
+    '{ "template": "../templates" }',
+  )
   writeFileSync(join(dir, 'templates/top.html'), '<h1>{{.title}}</h1>')
   const out = join(dir, 'site')
   expect(await run(['build', join(dir, 'docs'), '-o', out])).toMatchObject({
@@ -61,18 +64,4 @@ test('build reads the template folder from charon.json beside it, and a --templa
     ]),
   ).toMatchObject({ code: 0 })
   expect(readFileSync(join(out, 'index.html'), 'utf8')).toBe('<p>Top</p>')
-})
-
-test('build reads elysium.json first, then charon.json', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'elysium-'))
-  writeFileSync(join(dir, 'index.md'), '# Home')
-  writeFileSync(join(dir, 'charon.json'), '{ "name": "From Charon" }')
-  const out = join(dir, 'site')
-  expect(await run(['build', dir, '-o', out])).toMatchObject({ code: 0 })
-  expect(readFileSync(join(out, 'index.html'), 'utf8')).toContain('From Charon')
-  writeFileSync(join(dir, 'elysium.json'), '{ "name": "From Elysium" }')
-  expect(await run(['build', dir, '-o', out])).toMatchObject({ code: 0 })
-  const html = readFileSync(join(out, 'index.html'), 'utf8')
-  expect(html).toContain('From Elysium')
-  expect(html).not.toContain('From Charon')
 })

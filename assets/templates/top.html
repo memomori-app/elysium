@@ -1,11 +1,11 @@
-{{template "charon" .}}
+{{template "elysium" .}}
 
-{{- define "charon-body"}}
-<main class="charon-top">
-  <header class="charon-top-hero">
+{{- define "elysium-body"}}
+<main class="elysium-top">
+  <header class="elysium-top-hero">
     <h1>{{.title}}</h1>
     {{with .description}}<p>{{.}}</p>{{end}}
-    <div class="charon-top-actions">
+    <div class="elysium-top-actions">
       {{with index .frontmatter "start"}}<a href="{{$.base}}/{{.}}">{{$.labels.start}}</a>{{end}}
       {{.search}}
     </div>

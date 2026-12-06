@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { CharonError } from '@memomori-app/charon/errors'
+import { ElysiumError } from './errors.ts'
 import { inlineStylesheet } from '@memomori-app/charon/node'
 
 const packageDir = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -28,7 +28,7 @@ export function themeFont(name: string): Uint8Array {
 export function docsClient(): string {
   const file = packagePath('dist/docs.js')
   if (!existsSync(file))
-    throw new CharonError(
+    throw new ElysiumError(
       `${file} is missing: build Elysium with \`pnpm run build\` in its folder`,
     )
   return readFileSync(file, 'utf8')

@@ -11,14 +11,14 @@ import { tmpdir } from 'node:os'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { expect, test } from 'vitest'
-import { CharonError } from '@memomori-app/charon/errors'
+import { ElysiumError } from './errors.ts'
 import { packagePath } from './package-files.ts'
 import { createDocs } from './build.ts'
 import { buildSite } from './cli.ts'
 import { loadFonts } from './og.ts'
 
 function folder(files: Record<string, string>) {
-  const dir = mkdtempSync(join(tmpdir(), 'charon-docs-'))
+  const dir = mkdtempSync(join(tmpdir(), 'elysium-'))
   for (const [path, body] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, path)), { recursive: true })
     writeFileSync(join(dir, path), body)
@@ -26,7 +26,7 @@ function folder(files: Record<string, string>) {
   return dir
 }
 
-const template = packagePath('assets/templates/charon.html')
+const template = packagePath('assets/templates/elysium.html')
 
 test('pages link to each other by file path or wikilink, and examples keep theirs as shown', async () => {
   const dir = folder({
@@ -108,13 +108,13 @@ test('the build writes pages, files, assets and the bundled styles and script un
   const dir = folder({
     'index.md': '# Home\n\n![Fuji](/docs/_assets/fuji.webp)',
     '_assets/fuji.webp': 'image',
-    'charon.json': JSON.stringify({ name: 'From config', base: '/docs' }),
+    'elysium.json': JSON.stringify({ name: 'From config', base: '/docs' }),
   })
   const out = join(dir, 'site')
   const { pages } = await buildSite({
     dir,
     config: {
-      ...JSON.parse(readFileSync(join(dir, 'charon.json'), 'utf8')),
+      ...JSON.parse(readFileSync(join(dir, 'elysium.json'), 'utf8')),
       out,
     },
     client: () => 'console.log("client")',
@@ -123,15 +123,15 @@ test('the build writes pages, files, assets and the bundled styles and script un
   const html = readFileSync(join(out, 'docs/index.html'), 'utf8')
   expect(html).toContain('<title>Home — From config</title>')
   expect(html).toContain('<img alt="Fuji" src="/docs/_assets/fuji.webp">')
-  expect(html).toContain('href="/docs/_charon/docs.css"')
+  expect(html).toContain('href="/docs/_elysium/docs.css"')
   expect(readFileSync(join(out, 'docs/_assets/fuji.webp'), 'utf8')).toBe(
     'image',
   )
-  expect(readFileSync(join(out, 'docs/_charon/docs.js'), 'utf8')).toContain(
+  expect(readFileSync(join(out, 'docs/_elysium/docs.js'), 'utf8')).toContain(
     'client',
   )
-  expect(readFileSync(join(out, 'docs/_charon/docs.css'), 'utf8')).toContain(
-    '.charon-docs-layout',
+  expect(readFileSync(join(out, 'docs/_elysium/docs.css'), 'utf8')).toContain(
+    '.elysium-layout',
   )
   expect(existsSync(join(out, 'docs.md'))).toBe(true)
   expect(existsSync(join(out, 'docs/_assets/index.html'))).toBe(false)
@@ -142,16 +142,16 @@ test('the CLI site ships every font its stylesheet names, beside the stylesheet'
   const out = join(dir, 'site')
   await buildSite({ dir, config: { out }, client: () => '' })
 
-  const css = readFileSync(join(out, '_charon/docs.css'), 'utf8')
+  const css = readFileSync(join(out, '_elysium/docs.css'), 'utf8')
   const fonts = [...css.matchAll(/url\('\.\/(fonts\/[^']+)'\)/g)].map(
     (match) => match[1]!,
   )
   expect(fonts.length).toBeGreaterThan(0)
-  expect(css).toContain('font-family: var(--charon-docs-font)')
+  expect(css).toContain('font-family: var(--elysium-font)')
   // Zero specificity, so a site's own :root rule sets the font in any order.
-  expect(css).toMatch(/:where\(:root\)\s*\{\s*--charon-docs-font:/)
+  expect(css).toMatch(/:where\(:root\)\s*\{\s*--elysium-font:/)
   for (const font of fonts)
-    expect(existsSync(join(out, '_charon', font)), font).toBe(true)
+    expect(existsSync(join(out, '_elysium', font)), font).toBe(true)
 })
 
 test('a broken link stops the build before anything is written', async () => {
@@ -171,13 +171,13 @@ test('an image beside a page is served from the docs folder, and one that climbs
     'guide/img/shot one.png': 'png',
     '_assets/boat one.svg': '<svg/>',
     'logo.svg': '<svg/>',
-    'charon.json': '{}',
+    'elysium.json': '{}',
   })
   const docs = createDocs({
     dir,
     template,
     base: '/docs',
-    exclude: [join(dir, 'charon.json')],
+    exclude: [join(dir, 'elysium.json')],
   })
   const page = (await docs.page('/docs/guide/start'))!
   expect(page).toContain(
@@ -190,7 +190,7 @@ test('an image beside a page is served from the docs folder, and one that climbs
     '<img alt="Boat" src="/docs/_assets/boat%20one.svg">',
   )
   expect(docs.fileRoutes()).toContain('/docs/guide/img/shot one.png')
-  expect(docs.fileRoutes()).not.toContain('/docs/charon.json')
+  expect(docs.fileRoutes()).not.toContain('/docs/elysium.json')
   expect(await docs.file('/docs/logo.svg')).toMatchObject({
     type: 'image/svg+xml',
   })
@@ -249,7 +249,7 @@ test('the CLI draws a social card per page from the fonts it is given and tags t
   ).rejects.toThrow('cannot read WOFF2')
 })
 
-test('og: true draws each card in the JetBrains Mono Charon ships', async () => {
+test('og: true draws each card in the JetBrains Mono Elysium ships', async () => {
   expect(loadFonts().map(({ name, weight }) => `${name} ${weight}`)).toEqual([
     'JetBrains Mono 400',
     'JetBrains Mono 700',
@@ -279,7 +279,7 @@ test('a hidden page is built and linkable but missing from the nav, the steps, s
   expect(docs.pageRoutes()).toEqual(['/', '/next', '/secret'])
   const secret = (await docs.page('/secret'))!
   expect(secret).toContain('Shh.')
-  expect(secret).not.toContain('data-charon-docs-step')
+  expect(secret).not.toContain('data-elysium-step')
   expect(await docs.page('/')).not.toContain('>Secret</a></li>')
   for (const route of [
     '/search-index.json',
@@ -305,7 +305,7 @@ test('the template fails on a placeholder it does not know, and the card image i
     }).page('/'),
   ).toContain('<meta content="">')
   const typo = createDocs({ dir, template: join(dir, 'typo.html') }).page('/')
-  await expect(typo).rejects.toThrow(CharonError)
+  await expect(typo).rejects.toThrow(ElysiumError)
   await expect(typo).rejects.toThrow(
     'template: typo.html:2:2: executing "typo.html" at <.titel>: map has no entry for key "titel"; the template can use {{.lang}}, {{.name}}, {{.title}},',
   )
@@ -363,42 +363,42 @@ test('a page picks its template from a template folder, which shares the files s
   expect(await docs.check()).toEqual([])
 })
 
-test("a folder without page.html gives the other pages Charon's own, which any template can call and fill", async () => {
+test("a folder without page.html gives the other pages Elysium's own, which any template can call and fill", async () => {
   const dir = folder({
     'index.md': '---\ntemplate: top\n---\n# Top',
     'guide.md': '# Guide',
     '_templates/top.html': [
-      '{{template "charon" .}}',
-      '{{define "charon-head"}}<style>.top{}</style>{{end}}',
-      '{{define "charon-body"}}<main class="top">{{.search}}{{.title}}</main>{{end}}',
+      '{{template "elysium" .}}',
+      '{{define "elysium-head"}}<style>.top{}</style>{{end}}',
+      '{{define "elysium-body"}}<main class="top">{{.search}}{{.title}}</main>{{end}}',
     ].join(''),
   })
   const docs = createDocs({ dir })
   const top = (await docs.page('/'))!
   expect(top).toContain('<style>.top{}</style>')
   expect(top).toMatch(
-    /<main class="top"><button type="button" data-charon-docs-search="\/search-index.json"[^]*<\/button>Top<\/main>/,
+    /<main class="top"><button type="button" data-elysium-search="\/search-index.json"[^]*<\/button>Top<\/main>/,
   )
-  expect(top).toContain('/_charon/docs.css')
-  expect(top).not.toContain('charon-docs-layout')
+  expect(top).toContain('/_elysium/docs.css')
+  expect(top).not.toContain('elysium-layout')
   const guide = (await docs.page('/guide'))!
-  expect(guide).toContain('<main class="charon-docs-layout">')
+  expect(guide).toContain('<main class="elysium-layout">')
   expect(guide).not.toContain('.top{}')
   expect(docs.fileRoutes()).not.toContain('/_templates/top.html')
 })
 
-test("a template file can call and fill Charon's own too", async () => {
+test("a template file can call and fill Elysium's own too", async () => {
   const dir = folder({
     'index.md': '# Home',
     'page.html':
-      '{{template "charon" .}}{{define "charon-head"}}<style>h1{}</style>{{end}}',
+      '{{template "elysium" .}}{{define "elysium-head"}}<style>h1{}</style>{{end}}',
   })
   const html = await createDocs({
     dir,
     template: join(dir, 'page.html'),
   }).page('/')
   expect(html).toContain('<style>h1{}</style>')
-  expect(html).toContain('<main class="charon-docs-layout">')
+  expect(html).toContain('<main class="elysium-layout">')
 })
 
 test('a template reads the frontmatter, escaped', async () => {
@@ -423,7 +423,7 @@ test('a template reads the frontmatter, escaped', async () => {
 test('a _templates folder made while the site runs is picked up', async () => {
   const dir = folder({ 'index.md': 'One' })
   const docs = createDocs({ dir })
-  expect(await docs.page('/')).toContain('charon-docs-layout')
+  expect(await docs.page('/')).toContain('elysium-layout')
   mkdirSync(join(dir, '_templates'))
   writeFileSync(join(dir, '_templates/page.html'), '<p>{{.content}}</p>')
   expect(docs.changed(join(dir, '_templates/page.html'))).toBe(true)
@@ -456,7 +456,7 @@ test('a template in the old {{name}} form fails and says to add the dot', async 
   const broken = createDocs({ dir, template: join(dir, 'broken.html') }).page(
     '/',
   )
-  await expect(broken).rejects.toThrow(CharonError)
+  await expect(broken).rejects.toThrow(ElysiumError)
   await expect(broken).rejects.toThrow(
     'template: broken.html:2: unexpected EOF',
   )
@@ -475,8 +475,8 @@ test('the language and labels translate the chrome around a page', async () => {
     contents: { minHeadings: 2 },
   }).page('/'))!
   expect(page).toContain('<html lang="ja">')
-  expect(page).toContain('<span class="charon-docs-label">次へ</span>')
-  expect(page).toContain('<p class="charon-docs-label">目次</p>')
+  expect(page).toContain('<span class="elysium-label">次へ</span>')
+  expect(page).toContain('<p class="elysium-label">目次</p>')
   expect(page).toContain('aria-label="Aへのリンク"')
   expect(
     await createDocs({
@@ -494,14 +494,14 @@ test('a custom font links its stylesheet and sets the docs font, either alone, a
     font: { family: "'Inter', sans-serif", stylesheet: '/fonts/inter.css?a&b' },
   }).page('/'))!
   expect(page).toContain(
-    `<link rel="stylesheet" href="/fonts/inter.css?a&amp;b"><style>:root{--charon-docs-font:'Inter', sans-serif}</style>`,
+    `<link rel="stylesheet" href="/fonts/inter.css?a&amp;b"><style>:root{--elysium-font:'Inter', sans-serif}</style>`,
   )
   const hostile = (await createDocs({
     dir,
     template,
     font: { family: 'x</style><script>' },
   }).page('/'))!
-  expect(hostile).toContain('--charon-docs-font:x\\3c /style>\\3c script>}')
+  expect(hostile).toContain('--elysium-font:x\\3c /style>\\3c script>}')
   expect(hostile).not.toContain('<script>')
   const linkOnly = (await createDocs({
     dir,
@@ -509,12 +509,12 @@ test('a custom font links its stylesheet and sets the docs font, either alone, a
     font: { stylesheet: '/fonts/inter.css' },
   }).page('/'))!
   expect(linkOnly).toContain('<link rel="stylesheet" href="/fonts/inter.css">')
-  expect(linkOnly).not.toContain('--charon-docs-font')
+  expect(linkOnly).not.toContain('--elysium-font')
   expect(
     await createDocs({ dir, template, font: { family: 'Inter' } }).page('/'),
-  ).toContain('<style>:root{--charon-docs-font:Inter}</style>')
+  ).toContain('<style>:root{--elysium-font:Inter}</style>')
   expect(await createDocs({ dir, template }).page('/')).not.toContain(
-    '--charon-docs-font',
+    '--elysium-font',
   )
 })
 

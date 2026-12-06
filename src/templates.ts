@@ -6,7 +6,7 @@ import {
   Template,
   TemplateError,
 } from '@memomori-app/obol'
-import { CharonError } from '@memomori-app/charon/errors'
+import { ElysiumError } from './errors.ts'
 import { packagePath } from './package-files.ts'
 import { filesUnder, type DocPage } from './site.ts'
 
@@ -58,10 +58,10 @@ export type PageTemplatesOptions = {
   template?: string
 }
 
-/** The name of Charon's own page template, which every template can call. */
-const CHARON = 'charon'
+/** The name of Elysium's own page template, which every template can call. */
+const BASE = 'elysium'
 
-/** The page templates Charon ships, which a page picks by name. */
+/** The page templates Elysium ships, which a page picks by name. */
 const BUILT_IN = ['top']
 
 type TemplateFile = { name: string; text: string }
@@ -75,28 +75,28 @@ function builtIn(name: string): TemplateFile {
 
 type Loaded = {
   /** Where the templates came from: a file, a folder or neither. */
-  from: 'file' | 'folder' | 'charon'
-  /** Page templates by the name a page gives in frontmatter, Charon's too. */
+  from: 'file' | 'folder' | 'elysium'
+  /** Page templates by the name a page gives in frontmatter, Elysium's too. */
   pages: Map<string, TemplateFile>
   /** The names of the page templates the file or folder holds. */
   own: string[]
-  /** The files every page template can call, Charon's own first. */
+  /** The files every page template can call, Elysium's own first. */
   shared: TemplateFile[]
 }
 
 function load(path: string, given: boolean): Loaded {
   const loaded: Loaded = {
-    from: 'charon',
+    from: 'elysium',
     pages: new Map(BUILT_IN.map((name) => [name, builtIn(name)])),
     own: [],
-    shared: [{ ...builtIn(CHARON), name: CHARON }],
+    shared: [{ ...builtIn(BASE), name: BASE }],
   }
   const add = (name: string, file: TemplateFile) => {
     loaded.pages.set(name, file)
     loaded.own.push(name)
   }
   if (!existsSync(path)) {
-    if (given) throw new CharonError(`no template file or folder ${path}`)
+    if (given) throw new ElysiumError(`no template file or folder ${path}`)
     return loaded
   }
   if (!statSync(path).isDirectory()) {
@@ -114,7 +114,7 @@ function load(path: string, given: boolean): Loaded {
   return loaded
 }
 
-/** A template that does not parse, as a CharonError with a hint. */
+/** A template that does not parse, as a ElysiumError with a hint. */
 function parseError(error: unknown): never {
   if (!(error instanceof TemplateError)) throw error
   const bare = error instanceof ParseError ? error.undefinedFunction : undefined
@@ -122,7 +122,7 @@ function parseError(error: unknown): never {
     bare !== undefined && (PLACEHOLDERS as readonly string[]).includes(bare)
       ? `; write {{.${bare}}}: a placeholder starts with a dot`
       : ''
-  throw new CharonError(error.message + hint, { cause: error })
+  throw new ElysiumError(error.message + hint, { cause: error })
 }
 
 function fillHint(error: TemplateError, set: Template): string {
@@ -143,10 +143,10 @@ function fillHint(error: TemplateError, set: Template): string {
 }
 
 /**
- * The page templates of a docs site: Charon's own, one file, or a folder that
+ * The page templates of a docs site: Elysium's own, one file, or a folder that
  * pages pick from with `template:` in frontmatter. A page can also pick one
- * Charon ships, such as `top`, unless the folder has its own by that name. Each page template parses
- * into its own copy of the shared `_` files and Charon's own `charon`, so its
+ * Elysium ships, such as `top`, unless the folder has its own by that name. Each page template parses
+ * into its own copy of the shared `_` files and Elysium's own `elysium`, so its
  * `{{define}}`s fill their `{{block}}`s without reaching another template.
  */
 export function pageTemplates({
@@ -177,7 +177,7 @@ export function pageTemplates({
     return shared
   }
 
-  /** The set for page template `name`, or Charon's own without one. */
+  /** The set for page template `name`, or Elysium's own without one. */
   const setOf = (name: string) => {
     let found = sets.get(name)
     if (!found) {
@@ -191,7 +191,7 @@ export function pageTemplates({
         } catch (error) {
           parseError(error)
         }
-      else found = { file: CHARON, set: sharedSet().lookup(CHARON)! }
+      else found = { file: BASE, set: sharedSet().lookup(BASE)! }
       sets.set(name, found)
     }
     return found
@@ -202,7 +202,7 @@ export function pageTemplates({
     const name = page.template?.replace(/\.html$/, '')
     if (name === undefined) return setOf('page')
     if (posix.basename(name).startsWith('_'))
-      throw new CharonError(
+      throw new ElysiumError(
         `${page.path}: ${name}.html is shared, so a page cannot pick it`,
       )
     if (!pages.has(name)) {
@@ -212,8 +212,8 @@ export function pageTemplates({
           : from === 'file'
             ? `; ${path} is a file, so make it a folder to hold more`
             : `; add it to ${join(dir, '_templates')}`
-      throw new CharonError(
-        `${page.path}: no template ${name}.html${where}; Charon has ${BUILT_IN.join(', ')}`,
+      throw new ElysiumError(
+        `${page.path}: no template ${name}.html${where}; Elysium has ${BUILT_IN.join(', ')}`,
       )
     }
     return setOf(name)
@@ -227,7 +227,7 @@ export function pageTemplates({
         return set.execute(values)
       } catch (error) {
         if (!(error instanceof TemplateError)) throw error
-        throw new CharonError(
+        throw new ElysiumError(
           `${page.path} (${file}): ${error.message}${fillHint(error, set)}`,
           { cause: error },
         )
@@ -239,7 +239,7 @@ export function pageTemplates({
         try {
           parse()
         } catch (error) {
-          if (!(error instanceof CharonError)) throw error
+          if (!(error instanceof ElysiumError)) throw error
           problems.add(error.message)
         }
       }

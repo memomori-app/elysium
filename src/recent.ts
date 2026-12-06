@@ -2,7 +2,7 @@ export type Visit = { route: string; title: string }
 
 const kept = 6
 
-const keyOf = (site: string) => `charon-docs-recent:${site}`
+const keyOf = (site: string) => `elysium-recent:${site}`
 
 function isVisit(value: unknown): value is Visit {
   const visit = value as Visit | null

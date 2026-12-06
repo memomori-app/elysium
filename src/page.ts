@@ -15,15 +15,15 @@ export function searchRouteOf(base: string): string {
 
 /** The search button that opens search and ⌘K, apart from the nav. */
 export function searchHtml(site: Site, labels: Labels): string {
-  return `<button type="button" data-charon-docs-search="${searchRouteOf(site.base)}" data-charon-docs-labels="${escapeHtml(JSON.stringify(searchLabels(labels)))}" class="charon-docs-search-button"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>${escapeHtml(labels.search)}</span><kbd>⌘K</kbd></button>`
+  return `<button type="button" data-elysium-search="${searchRouteOf(site.base)}" data-elysium-labels="${escapeHtml(JSON.stringify(searchLabels(labels)))}" class="elysium-search-button"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>${escapeHtml(labels.search)}</span><kbd>⌘K</kbd></button>`
 }
 
 export function navHtml(site: Site, current: string, labels: Labels): string {
   const groups = site.sections
     .map(({ title, pages }) =>
       [
-        '<div class="charon-docs-nav-group">',
-        title ? `<p class="charon-docs-label">${escapeHtml(title)}</p>` : '',
+        '<div class="elysium-nav-group">',
+        title ? `<p class="elysium-label">${escapeHtml(title)}</p>` : '',
         '<ul>',
         ...pages.map(
           (slug) =>
@@ -37,14 +37,14 @@ export function navHtml(site: Site, current: string, labels: Labels): string {
   const search = searchHtml(site, labels)
   const docs = escapeHtml(labels.docs)
   return [
-    '<div class="charon-docs-phone">',
+    '<div class="elysium-phone">',
     search,
-    '<details class="charon-docs-menu">',
+    '<details class="elysium-menu">',
     `<summary>${escapeHtml(labels.menu)}</summary>`,
     `<nav aria-label="${docs}">${groups}</nav>`,
     '</details>',
     '</div>',
-    `<div class="charon-docs-nav">${search}<nav aria-label="${docs}" class="charon-docs-nav-pages">${groups}</nav></div>`,
+    `<div class="elysium-nav">${search}<nav aria-label="${docs}" class="elysium-nav-pages">${groups}</nav></div>`,
   ].join('')
 }
 
@@ -54,9 +54,9 @@ export function stepsHtml(site: Site, current: string, labels: Labels): string {
   const step = (slug: string | undefined, label: string, name: string) =>
     slug === undefined
       ? '<span></span>'
-      : `<a href="${routeOf(site.base, slug)}" data-charon-docs-step="${name}" class="charon-docs-step"><span class="charon-docs-label">${escapeHtml(label)}</span><span class="charon-docs-step-title">${escapeHtml(labelOf(site, slug))}</span></a>`
+      : `<a href="${routeOf(site.base, slug)}" data-elysium-step="${name}" class="elysium-step"><span class="elysium-label">${escapeHtml(label)}</span><span class="elysium-step-title">${escapeHtml(labelOf(site, slug))}</span></a>`
   return [
-    `<nav aria-label="${escapeHtml(labels.moreDocs)}" class="charon-docs-steps">`,
+    `<nav aria-label="${escapeHtml(labels.moreDocs)}" class="elysium-steps">`,
     step(site.order[at - 1], labels.previous, 'previous'),
     step(site.order[at + 1], labels.next, 'next'),
     '</nav>',
@@ -74,17 +74,17 @@ export function contentsAsideHtml(
   minHeadings?: number,
 ): string {
   const groups = contentsGroups(headings, minHeadings)
-  if (!groups.length) return '<div class="charon-docs-contents-empty"></div>'
+  if (!groups.length) return '<div class="elysium-contents-empty"></div>'
   const spy = ({ id, text }: Heading) =>
-    `<a href="#${id}" data-charon-docs-spy>${text}</a>`
+    `<a href="#${id}" data-elysium-spy>${text}</a>`
   const label = escapeHtml(labels.onThisPage)
   const stacked = groups.map(
     ({ top, subs }) =>
       `<li>${spy(top)}${subs.length ? `<ul>${subs.map((sub) => `<li>${spy(sub)}</li>`).join('')}</ul>` : ''}</li>`,
   )
   return [
-    `<nav aria-label="${label}" class="charon-docs-contents charon-docs-contents-aside">`,
-    `<p class="charon-docs-label">${label}</p>`,
+    `<nav aria-label="${label}" class="elysium-contents elysium-contents-aside">`,
+    `<p class="elysium-label">${label}</p>`,
     `<ul>${stacked.join('')}</ul>`,
     '</nav>',
   ].join('')
@@ -111,12 +111,12 @@ export function updatedHtml(
 ): string {
   if (!updated) return ''
   const shown = dateFormat(lang).format(new Date(`${updated}T00:00:00Z`))
-  return `<p class="charon-docs-updated">${escapeHtml(labels.lastUpdated)} <time datetime="${updated}">${shown}</time></p>`
+  return `<p class="elysium-updated">${escapeHtml(labels.lastUpdated)} <time datetime="${updated}">${shown}</time></p>`
 }
 
 const MARKDOWN_ICON =
   '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.27 19.385H1.73A1.73 1.73 0 0 1 0 17.655V6.345a1.73 1.73 0 0 1 1.73-1.73h20.54A1.73 1.73 0 0 1 24 6.345v11.308a1.73 1.73 0 0 1-1.73 1.731zM5.769 15.923v-4.5l2.308 2.885 2.307-2.885v4.5h2.308V8.078h-2.308l-2.307 2.885-2.308-2.885H3.46v7.847zM21.232 12h-2.309V8.077h-2.307V12h-2.308l3.461 4.039z"/></svg>'
 
 export function markdownLinkHtml(href: string, labels: Labels): string {
-  return `<a href="${escapeHtml(href)}" class="charon-docs-markdown not-prose" target="_blank" rel="noopener">${MARKDOWN_ICON}${escapeHtml(labels.viewMarkdown)}</a>`
+  return `<a href="${escapeHtml(href)}" class="elysium-markdown not-prose" target="_blank" rel="noopener">${MARKDOWN_ICON}${escapeHtml(labels.viewMarkdown)}</a>`
 }

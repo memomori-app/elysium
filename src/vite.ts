@@ -24,9 +24,9 @@ const ADDRESS_RELS = new Set(['canonical', 'alternate'])
 
 /**
  * Marks the addresses Vite must leave alone: the page's own URLs, and the
- * files Charon serves and emits itself, such as `_assets`.
+ * files Elysium serves and emits itself, such as `_assets`.
  */
-function leftToCharon(html: string, docs: Docs): string {
+function leftToElysium(html: string, docs: Docs): string {
   const served = (url: string) => {
     const found = docs.at(url)
     return found !== undefined && 'file' in found
@@ -69,10 +69,10 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
     ))
   const routeOfEntry = (id: string) => built && routesOf().get(id)
   const pageHtml = async (page: string) =>
-    leftToCharon((await docsOf().page(page))!, docsOf())
+    leftToElysium((await docsOf().page(page))!, docsOf())
 
   return {
-    name: 'charon-docs',
+    name: 'elysium',
     enforce: 'pre',
     config(config) {
       const at = config.root ? resolve(config.root) : process.cwd()

@@ -29,7 +29,7 @@ fails the build, so a typo never reaches readers.
 | `{{.markdown}}`       | the route of the Markdown copy                                                   |
 | `{{.markdownLink}}`   | a "View as Markdown" button that opens the copy                                  |
 | `{{.image}}`          | the URL of the page's social card; empty without `og`                            |
-| `{{.updated}}`        | a `p.charon-docs-updated` with the last commit date                              |
+| `{{.updated}}`        | a `p.elysium-updated` with the last commit date                                  |
 | `{{.nav}}`            | a `details` menu for phones and a sticky `nav`, each with the search button      |
 | `{{.search}}`         | the search button alone, for a page without `{{.nav}}`                           |
 | `{{.content}}`        | the rendered page; wrap it in `.charon`                                          |
@@ -57,19 +57,19 @@ Elysium's own template:
     <title>{{.documentTitle}}</title>
     <link rel="canonical" href="{{.url}}" />
     <link rel="alternate" type="text/markdown" href="{{.markdown}}" />
-    <link rel="stylesheet" href="{{.base}}/_charon/docs.css" />
+    <link rel="stylesheet" href="{{.base}}/_elysium/docs.css" />
     {{.meta}}
     {{.head}}
-    {{block "charon-head" .}}{{end}}
-    <script type="module" src="{{.base}}/_charon/docs.js"></script>
+    {{block "elysium-head" .}}{{end}}
+    <script type="module" src="{{.base}}/_elysium/docs.js"></script>
   </head>
   <body>
-    {{block "charon-body" .}}
-    <main class="charon-docs-layout">
+    {{block "elysium-body" .}}
+    <main class="elysium-layout">
       {{.nav}}
-      <div class="charon-docs-main">
+      <div class="elysium-main">
         <article class="charon">
-          <div class="charon-docs-title">
+          <div class="elysium-title">
             <h1>{{.title}}</h1>
             {{.markdownLink}}
           </div>
@@ -86,20 +86,20 @@ Elysium's own template:
 </html>
 ```
 
-The package ships it as `templates/charon.html`, with its layout in
+The package ships it as `templates/elysium.html`, with its layout in
 `docs-layout.css`. It follows the reader's light or dark system theme and has
 no theme button; [Light and dark](labels.md#light-and-dark) shows how to add
 one.
 
 ### Change part of it
 
-Every template can call the default as `charon` and fill its two blocks:
-`charon-head` goes at the end of the `head`, and `charon-body` replaces the
+Every template can call the default as `elysium` and fill its two blocks:
+`elysium-head` goes at the end of the `head`, and `elysium-body` replaces the
 docs layout. This template adds a stylesheet and keeps the rest:
 
 ```go-template
-{{template "charon" .}}
-{{define "charon-head"}}<link rel="stylesheet" href="/brand.css" />{{end}}
+{{template "elysium" .}}
+{{define "elysium-head"}}<link rel="stylesheet" href="/brand.css" />{{end}}
 ```
 
 To change more, copy the default and edit it.
@@ -120,8 +120,8 @@ start: docs/install
 `start` is the page the link opens, from the base; a page without it gets no
 link. The link reads `Get started →`, the [`start` label](labels.md). The
 package ships the template as `templates/top.html`, and `docs-layout.css`
-styles it: `.charon-top` centers the page, `.charon-top-hero` sets the title
-and description large, and `.charon-top-actions` lines up the link and the
+styles it: `.elysium-top` centers the page, `.elysium-top-hero` sets the title
+and description large, and `.elysium-top-actions` lines up the link and the
 search button. A `top.html` in a [template folder](#a-template-per-page)
 replaces it.
 
@@ -178,10 +178,10 @@ fill it from each template:
 <html lang="{{.lang}}">
   <head>
     <title>{{.documentTitle}}</title>
-    <link rel="stylesheet" href="{{.base}}/_charon/docs.css" />
+    <link rel="stylesheet" href="{{.base}}/_elysium/docs.css" />
     {{.meta}}
     {{.head}}
-    <script type="module" src="{{.base}}/_charon/docs.js"></script>
+    <script type="module" src="{{.base}}/_elysium/docs.js"></script>
   </head>
   <body>
     {{block "body" .}}{{end}}
@@ -193,10 +193,10 @@ fill it from each template:
 {{/* top.html */}}
 {{template "_base.html" .}}
 {{define "body"}}
-<main class="charon-top">
-  <header class="charon-top-hero">
+<main class="elysium-top">
+  <header class="elysium-top-hero">
     <h1>{{.name}}</h1>
-    <div class="charon-top-actions">{{.search}}</div>
+    <div class="elysium-top-actions">{{.search}}</div>
   </header>
   <article class="charon">{{.content}}</article>
 </main>
@@ -244,13 +244,13 @@ on narrow screens.
 
 Keep `{{.head}}` in the `head`: pages with math put KaTeX's stylesheet there,
 and `font` puts its stylesheet and family there.
-With the CLI, keep the `_charon/docs.css` and `_charon/docs.js` tags too, or
+With the CLI, keep the `_elysium/docs.css` and `_elysium/docs.js` tags too, or
 add your own.
 
 ## Turn off keys
 
 The CLI's script reads two switches from the `html` element:
-`<html lang="{{.lang}}" data-charon-docs-arrow-keys="off" data-charon-docs-search-key="off">`.
+`<html lang="{{.lang}}" data-elysium-arrow-keys="off" data-elysium-search-key="off">`.
 
-`data-charon-docs-arrow-keys="off"` stops <kbd>←</kbd> and <kbd>→</kbd> from turning
-pages; `data-charon-docs-search-key="off"` frees <kbd>Ctrl</kbd> <kbd>K</kbd>.
+`data-elysium-arrow-keys="off"` stops <kbd>←</kbd> and <kbd>→</kbd> from turning
+pages; `data-elysium-search-key="off"` frees <kbd>Ctrl</kbd> <kbd>K</kbd>.

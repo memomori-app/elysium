@@ -86,17 +86,17 @@ function option(
   name: Node[],
   context: string,
 ): HTMLAnchorElement {
-  const kind = element('span', 'charon-docs-search-kind')
+  const kind = element('span', 'elysium-search-kind')
   kind.innerHTML = shape
   const link = element(
     'a',
-    'charon-docs-search-row',
+    'elysium-search-row',
     element(
       'span',
-      'charon-docs-search-title',
+      'elysium-search-title',
       kind,
-      element('span', 'charon-docs-search-name', ...name),
-      element('span', 'charon-docs-search-page', context),
+      element('span', 'elysium-search-name', ...name),
+      element('span', 'elysium-search-page', context),
     ),
   )
   link.href = href
@@ -119,7 +119,7 @@ function row(hit: Hit): HTMLAnchorElement {
     link.append(
       element(
         'span',
-        'charon-docs-search-match',
+        'elysium-search-match',
         ...marked(excerpt(hit.text, pattern), pattern),
       ),
     )
@@ -127,9 +127,9 @@ function row(hit: Hit): HTMLAnchorElement {
 }
 
 function group(label: string, rows: HTMLAnchorElement[]): HTMLElement {
-  const title = element('p', 'charon-docs-label', label)
+  const title = element('p', 'elysium-label', label)
   title.setAttribute('aria-hidden', 'true')
-  const box = element('div', 'charon-docs-search-group', title, ...rows)
+  const box = element('div', 'elysium-search-group', title, ...rows)
   box.setAttribute('role', 'group')
   box.setAttribute('aria-label', label)
   return box
@@ -172,14 +172,14 @@ function suggestions(site: string, labels: SearchLabels) {
 function hint(label: string, ...keys: string[]) {
   return element(
     'span',
-    'charon-docs-search-hint',
+    'elysium-search-hint',
     ...keys.map((key) => element('kbd', '', key)),
     label,
   )
 }
 
 function build(url: string, labels: SearchLabels) {
-  const glyph = element('span', 'charon-docs-search-icon')
+  const glyph = element('span', 'elysium-search-icon')
   glyph.innerHTML = icons.search + icons.loading
   const input = element('input', '')
   input.enterKeyHint = 'search'
@@ -187,21 +187,21 @@ function build(url: string, labels: SearchLabels) {
   input.autocomplete = 'off'
   input.spellcheck = false
   input.setAttribute('aria-label', labels.searchDocs)
-  const list = element('div', 'charon-docs-search-list')
+  const list = element('div', 'elysium-search-list')
   list.setAttribute('role', 'listbox')
   list.hidden = true
-  const count = element('span', 'charon-docs-search-count')
+  const count = element('span', 'elysium-search-count')
   const dialog = element(
     'dialog',
-    'charon-docs-search',
-    element('label', 'charon-docs-search-field', glyph, input),
+    'elysium-search',
+    element('label', 'elysium-search-field', glyph, input),
     list,
     element(
       'footer',
-      'charon-docs-search-footer',
+      'elysium-search-footer',
       element(
         'span',
-        'charon-docs-search-hints',
+        'elysium-search-hints',
         hint(labels.navigate, '↑', '↓'),
         hint(labels.open, '↵'),
         hint(labels.close, 'esc'),
@@ -262,15 +262,12 @@ function build(url: string, labels: SearchLabels) {
     if (turn !== latest) return
     delete dialog.dataset.loading
     if (!hits) {
-      const note = element('p', 'charon-docs-search-note', labels.searchFailed)
+      const note = element('p', 'elysium-search-note', labels.searchFailed)
       note.setAttribute('role', 'alert')
       return show([], [note])
     }
     if (!hits.length)
-      return show(
-        [],
-        [element('p', 'charon-docs-search-note', labels.noMatches)],
-      )
+      return show([], [element('p', 'elysium-search-note', labels.noMatches)])
     show(hits.map(row))
   }
 

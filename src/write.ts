@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { CharonError } from '@memomori-app/charon/errors'
+import { ElysiumError } from './errors.ts'
 import type { Docs } from './build.ts'
 import { outputPathOf, themeRouteOf } from './site.ts'
 
@@ -33,7 +33,7 @@ export async function writeDocs(
   { out, extras = {} }: WriteOptions,
 ): Promise<number> {
   const broken = await docs.check()
-  if (broken.length) throw new CharonError(broken.join('\n'))
+  if (broken.length) throw new ElysiumError(broken.join('\n'))
   const manifest = join(out, themeRouteOf(docs.base, 'files.json').slice(1))
   const before: string[] = existsSync(manifest)
     ? JSON.parse(readFileSync(manifest, 'utf8'))

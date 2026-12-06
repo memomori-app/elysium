@@ -26,9 +26,9 @@ test('an empty search lists the pages read before, then the sections of this pag
   }
   const rows = () =>
     [...dialog.querySelectorAll('[role="option"]')].map((row) => [
-      row.querySelector('.charon-docs-search-name')!.textContent,
+      row.querySelector('.elysium-search-name')!.textContent,
       row.getAttribute('href'),
-      row.querySelector('.charon-docs-search-page')!.textContent,
+      row.querySelector('.elysium-search-page')!.textContent,
     ])
   const defaults = [
     ['Links', '/docs/links', ''],
@@ -46,9 +46,7 @@ test('an empty search lists the pages read before, then the sections of this pag
   expect(dialog.querySelector('[aria-selected="true"]')!.textContent).toBe(
     'Links',
   )
-  expect(dialog.querySelector('.charon-docs-search-count')!.textContent).toBe(
-    '',
-  )
+  expect(dialog.querySelector('.elysium-search-count')!.textContent).toBe('')
 
   type('tab')
   expect(dialog.dataset.loading).toBe('')

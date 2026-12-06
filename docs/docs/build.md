@@ -45,7 +45,7 @@ elysium build docs -o public --base /docs
 Any static host that maps `/guide` to `/guide/index.html` serves it.
 
 A rebuild deletes what the last build wrote and this one did not, such as a
-removed page. It reads that list from `_charon/files.json` and leaves every
+removed page. It reads that list from `_elysium/files.json` and leaves every
 other file in the output folder alone.
 
 ## elysium.json
@@ -76,7 +76,7 @@ the file:
 | `--diagram-font` | `diagrams` | pele's default                                   |
 | `--og`           | `og`       | no cards                                         |
 | `--og-font`      | `og.fonts` | JetBrains Mono                                   |
-| `--config`       |            | `<dir>/elysium.json`, else `<dir>/charon.json`   |
+| `--config`       |            | `<dir>/elysium.json`                             |
 |                  | `sections` | one per folder                                   |
 |                  | `links`    | `{}`                                             |
 |                  | `icon`     | none                                             |
@@ -109,6 +109,6 @@ the file:
 | `sitemap.xml`                     | every page, with a site URL    |
 | `<page>/og.png`                   | social cards, with `og`        |
 | `_assets/`                        | the assets folder, as is       |
-| `_charon/`                        | the theme's CSS and script     |
+| `_elysium/`                       | the theme's CSS and script     |
 
 Pages with math load KaTeX's CSS from jsDelivr.

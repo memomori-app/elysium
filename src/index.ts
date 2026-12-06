@@ -8,3 +8,4 @@ export {
 } from './build.ts'
 export { DEFAULT_LABELS, type Labels } from './labels.ts'
 export { writeDocs, type WriteOptions } from './write.ts'
+export { ElysiumError } from './errors.ts'

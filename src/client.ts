@@ -24,7 +24,7 @@ export function startDocs({
   arrowKeys = true,
   searchKey = true,
 }: DocsClientOptions = {}) {
-  const nav = document.querySelector<HTMLElement>('.charon-docs-nav-pages')
+  const nav = document.querySelector<HTMLElement>('.elysium-nav-pages')
   if (nav) {
     nav.scrollTo({
       top: Number(sessionStorage.getItem('docs-nav-scroll')),
@@ -38,7 +38,7 @@ export function startDocs({
   }
 
   const spies = [
-    ...document.querySelectorAll<HTMLAnchorElement>('a[data-charon-docs-spy]'),
+    ...document.querySelectorAll<HTMLAnchorElement>('a[data-elysium-spy]'),
   ].map((link) => ({
     link,
     heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
@@ -119,16 +119,16 @@ export function startDocs({
       )
         return
       document
-        .querySelector<HTMLAnchorElement>(`a[data-charon-docs-step="${step}"]`)
+        .querySelector<HTMLAnchorElement>(`a[data-elysium-step="${step}"]`)
         ?.click()
     })
 
   const searchButton = document.querySelector<HTMLElement>(
-    '[data-charon-docs-search]',
+    '[data-elysium-search]',
   )
 
   if (searchButton) {
-    rememberVisit(searchButton.dataset.charonDocsSearch ?? '', {
+    rememberVisit(searchButton.dataset.elysiumSearch ?? '', {
       route: location.pathname,
       title:
         document.querySelector('h1')?.textContent?.trim() || document.title,
@@ -136,19 +136,15 @@ export function startDocs({
     const search = async () => {
       const { openSearch } = await import('./search.ts')
       openSearch(
-        searchButton.dataset.charonDocsSearch ?? '',
-        JSON.parse(
-          searchButton.dataset.charonDocsLabels ?? '{}',
-        ) as SearchLabels,
+        searchButton.dataset.elysiumSearch ?? '',
+        JSON.parse(searchButton.dataset.elysiumLabels ?? '{}') as SearchLabels,
       )
     }
     const mac = /mac|iphone|ipad/i.test(
       (navigator as { userAgentData?: { platform: string } }).userAgentData
         ?.platform ?? navigator.userAgent,
     )
-    for (const button of document.querySelectorAll(
-      '[data-charon-docs-search]',
-    )) {
+    for (const button of document.querySelectorAll('[data-elysium-search]')) {
       button.addEventListener('click', search)
       const key = button.querySelector('kbd')
       if (key && !searchKey) key.remove()

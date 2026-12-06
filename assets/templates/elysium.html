@@ -6,19 +6,19 @@
     <title>{{.documentTitle}}</title>
     <link rel="canonical" href="{{.url}}" />
     <link rel="alternate" type="text/markdown" href="{{.markdown}}" />
-    <link rel="stylesheet" href="{{.base}}/_charon/docs.css" />
+    <link rel="stylesheet" href="{{.base}}/_elysium/docs.css" />
     {{.meta}}
     {{.head}}
-    {{block "charon-head" .}}{{end}}
-    <script type="module" src="{{.base}}/_charon/docs.js"></script>
+    {{block "elysium-head" .}}{{end}}
+    <script type="module" src="{{.base}}/_elysium/docs.js"></script>
   </head>
   <body>
-    {{block "charon-body" .}}
-    <main class="charon-docs-layout">
+    {{block "elysium-body" .}}
+    <main class="elysium-layout">
       {{.nav}}
-      <div class="charon-docs-main">
+      <div class="elysium-main">
         <article class="charon">
-          <div class="charon-docs-title">
+          <div class="elysium-title">
             <h1>{{.title}}</h1>
             {{.markdownLink}}
           </div>

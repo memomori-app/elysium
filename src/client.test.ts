@@ -3,12 +3,10 @@ import { startDocs } from './client.ts'
 
 test('arrow keys turn the page, but not while they scroll a wide code block or extend a selection', () => {
   document.body.innerHTML = `
-    <a data-charon-docs-step="next" href="#next">Next</a>
+    <a data-elysium-step="next" href="#next">Next</a>
     <pre tabindex="0" style="width: 40px; overflow-x: auto"><code>${'x'.repeat(200)}</code></pre>
     <p>Some text</p>`
-  const next = document.querySelector<HTMLAnchorElement>(
-    '[data-charon-docs-step]',
-  )!
+  const next = document.querySelector<HTMLAnchorElement>('[data-elysium-step]')!
   const click = vi.spyOn(next, 'click').mockImplementation(() => {})
   startDocs()
   const press = (target: Element) =>
@@ -34,7 +32,7 @@ test('arrow keys turn the page, but not while they scroll a wide code block or e
 
 test('the sidebar opens scrolled to where the reader left it on the last page', () => {
   document.body.innerHTML = `
-    <nav class="charon-docs-nav-pages" style="height: 50px; overflow-y: auto">
+    <nav class="elysium-nav-pages" style="height: 50px; overflow-y: auto">
       <div style="height: 500px"></div>
     </nav>`
   sessionStorage.setItem('docs-nav-scroll', '120')

@@ -1,6 +1,6 @@
 @import '@memomori-app/charon/contents.css';
 
-.charon-docs-label {
+.elysium-label {
   margin: 0;
   font-size: 0.75rem;
   line-height: 1rem;
@@ -8,45 +8,45 @@
   text-transform: uppercase;
 }
 
-:is(.charon-docs-menu, .charon-docs-nav, .charon-docs-contents) :is(ul, li) {
+:is(.elysium-menu, .elysium-nav, .elysium-contents) :is(ul, li) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-:is(.charon-docs-menu, .charon-docs-nav, .charon-docs-contents) a,
-.charon-docs-step {
+:is(.elysium-menu, .elysium-nav, .elysium-contents) a,
+.elysium-step {
   color: inherit;
   text-decoration: none;
   transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-:is(.charon-docs-menu, .charon-docs-nav) a[aria-current='page'],
-.charon-docs-contents a[aria-current] {
+:is(.elysium-menu, .elysium-nav) a[aria-current='page'],
+.elysium-contents a[aria-current] {
   font-weight: 500;
   color: var(--charon-headings);
 }
 
-.charon-docs-menu {
+.elysium-menu {
   border-bottom: 1px solid var(--charon-hr);
   padding-bottom: 1rem;
   color: var(--charon-captions);
 }
 
-.charon-docs-menu summary {
+.elysium-menu summary {
   cursor: pointer;
   color: var(--charon-headings);
 }
 
-.charon-docs-menu nav {
+.elysium-menu nav {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
   padding-top: 1rem;
 }
 
-.charon-docs-nav,
-.charon-docs-contents-aside {
+.elysium-nav,
+.elysium-contents-aside {
   position: sticky;
   top: 2rem;
   display: none;
@@ -55,25 +55,25 @@
   color: var(--charon-captions);
 }
 
-.charon-docs-contents-aside,
-.charon-docs-nav-pages {
+.elysium-contents-aside,
+.elysium-nav-pages {
   margin-inline: -0.25rem;
   padding-inline: 0.25rem;
   padding-bottom: 0.25rem;
   overflow-y: auto;
 }
 
-.charon-docs-nav {
+.elysium-nav {
   flex-direction: column;
   gap: 1.5rem;
   padding-inline: 0.75rem 3.25rem;
 }
 
-.charon-docs-contents-aside {
+.elysium-contents-aside {
   padding-inline: 1rem 3.5rem;
 }
 
-.charon-docs-nav-pages {
+.elysium-nav-pages {
   display: flex;
   flex-direction: column;
   gap: 2rem;
@@ -82,19 +82,19 @@
   padding-top: 0.25rem;
 }
 
-.charon-docs-nav-group {
+.elysium-nav-group {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-.charon-docs-nav-group ul {
+.elysium-nav-group ul {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
 }
 
-.charon-docs-title {
+.elysium-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -103,11 +103,11 @@
   margin-bottom: 1.75rem;
 }
 
-.charon-docs-title h1 {
+.elysium-title h1 {
   margin-bottom: 0;
 }
 
-.charon-docs-markdown {
+.elysium-markdown {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -122,17 +122,17 @@
   transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.charon-docs-markdown:hover {
+.elysium-markdown:hover {
   background: var(--charon-code-inline-background);
 }
 
-.charon-docs-updated {
+.elysium-updated {
   margin: 2.5rem 0 0;
   font-size: 0.75rem;
   color: var(--charon-captions);
 }
 
-.charon-docs-steps {
+.elysium-steps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
@@ -141,7 +141,7 @@
   padding-top: 1.5rem;
 }
 
-.charon-docs-step {
+.elysium-step {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -149,31 +149,31 @@
   color: var(--charon-captions);
 }
 
-.charon-docs-step[data-charon-docs-step='next'] {
+.elysium-step[data-elysium-step='next'] {
   align-items: flex-end;
   text-align: right;
 }
 
-.charon-docs-step-title {
+.elysium-step-title {
   font-weight: 500;
   color: var(--charon-headings);
 }
 
-.charon-docs-contents .charon-docs-label {
+.elysium-contents .elysium-label {
   margin-bottom: 0.5rem;
 }
 
-.charon-docs-contents-empty {
+.elysium-contents-empty {
   display: none;
 }
 
-.charon-docs-contents-aside > ul {
+.elysium-contents-aside > ul {
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
 }
 
-.charon-docs-contents-aside > ul ul {
+.elysium-contents-aside > ul ul {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
@@ -182,13 +182,13 @@
   padding-left: 0.75rem;
 }
 
-.charon-docs-phone {
+.elysium-phone {
   display: flex;
   flex-direction: column;
   gap: 1rem;
 }
 
-.charon-docs-search-button {
+.elysium-search-button {
   display: flex;
   flex: none;
   align-items: center;
@@ -207,13 +207,13 @@
     background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.charon-docs-search-button span {
+.elysium-search-button span {
   flex: 1;
   text-align: left;
 }
 
-.charon-docs-search kbd,
-.charon-docs-search-button kbd {
+.elysium-search kbd,
+.elysium-search-button kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -228,13 +228,13 @@
   background: var(--charon-code-inline-background);
 }
 
-.charon-docs-search-button kbd {
+.elysium-search-button kbd {
   min-width: 0;
   padding: 0 0.3125rem;
   font-size: 0.6875rem;
 }
 
-.charon-docs-search {
+.elysium-search {
   width: min(42rem, calc(100vw - 2rem));
   max-height: 70vh;
   margin: 1rem auto auto;
@@ -243,7 +243,7 @@
   padding: 0;
   overflow: hidden;
   color: var(--charon-headings);
-  background: var(--charon-docs-surface, var(--charon-background));
+  background: var(--elysium-surface, var(--charon-background));
   box-shadow:
     0 20px 25px -5px rgb(0 0 0 / 0.1),
     0 8px 10px -6px rgb(0 0 0 / 0.1);
@@ -257,14 +257,14 @@
     display 200ms allow-discrete;
 }
 
-.charon-docs-search[open] {
+.elysium-search[open] {
   display: flex;
   flex-direction: column;
   opacity: 1;
   scale: 1;
 }
 
-.charon-docs-search::backdrop {
+.elysium-search::backdrop {
   background: rgb(23 23 23 / 0.25);
   backdrop-filter: blur(2px);
   opacity: 0;
@@ -274,22 +274,22 @@
     display 200ms allow-discrete;
 }
 
-.charon-docs-search[open]::backdrop {
+.elysium-search[open]::backdrop {
   opacity: 1;
 }
 
 @starting-style {
-  .charon-docs-search[open] {
+  .elysium-search[open] {
     opacity: 0;
     scale: 0.98;
   }
 
-  .charon-docs-search[open]::backdrop {
+  .elysium-search[open]::backdrop {
     opacity: 0;
   }
 }
 
-.charon-docs-search-field {
+.elysium-search-field {
   display: flex;
   flex: none;
   align-items: center;
@@ -299,30 +299,30 @@
   cursor: text;
 }
 
-.charon-docs-search-icon,
-.charon-docs-search-kind {
+.elysium-search-icon,
+.elysium-search-kind {
   display: flex;
   flex: none;
-  color: var(--charon-docs-faint, var(--charon-captions));
+  color: var(--elysium-faint, var(--charon-captions));
 }
 
-.charon-docs-search-icon svg:last-child,
-.charon-docs-search[data-loading] .charon-docs-search-icon svg:first-child {
+.elysium-search-icon svg:last-child,
+.elysium-search[data-loading] .elysium-search-icon svg:first-child {
   display: none;
 }
 
-.charon-docs-search[data-loading] .charon-docs-search-icon svg:last-child {
+.elysium-search[data-loading] .elysium-search-icon svg:last-child {
   display: block;
-  animation: charon-docs-search-spin 1s linear infinite;
+  animation: elysium-search-spin 1s linear infinite;
 }
 
-@keyframes charon-docs-search-spin {
+@keyframes elysium-search-spin {
   to {
     rotate: 360deg;
   }
 }
 
-.charon-docs-search input {
+.elysium-search input {
   flex: 1;
   min-width: 0;
   border: 0;
@@ -336,11 +336,11 @@
   outline: none;
 }
 
-.charon-docs-search input::placeholder {
-  color: var(--charon-docs-faint, var(--charon-captions));
+.elysium-search input::placeholder {
+  color: var(--elysium-faint, var(--charon-captions));
 }
 
-.charon-docs-search-list {
+.elysium-search-list {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -350,26 +350,26 @@
   overflow-y: auto;
 }
 
-.charon-docs-search-list[hidden] {
+.elysium-search-list[hidden] {
   display: none;
 }
 
-.charon-docs-search-group {
+.elysium-search-group {
   display: flex;
   flex: none;
   flex-direction: column;
 }
 
-.charon-docs-search-group + .charon-docs-search-group {
+.elysium-search-group + .elysium-search-group {
   margin-top: 0.5rem;
 }
 
-.charon-docs-search-group .charon-docs-label {
+.elysium-search-group .elysium-label {
   padding: 0.5rem 0.75rem 0.25rem;
-  color: var(--charon-docs-faint, var(--charon-captions));
+  color: var(--elysium-faint, var(--charon-captions));
 }
 
-.charon-docs-search-row {
+.elysium-search-row {
   display: flex;
   flex: none;
   flex-direction: column;
@@ -382,52 +382,52 @@
   transition: background-color 100ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.charon-docs-search-row[aria-selected='true'] {
+.elysium-search-row[aria-selected='true'] {
   background: var(--charon-code-inline-background);
 }
 
-.charon-docs-search-title {
+.elysium-search-title {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
 }
 
-.charon-docs-search-name,
-.charon-docs-search-page,
-.charon-docs-search-match {
+.elysium-search-name,
+.elysium-search-page,
+.elysium-search-match {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.charon-docs-search-name {
+.elysium-search-name {
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
 
-.charon-docs-search-page {
+.elysium-search-page {
   flex: 1;
   font-size: 0.75rem;
   line-height: 1rem;
-  color: var(--charon-docs-faint, var(--charon-captions));
+  color: var(--elysium-faint, var(--charon-captions));
 }
 
-.charon-docs-search-match {
+.elysium-search-match {
   padding-left: 1.375rem;
   font-size: 0.75rem;
   line-height: 1rem;
   color: var(--charon-captions);
 }
 
-.charon-docs-search mark {
+.elysium-search mark {
   border-radius: 0.125rem;
   color: inherit;
-  background: var(--charon-docs-highlight, rgb(250 204 21 / 0.3));
+  background: var(--elysium-highlight, rgb(250 204 21 / 0.3));
 }
 
-.charon-docs-search-note {
+.elysium-search-note {
   margin: 0;
   padding: 2rem 0.75rem;
   font-size: 0.875rem;
@@ -436,11 +436,11 @@
   color: var(--charon-captions);
 }
 
-.charon-docs-search-note[role='alert'] {
+.elysium-search-note[role='alert'] {
   color: var(--charon-callout-danger);
 }
 
-.charon-docs-search-footer {
+.elysium-search-footer {
   display: flex;
   flex: none;
   align-items: center;
@@ -453,36 +453,36 @@
   line-height: 1rem;
   color: var(--charon-captions);
   background: var(
-    --charon-docs-surface-subtle,
+    --elysium-surface-subtle,
     var(--charon-code-inline-background)
   );
 }
 
-.charon-docs-search-hints {
+.elysium-search-hints {
   display: none;
   align-items: center;
   gap: 0.75rem;
 }
 
-.charon-docs-search-hint {
+.elysium-search-hint {
   display: flex;
   align-items: center;
   gap: 0.25rem;
 }
 
-.charon-docs-search-count {
+.elysium-search-count {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
 
 @media (hover: hover) {
-  .charon-docs-search-button:hover {
+  .elysium-search-button:hover {
     color: var(--charon-headings);
     background: var(--charon-code-inline-background);
   }
 
-  :is(.charon-docs-menu, .charon-docs-nav, .charon-docs-contents) a:hover,
-  .charon-docs-step:hover {
+  :is(.elysium-menu, .elysium-nav, .elysium-contents) a:hover,
+  .elysium-step:hover {
     color: var(--charon-headings);
   }
 }
@@ -490,47 +490,47 @@
 /* Samsung touchscreens pass for touchpads, so hover: none misses them; Android
    browsers still call the primary pointer coarse when a touchscreen is there. */
 @media (pointer: coarse), (hover: none) {
-  .charon-docs-search-button kbd {
+  .elysium-search-button kbd {
     display: none;
   }
 }
 
 @media (width >= 40rem) {
-  .charon-docs-search {
+  .elysium-search {
     margin-top: 12vh;
   }
 
-  .charon-docs-search-hints {
+  .elysium-search-hints {
     display: flex;
   }
 }
 
 @media (width >= 48rem) {
-  .charon-docs-phone {
+  .elysium-phone {
     display: none;
   }
 
-  .charon-docs-nav {
+  .elysium-nav {
     display: flex;
   }
 }
 
 @media (width >= 96rem) {
-  .charon-docs-contents-empty,
-  .charon-docs-contents-aside {
+  .elysium-contents-empty,
+  .elysium-contents-aside {
     display: block;
   }
 
-  .charon-docs-contents-inline {
+  .charon-contents {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:has(.charon-docs-nav),
-  .charon-docs-contents-aside,
-  .charon-docs-nav-pages,
-  .charon-docs-search-list {
+  :root:has(.elysium-nav),
+  .elysium-contents-aside,
+  .elysium-nav-pages,
+  .elysium-search-list {
     scroll-behavior: smooth;
   }
 }

@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs'
-import { CharonError } from '@memomori-app/charon/errors'
+import { ElysiumError } from './errors.ts'
 import { packagePath } from './package-files.ts'
 
 export type OgFont = {
@@ -45,14 +45,14 @@ export const DEFAULT_CARD_FONTS: OgFont[] = [400, 700].map((weight) => ({
 }))
 
 export function loadFonts(fonts: OgFont[] = DEFAULT_CARD_FONTS): LoadedFont[] {
-  if (!fonts.length) throw new CharonError('og needs at least one font')
+  if (!fonts.length) throw new ElysiumError('og needs at least one font')
   return fonts.map((font, i) => {
     if (font.path !== undefined && /\.woff2$/i.test(font.path))
-      throw new CharonError(
+      throw new ElysiumError(
         `${font.path}: social cards cannot read WOFF2; use TTF, OTF or WOFF`,
       )
     if (font.path !== undefined && !existsSync(font.path))
-      throw new CharonError(`no font ${font.path}`)
+      throw new ElysiumError(`no font ${font.path}`)
     return {
       name: font.name ?? 'Card',
       weight: font.weight ?? (i === 0 ? 400 : 700),
@@ -79,8 +79,8 @@ async function renderers() {
     ])
     return { satori, renderAsync }
   } catch {
-    throw new CharonError(
-      'social cards need satori and @resvg/resvg-js: install them beside Charon',
+    throw new ElysiumError(
+      'social cards need satori and @resvg/resvg-js: install them beside Elysium',
     )
   }
 }

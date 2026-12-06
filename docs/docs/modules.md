@@ -3,7 +3,8 @@ title: Modules
 description: Every import path in the package and what it holds.
 ---
 
-`@memomori-app/elysium` holds `createDocs`, `writeDocs` and `DEFAULT_LABELS`.
+`@memomori-app/elysium` holds `createDocs`, `writeDocs`, `DEFAULT_LABELS` and
+`ElysiumError`.
 Import everything else by its own path, such as `@memomori-app/elysium/vite`.
 
 | Path        | Holds                                                              |
@@ -18,6 +19,7 @@ Import everything else by its own path, such as `@memomori-app/elysium/vite`.
 | `og`        | [social cards](social-cards.md) with Satori                        |
 | `client`    | `startDocs`, the browser script                                    |
 | `labels`    | `DEFAULT_LABELS` and the `Labels` type                             |
+| `errors`    | `ElysiumError`, for a problem in the site                          |
 
 Each piece has its own path, so you can build a different kind of site from
 them. `createDocs` takes the Vite plugin's options, with `base` in place of
@@ -32,18 +34,18 @@ const docs = createDocs({ dir: 'docs', name: 'Acme Docs' })
 await writeDocs(docs, { out: 'site' })
 ```
 
-`writeDocs` checks the site, throws a `CharonError` listing anything broken,
+`writeDocs` checks the site, throws an `ElysiumError` listing anything broken,
 then writes every page and file, `_assets` included. It leaves out the default
 theme's CSS and script, which the CLI adds.
 
 ## Stylesheets and templates
 
-| Path                    | Holds                                                 |
-| ----------------------- | ----------------------------------------------------- |
-| `docs.css`              | the docs chrome                                       |
-| `docs-layout.css`       | the default theme's layout                            |
-| `docs-site.css`         | the whole default theme, Charon's styles included     |
-| `fonts.css`             | JetBrains Mono, from the shipped `assets/fonts/`      |
-| `scrollbars.css`        | thin scrollbars that show on hover                    |
-| `templates/charon.html` | the default page template, which other templates call |
-| `templates/top.html`    | the [top page](template.md#the-top-page) template     |
+| Path                     | Holds                                                 |
+| ------------------------ | ----------------------------------------------------- |
+| `docs.css`               | the docs chrome                                       |
+| `docs-layout.css`        | the default theme's layout                            |
+| `docs-site.css`          | the whole default theme, Charon's styles included     |
+| `fonts.css`              | JetBrains Mono, from the shipped `assets/fonts/`      |
+| `scrollbars.css`         | thin scrollbars that show on hover                    |
+| `templates/elysium.html` | the default page template, which other templates call |
+| `templates/top.html`     | the [top page](template.md#the-top-page) template     |

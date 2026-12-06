@@ -3,7 +3,7 @@ import { isAbsolute, join, posix, relative, resolve, sep } from 'node:path'
 import { folderImages } from '@memomori-app/charon/assets'
 import type { DiagramOptions } from '@memomori-app/charon/diagrams'
 import { contentsHtml } from '@memomori-app/charon/contents'
-import { CharonError } from '@memomori-app/charon/errors'
+import { ElysiumError } from './errors.ts'
 import { escapeHtml } from '@memomori-app/charon/html'
 import type { Heading } from '@memomori-app/charon/heading-links'
 import { assetFolder } from '@memomori-app/charon/node'
@@ -71,7 +71,7 @@ export type DocsOptions = {
   dir: string
   /**
    * A page template, or a folder of them that pages pick from; default:
-   * `<dir>/_templates` if it exists, else Charon's own.
+   * `<dir>/_templates` if it exists, else Elysium's own.
    */
   template?: string
   base?: string
@@ -118,7 +118,7 @@ function fontHead({ family, stylesheet }: DocsFont = {}): string {
     ? `<link rel="stylesheet" href="${escapeHtml(stylesheet)}">`
     : ''
   const style = family
-    ? `<style>:root{--charon-docs-font:${family.replaceAll('<', '\\3c ')}}</style>`
+    ? `<style>:root{--elysium-font:${family.replaceAll('<', '\\3c ')}}</style>`
     : ''
   return link + style
 }
@@ -259,7 +259,7 @@ export function createDocs(options: DocsOptions) {
   const assetFiles = (): string[] => {
     if (!existsSync(assetsDir)) {
       if (options.assets !== undefined)
-        throw new CharonError(`no folder ${options.assets}`)
+        throw new ElysiumError(`no folder ${options.assets}`)
       return []
     }
     return filesUnder(assetsDir)
@@ -305,7 +305,7 @@ export function createDocs(options: DocsOptions) {
             : undefined
         }
         if (target.startsWith('../'))
-          throw new CharonError(`image ${raw} is outside the docs folder`)
+          throw new ElysiumError(`image ${raw} is outside the docs folder`)
         return files.has(target)
           ? encodeURI(fileRouteOf(base, target))
           : undefined
@@ -354,7 +354,7 @@ export function createDocs(options: DocsOptions) {
             links: pageLinks,
           })
         } catch (error) {
-          throw new CharonError(`${doc.path}: ${(error as Error).message}`)
+          throw new ElysiumError(`${doc.path}: ${(error as Error).message}`)
         }
         const { html, searchHtml, headings, broken } = result
         const minHeadings = options.contents?.minHeadings
