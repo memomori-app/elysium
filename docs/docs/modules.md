@@ -58,7 +58,7 @@ await writeDocs(docs, { out: 'site' })
 
 `writeDocs` checks the site and writes every page and file, `_assets`
 included, but not the default theme's CSS and script, which `buildDocs` adds.
-`themeFiles(base)` returns those files by path, `_elysium/docs.css` and the
+`themeFiles(base)` returns those files by path, `_elysium/index.css` and the
 rest, for a server that serves pages from `createDocs` itself.
 A file that copies one on disk, from the docs folder or `_assets`, names it in
 `source`.

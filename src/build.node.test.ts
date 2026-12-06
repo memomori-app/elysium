@@ -124,14 +124,14 @@ test('the build writes pages, files, assets and the bundled styles and script un
   const html = readFileSync(join(out, 'docs/index.html'), 'utf8')
   expect(html).toContain('<title>Home — From config</title>')
   expect(html).toContain('<img alt="Fuji" src="/docs/_assets/fuji.webp">')
-  expect(html).toContain('href="/docs/_elysium/docs.css"')
+  expect(html).toContain('href="/docs/_elysium/index.css"')
   expect(readFileSync(join(out, 'docs/_assets/fuji.webp'), 'utf8')).toBe(
     'image',
   )
-  expect(readFileSync(join(out, 'docs/_elysium/docs.js'), 'utf8')).toContain(
+  expect(readFileSync(join(out, 'docs/_elysium/index.js'), 'utf8')).toContain(
     'client',
   )
-  expect(readFileSync(join(out, 'docs/_elysium/docs.css'), 'utf8')).toContain(
+  expect(readFileSync(join(out, 'docs/_elysium/index.css'), 'utf8')).toContain(
     '.elysium-layout',
   )
   expect(existsSync(join(out, 'docs.md'))).toBe(true)
@@ -143,7 +143,7 @@ test('the CLI site ships every font its stylesheet names, beside the stylesheet'
   const out = join(dir, 'site')
   await buildSite({ dir, config: { out }, client: () => '' })
 
-  const css = readFileSync(join(out, '_elysium/docs.css'), 'utf8')
+  const css = readFileSync(join(out, '_elysium/index.css'), 'utf8')
   const fonts = [...css.matchAll(/url\('\.\/(fonts\/[^']+)'\)/g)].map(
     (match) => match[1]!,
   )
@@ -380,7 +380,7 @@ test("a folder without page.html gives the other pages Elysium's own, which any 
   expect(top).toMatch(
     /<main class="top"><button type="button" data-elysium-search="\/search-index.json"[^]*<\/button>Top<\/main>/,
   )
-  expect(top).toContain('/_elysium/docs.css')
+  expect(top).toContain('/_elysium/index.css')
   expect(top).not.toContain('elysium-layout')
   const guide = (await docs.page('/guide'))!
   expect(guide).toContain('<main class="elysium-layout">')
@@ -672,10 +672,10 @@ test('buildDocs writes what the CLI does, theme included, into a folder from roo
     () => 'console.log("client")',
   )
   expect(built).toEqual({ out: join(root, 'public'), pages: 1 })
-  expect(readFileSync(join(root, 'public/_elysium/docs.js'), 'utf8')).toBe(
+  expect(readFileSync(join(root, 'public/_elysium/index.js'), 'utf8')).toBe(
     'console.log("client")',
   )
-  expect(existsSync(join(root, 'public/_elysium/docs.css'))).toBe(true)
+  expect(existsSync(join(root, 'public/_elysium/index.css'))).toBe(true)
   expect(readFileSync(join(root, 'public/index.html'), 'utf8')).toMatch(
     /<link rel="stylesheet" href="https:\/\/cdn\.jsdelivr\.net\/npm\/katex@[^"]+\/katex\.min\.css">/,
   )
@@ -822,14 +822,17 @@ test('a heading with & shows escaped once in both contents lists', async () => {
 test('themeFiles holds the theme buildDocs writes, under the base', () => {
   const files = themeFiles('/docs/')
   expect(Object.keys(files)).toEqual(
-    expect.arrayContaining(['docs/_elysium/docs.css', 'docs/_elysium/docs.js']),
+    expect.arrayContaining([
+      'docs/_elysium/index.css',
+      'docs/_elysium/index.js',
+    ]),
   )
   expect(
     Object.keys(files).some((path) =>
       /^docs\/_elysium\/fonts\/.+\.woff2$/.test(path),
     ),
   ).toBe(true)
-  expect(files['docs/_elysium/docs.css']).toContain("url('./fonts/")
+  expect(files['docs/_elysium/index.css']).toContain("url('./fonts/")
 })
 
 test('cards for pages in memory still read their fonts from disk', async () => {

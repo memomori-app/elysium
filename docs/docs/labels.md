@@ -65,7 +65,7 @@ takes four tokens of its own, each with a fallback:
 | `--elysium-highlight`      | matched words            | a pale yellow                     |
 
 To restyle the CLI's site, give it a [template](template.md) that links your
-own stylesheet after `_elysium/docs.css`.
+own stylesheet after `_elysium/index.css`.
 
 ## Light and dark
 

@@ -63,11 +63,11 @@ Elysium's own template:
     <title>{{.documentTitle}}</title>
     <link rel="canonical" href="{{.url}}" />
     <link rel="alternate" type="text/markdown" href="{{.markdown}}" />
-    <link rel="stylesheet" href="{{.base}}/_elysium/docs.css" />
+    <link rel="stylesheet" href="{{.base}}/_elysium/index.css" />
     {{.meta}}
     {{.head}}
     {{block "elysium-head" .}}{{end}}
-    <script type="module" src="{{.base}}/_elysium/docs.js"></script>
+    <script type="module" src="{{.base}}/_elysium/index.js"></script>
   </head>
   <body>
     {{block "elysium-body" .}}
@@ -203,10 +203,10 @@ fill it from each template:
 <html lang="{{.lang}}">
   <head>
     <title>{{.documentTitle}}</title>
-    <link rel="stylesheet" href="{{.base}}/_elysium/docs.css" />
+    <link rel="stylesheet" href="{{.base}}/_elysium/index.css" />
     {{.meta}}
     {{.head}}
-    <script type="module" src="{{.base}}/_elysium/docs.js"></script>
+    <script type="module" src="{{.base}}/_elysium/index.js"></script>
   </head>
   <body>
     {{block "body" .}}{{end}}
@@ -279,7 +279,7 @@ on narrow screens.
 >
 > - Keep `{{.head}}` in the `head`: pages with math put KaTeX's stylesheet
 >   there, and `font` puts its stylesheet and family there.
-> - With the CLI, keep the `_elysium/docs.css` and `_elysium/docs.js` tags
+> - With the CLI, keep the `_elysium/index.css` and `_elysium/index.js` tags
 >   too, or add your own.
 
 ## Turn off keys

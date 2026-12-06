@@ -30,7 +30,7 @@ export function buildDocs(options: BuildDocsOptions): Promise<BuiltDocs> {
 
 /**
  * The default theme as built files, by path under the output folder, as
- * `buildDocs` writes them: `_elysium/docs.css`, `_elysium/docs.js` and the
+ * `buildDocs` writes them: `_elysium/index.css`, `_elysium/index.js` and the
  * fonts. For a server that renders pages with `createDocs` and serves the
  * theme itself. `base` is the URL path the site lives under, such as `/docs`.
  */

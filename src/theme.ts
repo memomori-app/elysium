@@ -17,11 +17,11 @@ export function builtTheme(
 ): Record<string, string | Uint8Array> {
   const at = (name: string) => themeRouteOf(base, name).slice(1)
   return {
-    [at('docs.css')]: stylesheet('docs-site.css').replaceAll(
+    [at('index.css')]: stylesheet('docs-site.css').replaceAll(
       "url('../fonts/",
       "url('./fonts/",
     ),
-    [at('docs.js')]: client,
+    [at('index.js')]: client,
     ...Object.fromEntries(
       themeFonts().map((name) => [at(`fonts/${name}`), themeFont(name)]),
     ),
@@ -37,7 +37,7 @@ export function themeSources(
   clientEntry: string,
 ): Record<string, string> {
   return {
-    [themeRouteOf(base, 'docs.js')]: clientEntry,
-    [themeRouteOf(base, 'docs.css')]: packagePath('assets/css/docs-site.css'),
+    [themeRouteOf(base, 'index.js')]: clientEntry,
+    [themeRouteOf(base, 'index.css')]: packagePath('assets/css/docs-site.css'),
   }
 }

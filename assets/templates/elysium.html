@@ -6,11 +6,11 @@
     <title>{{.documentTitle}}</title>
     <link rel="canonical" href="{{.url}}" />
     <link rel="alternate" type="text/markdown" href="{{.markdown}}" />
-    <link rel="stylesheet" href="{{.base}}/_elysium/docs.css" />
+    <link rel="stylesheet" href="{{.base}}/_elysium/index.css" />
     {{.meta}}
     {{.head}}
     {{block "elysium-head" .}}{{end}}
-    <script type="module" src="{{.base}}/_elysium/docs.js"></script>
+    <script type="module" src="{{.base}}/_elysium/index.js"></script>
   </head>
   <body>
     {{block "elysium-body" .}}
