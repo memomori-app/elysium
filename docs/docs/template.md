@@ -4,15 +4,21 @@ description: The placeholders a page template can use, how to change part of Ely
 ---
 
 The template is the HTML shell around each page. Elysium uses its own unless
-you give `template`: `--template`, `"template"` in `elysium.json`, or the Vite
-plugin's `template`. Point it at a file to wrap every page, or at a
-[folder](#a-template-per-page) that pages pick from. A `_templates` folder
-beside the pages is used without being named.
+you give one:
+
+- `--template` on the command line
+- `"template"` in `elysium.json`
+- the Vite plugin's `template` option
+
+Point it at a file to wrap every page, or at a [folder](#a-template-per-page)
+that pages pick from. With none of these, Elysium uses a `_templates` folder
+beside the pages if there is one.
 
 The template is a [Go template](https://pkg.go.dev/text/template). A
-placeholder is a field, written with a leading dot: `{{.title}}`. Elysium never
-reads text in the page as template code. A placeholder Elysium does not know
-fails the build, so a typo never reaches readers.
+placeholder is a field, written with a leading dot: `{{.title}}`.
+
+Elysium never reads text in the page as template code. A placeholder it does
+not know fails the build, so a typo never reaches readers.
 
 ## Placeholders
 
@@ -94,8 +100,11 @@ one.
 ### Change part of it
 
 Every template can call the default as `elysium` and fill its two blocks:
-`elysium-head` goes at the end of the `head`, and `elysium-body` replaces the
-docs layout. This template adds a stylesheet and keeps the rest:
+
+- `elysium-head` goes at the end of the `head`.
+- `elysium-body` replaces the docs layout.
+
+This template adds a stylesheet and keeps the rest:
 
 ```go-template
 {{template "elysium" .}}
@@ -106,10 +115,14 @@ To change more, copy the default and edit it.
 
 ## The top page
 
-Elysium ships a second template, `top`, for a site's front page: the title and
-description set large, a link to start reading, then the page, with no search
-button and no previous and next links. A page picks it in frontmatter, with no
-template folder:
+Elysium ships a second template, `top`, for a site's front page. It shows:
+
+- the title and description, set large
+- a link to start reading
+- the page
+
+It has no search button and no previous and next links. A page picks it in
+frontmatter, with no template folder:
 
 ```md
 ---
@@ -118,27 +131,36 @@ start: docs/install
 ---
 ```
 
-`start` is the page the link opens, from the base; a page without it gets no
-link. The link reads `Get started →`, the [`start` label](labels.md). The
-package ships the template as `templates/top.html`, and `docs-layout.css`
-styles it: `.elysium-top` centers the page, `.elysium-top-hero` sets the title
-and description large, and `.elysium-top-actions` holds the link. A `top.html`
-in a [template folder](#a-template-per-page) replaces it.
+`start` is the page the link opens, from the base. A page without it gets no
+link. The link reads `Get started →`, the [`start` label](labels.md).
+
+The package ships the template as `templates/top.html`, and `docs-layout.css`
+styles it:
+
+| Class                  | Does                                 |
+| ---------------------- | ------------------------------------ |
+| `.elysium-top`         | centers the page                     |
+| `.elysium-top-hero`    | sets the title and description large |
+| `.elysium-top-actions` | holds the link                       |
+
+A `top.html` in a [template folder](#a-template-per-page) replaces it.
 
 ## Logic
 
-Every placeholder but `{{.frontmatter}}` and `{{.labels}}` is a string, and an empty one is
-false, so the template can branch on it:
+Every placeholder but `{{.frontmatter}}` and `{{.labels}}` is a string, and an
+empty one is false, so the template can branch on it:
 
 ```go-template
 {{with .description}}<meta name="description" content="{{.}}" />{{end}}
 {{if .image}}<meta property="og:image" content="{{.image}}" />{{end}}
 ```
 
-`{{define}}` and `{{template}}` name a block and reuse it, `{{- ` and ` -}}`
-trim the white space beside an action, and `{{/* a note */}}` is a comment.
-Values hold finished HTML, escaped where the table says so: print them as
-they are.
+- `{{define}}` and `{{template}}` name a block and reuse it.
+- `{{- ` and ` -}}` trim the white space beside an action.
+- `{{/* a note */}}` is a comment.
+
+Values hold finished HTML, escaped where the table says so: print them as they
+are.
 
 ## A template per page
 
@@ -162,11 +184,14 @@ template: top
 ---
 ```
 
-`template: blog/post` picks `blog/post.html`; the `.html` is optional. The
-other pages use `page.html`, and Elysium's own template when the folder has no
-`page.html`, so a folder with only `top.html` changes the top page alone. A
-page can still pick Elysium's [`top`](#the-top-page) when the folder has no
-`top.html`.
+- `template: blog/post` picks `blog/post.html`; the `.html` is optional.
+- A page that names no template uses `page.html`, or Elysium's own template
+  when the folder has no `page.html`. So a folder with only `top.html` changes
+  the top page alone.
+- A page can still pick Elysium's [`top`](#the-top-page) when the folder has
+  no `top.html`.
+
+### Shared files
 
 Files that start with `_` are shared: every template can call them by their
 path, and a page cannot pick one. Leave a `{{block}}` open in a shared file and
@@ -204,16 +229,24 @@ fill it from each template:
 ```
 
 Each template gets its own copy of the shared files, so the `body` that
-`top.html` defines never reaches a page on `page.html`. A template prints what
-it holds outside its `{{define}}`s, here the call to `_base.html` and the
-line breaks around it, so a template that calls no shared file is a whole
-page of its own.
+`top.html` defines never reaches a page on `page.html`.
 
-The build checks every template and lists each problem at once: a page that
-names a template neither the folder nor Elysium has, or a shared one; and a
-template that does not parse, even one no page uses yet. The folder holds templates only: Elysium reads its
-`.html` files, and serves nothing from it when it sits inside the docs. Put
-stylesheets and images in the [assets](build.md) folder.
+A template prints what it holds outside its `{{define}}`s, here the call to
+`_base.html` and the line breaks around it. So a template that calls no shared
+file is a whole page of its own.
+
+### Checks
+
+The build checks every template and lists every problem at once:
+
+- a page that names a template neither the folder nor Elysium has
+- a page that names a shared template
+- a template that does not parse, even one no page uses yet
+
+> [!NOTE]
+> The folder holds templates only. Elysium reads its `.html` files and serves
+> nothing from it, even when it sits inside the docs. Put stylesheets and
+> images in the [assets](build.md) folder.
 
 ## Frontmatter
 
@@ -242,15 +275,28 @@ know. Where a field is optional, read it with `index`:
 three-column grid lays them out. `docs-layout.css` does that, and stacks them
 on narrow screens.
 
-Keep `{{.head}}` in the `head`: pages with math put KaTeX's stylesheet there,
-and `font` puts its stylesheet and family there.
-With the CLI, keep the `_elysium/docs.css` and `_elysium/docs.js` tags too, or
-add your own.
+> [!WARNING] Keep these tags
+>
+> - Keep `{{.head}}` in the `head`: pages with math put KaTeX's stylesheet
+>   there, and `font` puts its stylesheet and family there.
+> - With the CLI, keep the `_elysium/docs.css` and `_elysium/docs.js` tags
+>   too, or add your own.
 
 ## Turn off keys
 
 The CLI's script reads two switches from the `html` element:
-`<html lang="{{.lang}}" data-elysium-arrow-keys="off" data-elysium-search-key="off">`.
 
-`data-elysium-arrow-keys="off"` stops <kbd>←</kbd> and <kbd>→</kbd> from turning
-pages; `data-elysium-search-key="off"` frees <kbd>Ctrl</kbd> <kbd>K</kbd>.
+```html
+<html
+  lang="{{.lang}}"
+  data-elysium-arrow-keys="off"
+  data-elysium-search-key="off"
+>
+  …
+</html>
+```
+
+| Attribute                       | Does                                                   |
+| ------------------------------- | ------------------------------------------------------ |
+| `data-elysium-arrow-keys="off"` | stops <kbd>←</kbd> and <kbd>→</kbd> from turning pages |
+| `data-elysium-search-key="off"` | frees <kbd>Ctrl</kbd> <kbd>K</kbd>                     |

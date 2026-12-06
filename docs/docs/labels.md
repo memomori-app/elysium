@@ -70,10 +70,13 @@ own stylesheet after `_elysium/docs.css`.
 ## Light and dark
 
 The default theme ships light and dark colors and shows the one the reader's
-system asks for: `docs-layout.css` sets `color-scheme: light dark` on the root,
-and every color is a [`light-dark()` pair](https://charon.memomori.app/docs/styles#dark-mode). Code
-blocks and maps follow it too. When the system states no preference, or the
-browser is too old for `light-dark()`, the page is light.
+system asks for. `docs-layout.css` sets `color-scheme: light dark` on the root,
+and every color is a
+[`light-dark()` pair](https://charon.memomori.app/docs/styles#dark-mode). Code
+blocks and maps follow it too.
+
+When the system states no preference, or the browser is too old for
+`light-dark()`, the page is light.
 
 The default template has no theme button. To add one, put it in your own
 [template](template.md) and have it set `color-scheme` on the root. A head
@@ -116,11 +119,12 @@ above the sidebar.
 The default theme sets every page, code included, in JetBrains Mono. Elysium
 ships the font: four variable WOFF2 files, Latin and Latin Extended, upright
 and italic, about 115 KB in all. A browser fetches only the ones a page uses,
-and nothing loads from a font host. Code turns off the font's ligatures,
-so `==`, `~~` and `->` show as typed.
+and nothing loads from a font host.
 
 - `elysium build` writes them to `_elysium/fonts/`.
 - The Vite plugin bundles them like any other asset.
+
+Code turns off the font's ligatures, so `==`, `~~` and `->` show as typed.
 
 To use another font, give `font` its family and, if the browser needs to
 fetch it, a stylesheet that declares it:
@@ -136,13 +140,15 @@ fetch it, a stylesheet that declares it:
 
 Each page links the stylesheet and sets `--elysium-font` to the family.
 Both keys are optional. The family goes into the page's CSS as written, so
-give it as you would in a `font-family` rule. Under a Content Security Policy
-without `style-src 'unsafe-inline'`, leave out `family` and set
-`--elysium-font` on `:root` in the stylesheet itself.
+give it as you would in a `font-family` rule.
+
+> [!NOTE] Content Security Policy
+> Under a policy without `style-src 'unsafe-inline'`, leave out `family` and set
+> `--elysium-font` on `:root` in the stylesheet itself.
 
 Elysium doesn't fetch the stylesheet or its font files: serve them yourself, or
-put them in the docs folder. A file there is served under the site's base, so
-with `--base /docs`, `fonts/inter.css` in the docs folder is
+put them in the docs folder. Elysium serves a file there under the site's base,
+so with `--base /docs`, `fonts/inter.css` in the docs folder is
 `/docs/fonts/inter.css`.
 
 To use JetBrains Mono in your own template, import

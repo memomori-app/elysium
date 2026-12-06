@@ -22,9 +22,11 @@ Import everything else by its own path, such as `@memomori-app/elysium/vite`.
 | `errors`    | `ElysiumError`, for a problem in the site                          |
 
 Each piece has its own path, so you can build a different kind of site from
-them. `createDocs` takes the Vite plugin's options, with `base` in place of
-`route`; `dir`, `template` and `assets` resolve from `root`, the working
-folder unless you give one:
+them.
+
+`createDocs` takes the Vite plugin's options, with `base` in place of `route`.
+`dir`, `template` and `assets` resolve from `root`, the working folder unless
+you give one:
 
 ```ts
 import { createDocs } from '@memomori-app/elysium/build'

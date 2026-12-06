@@ -5,9 +5,10 @@ description: Draw a 1200 × 630 card image for each page, for links shared on so
 
 Turn on `og` and the build draws a 1200 × 630 PNG at `<route>/og.png` for each
 page. The card shows the site name, the page title, its description and its
-address, set in JetBrains Mono, which Elysium ships. A page titled like the site,
-such as a home page, leaves out the name. Set a site URL too, since
-crawlers need the card's full address.
+address, set in JetBrains Mono, which Elysium ships.
+
+A page titled like the site, such as a home page, leaves out the name. Set a
+site URL too, since crawlers need the card's full address.
 
 Cards need `satori` and `@resvg/resvg-js`:
 
@@ -94,12 +95,12 @@ Leave out `fonts` to keep JetBrains Mono and change only the colors.
 
 ## Options
 
-| Key          | Sets                            |
-| ------------ | ------------------------------- |
-| `fonts`      | your fonts; JetBrains Mono      |
-| `background` | the background; `#0a0a0a`       |
-| `foreground` | the title; `#f5f5f5`            |
-| `muted`      | the rest of the text; `#8a8a8a` |
+| Key          | Sets                 | Default        |
+| ------------ | -------------------- | -------------- |
+| `fonts`      | the fonts            | JetBrains Mono |
+| `background` | the background       | `#0a0a0a`      |
+| `foreground` | the title            | `#f5f5f5`      |
+| `muted`      | the rest of the text | `#8a8a8a`      |
 
 ## In your template
 

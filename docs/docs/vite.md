@@ -16,6 +16,7 @@ export default defineConfig({
 That is a whole site in Elysium's default theme, served at `/docs` from the
 `docs/` folder. It needs no HTML file per page: each page is a Vite entry made
 from its Markdown, so your other plugins' `transformIndexHtml` hooks run on it.
+
 In dev it re-renders when a page, an asset or a template changes.
 
 ## Options
@@ -39,7 +40,10 @@ In dev it re-renders when a page, an asset or a template changes.
 | `fences`   |                                                  | [custom fence renderers](https://charon.memomori.app/docs/fences)                                   |
 
 These match the keys of `elysium.json`; see [Build a docs site](build.md).
-Unlike the CLI, the plugin reads no `elysium.json`.
+
+> [!NOTE]
+> Unlike the CLI, the plugin reads no `elysium.json`. Pass the options to
+> `docs()`.
 
 ## Your own page
 

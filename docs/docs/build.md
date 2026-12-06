@@ -13,11 +13,13 @@ That reads every `.md` file under `docs/` and writes a finished site to
 
 - a sidebar, previous and next links, and an "On this page" list
 - an anchor link on every `h2` and `h3`
-- links between pages by file path, `[Install](install.md)`, or by wikilink, `[[Install]]`
+- links between pages by file path, `[Install](install.md)`, or by wikilink,
+  `[[Install]]`
 - a Markdown copy at its URL plus `.md`, behind a "View as Markdown" button
 - search over every section, run in the browser
 - a "Last updated" date from git
-- light and dark colors that follow the reader's system, see [Light and dark](labels.md#light-and-dark)
+- light and dark colors that follow the reader's system; see
+  [Light and dark](labels.md#light-and-dark)
 - a social card image, if you [ask for one](social-cards.md)
 
 The site also gets `llms.txt`, `llms-full.txt` and, with a site URL,

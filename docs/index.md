@@ -6,10 +6,10 @@ start: docs/install
 description: Turn a folder of Markdown into a docs site, rendered by Charon.
 ---
 
-Elysium builds a static docs site from a folder of Markdown. Every page is
-rendered by [Charon](https://charon.memomori.app), so it reads everything
-Charon reads: GFM, math, callouts, wikilinks, embeds, highlighted code and
-Mermaid diagrams.
+Elysium builds a static docs site from a folder of Markdown.
+[Charon](https://charon.memomori.app) renders every page, so Elysium reads
+everything Charon reads: GFM, math, callouts, wikilinks, embeds, highlighted
+code and Mermaid diagrams.
 
 ## Build a site
 

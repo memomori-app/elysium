@@ -36,8 +36,7 @@ All of it is optional:
 | `draft`       | `true` skips the file: no page, and links to it break                             |
 
 A leading `# Heading` leaves the body, since the template shows the title. It
-becomes the title unless the frontmatter sets one, and then the frontmatter
-wins.
+becomes the title unless the frontmatter sets one.
 
 A hidden page stays out of the sidebar, previous and next, search, `llms.txt`,
 `llms-full.txt` and the sitemap. Link to it to reach it.
@@ -73,10 +72,11 @@ Link to another page by its file, or by its name as a wikilink:
 Read [Install](install.md) first, or [[Install]], or [[Install#Linux]].
 ```
 
-A file link is relative to the page, as on GitHub; a leading `/` starts from
-the docs folder. A wikilink finds the page by its path, file name or title, in
-any case. A name two pages share finds neither. A link to a missing page, or to
-a heading the page lacks, fails the build.
+- A file link is relative to the page, as on GitHub. A leading `/` starts from
+  the docs folder.
+- A wikilink finds the page by its path, file name or title, in any case. A
+  name two pages share finds neither.
+- A link to a missing page, or to a heading the page lacks, fails the build.
 
 ## Examples
 
@@ -87,7 +87,8 @@ a heading the page lacks, fails the build.
 ````
 
 An `example` fence shows the source beside the output, as on
-[Markdown syntax](https://charon.memomori.app/docs/syntax). Links inside an example stay as written.
+[Markdown syntax](https://charon.memomori.app/docs/syntax). Links inside an
+example stay as written.
 
 ## Images
 

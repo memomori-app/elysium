@@ -57,10 +57,12 @@ copy buttons of your own:
 ## Last updated
 
 `{{.updated}}` and `lastmod` come from the last git commit that touched the
-page's file. A page git has not seen gets neither. A build without git
-history, such as a shallow clone in CI, shows the wrong date or none; fetch the
-full history before you build.
+page's file. A page git has not seen gets neither.
+
+> [!WARNING] Shallow clones
+> A build without git history, such as a shallow clone in CI, shows the wrong
+> date or none. Fetch the full history before you build.
 
 `createDocs` takes an `updated` option to date pages another way. It gets each
 page's path inside the folder and returns a `YYYY-MM-DD` date, or `undefined`
-for none, and Elysium then never runs git.
+for none. Elysium then never runs git.
