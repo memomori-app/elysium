@@ -7,10 +7,8 @@
     {{with .description}}<p>{{.}}</p>{{end}}
     <div class="elysium-top-actions">
       {{with index .frontmatter "start"}}<a href="{{$.base}}/{{.}}">{{$.labels.start}}</a>{{end}}
-      {{.search}}
     </div>
   </header>
   <article class="charon">{{.content}}</article>
-  {{.footer}}
 </main>
 {{end}}

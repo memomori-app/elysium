@@ -107,8 +107,9 @@ To change more, copy the default and edit it.
 ## The top page
 
 Elysium ships a second template, `top`, for a site's front page: the title and
-description set large, a link to start reading, the search button, then the
-page. A page picks it in frontmatter, with no template folder:
+description set large, a link to start reading, then the page, with no search
+button and no previous and next links. A page picks it in frontmatter, with no
+template folder:
 
 ```md
 ---
@@ -121,9 +122,8 @@ start: docs/install
 link. The link reads `Get started →`, the [`start` label](labels.md). The
 package ships the template as `templates/top.html`, and `docs-layout.css`
 styles it: `.elysium-top` centers the page, `.elysium-top-hero` sets the title
-and description large, and `.elysium-top-actions` lines up the link and the
-search button. A `top.html` in a [template folder](#a-template-per-page)
-replaces it.
+and description large, and `.elysium-top-actions` holds the link. A `top.html`
+in a [template folder](#a-template-per-page) replaces it.
 
 ## Logic
 

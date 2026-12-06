@@ -140,6 +140,7 @@ test("a page picks Elysium's top without a folder, beside a file, or the folder'
     base: '/docs',
     description: 'Boats',
     search: '<button>Search</button>',
+    footer: '<nav class="elysium-steps">Next →</nav>',
     labels: { start: 'Get started →' },
     frontmatter,
   })
@@ -150,8 +151,9 @@ test("a page picks Elysium's top without a folder, beside a file, or the folder'
   expect(html).toContain('<h1>Charon</h1>')
   expect(html).toContain('<p>Boats</p>')
   expect(html).toContain('<a href="/docs/install">Get started →</a>')
-  expect(html).toContain('<button>Search</button>')
+  expect(html).not.toContain('<button>Search</button>')
   expect(html).not.toContain('elysium-layout')
+  expect(html).not.toContain('elysium-steps')
   expect(builtIn.fill(top({}), filled())).not.toContain('<a href')
   expect(builtIn.problems([top({})])).toEqual([])
 
