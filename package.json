@@ -124,7 +124,7 @@
   },
   "dependencies": {
     "@memomori-app/charon": "^2.0.0",
-    "@memomori-app/obol": "^1.1.0",
+    "@memomori-app/obol": "^1.1.1",
     "entities": "^4.5.0",
     "minisearch": "^7.2.0"
   },
