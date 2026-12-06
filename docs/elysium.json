@@ -1,0 +1,24 @@
+{
+  "name": "Elysium",
+  "siteUrl": "https://elysium.memomori.app",
+  "og": true,
+  "icon": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>",
+  "sections": [
+    {
+      "title": "Start",
+      "pages": ["", "docs/install", "docs/build"]
+    },
+    {
+      "title": "Build",
+      "pages": ["docs/pages", "docs/vite", "docs/template"]
+    },
+    {
+      "title": "Polish",
+      "pages": ["docs/search", "docs/social-cards", "docs/labels"]
+    },
+    {
+      "title": "Reference",
+      "pages": ["docs/modules"]
+    }
+  ]
+}

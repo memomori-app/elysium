@@ -1,0 +1,140 @@
+import { extname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import type { Plugin, ViteDevServer } from 'vite'
+import { replaceOpeningTags } from '@memomori-app/charon/html'
+import { createDocs, type Docs, type DocsOptions } from './build.ts'
+import { outputPathOf, siteBase } from './site.ts'
+import { themeSources } from './theme.ts'
+
+export type DocsPluginOptions = Omit<
+  DocsOptions,
+  'dir' | 'base' | 'mathStylesheet' | 'exclude'
+> & {
+  /** The content folder, from the Vite root; default: `docs`. */
+  dir?: string
+  /** Where the site is served; default: `/<dir>`. */
+  route?: string
+}
+
+const clientEntry = fileURLToPath(
+  new URL(`./client-entry${extname(import.meta.url)}`, import.meta.url),
+)
+
+const ADDRESS_RELS = new Set(['canonical', 'alternate'])
+
+/**
+ * Marks the addresses Vite must leave alone: the page's own URLs, and the
+ * files Charon serves and emits itself, such as `_assets`.
+ */
+function leftToCharon(html: string, docs: Docs): string {
+  const served = (url: string) => {
+    const found = docs.at(url)
+    return found !== undefined && 'file' in found
+  }
+  return replaceOpeningTags(
+    html,
+    'link|meta|img|source|video|audio',
+    (tag, attributes, whole) => {
+      const url = attributes.src ?? attributes.href
+      return ADDRESS_RELS.has(attributes.rel ?? '') ||
+        attributes.property?.startsWith('og:') ||
+        (url !== undefined && served(url))
+        ? `<${tag} vite-ignore${whole.slice(tag.length + 1)}`
+        : undefined
+    },
+  )
+}
+
+export function docs(options: DocsPluginOptions = {}): Plugin {
+  const dir = options.dir ?? 'docs'
+  const route = siteBase(options.route ?? `/${dir}`)
+  const theme = themeSources(route, clientEntry)
+  let root = process.cwd()
+  let built: Docs | undefined
+  let routes: Map<string, string> | undefined
+
+  const start = (at: string) => {
+    root = at
+    const { route: _route, ...rest } = options
+    built = createDocs({ ...rest, root, dir, base: route })
+  }
+  const docsOf = () => built!
+  const entryOf = (page: string) => resolve(root, outputPathOf(page))
+  /** The route of each page, by the entry file Vite builds it as. */
+  const routesOf = () =>
+    (routes ??= new Map(
+      docsOf()
+        .pageRoutes()
+        .map((page) => [entryOf(page), page]),
+    ))
+  const routeOfEntry = (id: string) => built && routesOf().get(id)
+  const pageHtml = async (page: string) =>
+    leftToCharon((await docsOf().page(page))!, docsOf())
+
+  return {
+    name: 'charon-docs',
+    enforce: 'pre',
+    config(config) {
+      const at = config.root ? resolve(config.root) : process.cwd()
+      start(at)
+      return {
+        build: {
+          rollupOptions: { input: docsOf().pageRoutes().map(entryOf) },
+        },
+      }
+    },
+    resolveId(id) {
+      const path = id.split('?')[0]!
+      if (path in theme) return theme[path]
+      return routeOfEntry(id) === undefined ? null : id
+    },
+    async load(id) {
+      const page = routeOfEntry(id)
+      return page === undefined ? null : pageHtml(page)
+    },
+    async generateBundle() {
+      for (const file of docsOf().fileRoutes()) {
+        const found = await docsOf().file(file)
+        if (found)
+          this.emitFile({
+            type: 'asset',
+            fileName: file.slice(1),
+            source: found.body,
+          })
+      }
+      const broken = await docsOf().check()
+      if (broken.length) this.error(broken.join('\n'))
+    },
+    configureServer(server: ViteDevServer) {
+      server.watcher.add(docsOf().inputs())
+      const reload = (file: string) => {
+        if (docsOf().changed(file)) {
+          routes = undefined
+          server.ws.send({ type: 'full-reload' })
+        }
+      }
+      for (const event of ['add', 'change', 'unlink', 'addDir', 'unlinkDir'])
+        server.watcher.on(event, reload)
+      server.middlewares.use(async (req, res, next) => {
+        try {
+          const { pathname } = new URL(req.url ?? '/', 'http://site')
+          const served = docsOf().at(pathname)
+          if (!served) return next()
+          if ('page' in served) {
+            const html = await pageHtml(served.page)
+            res.setHeader('Content-Type', 'text/html; charset=utf-8')
+            res.end(
+              await server.transformIndexHtml(pathname, html, req.originalUrl),
+            )
+            return
+          }
+          const found = (await docsOf().file(served.file))!
+          res.setHeader('Content-Type', found.type)
+          res.end(found.body)
+        } catch (error) {
+          next(error)
+        }
+      })
+    },
+  }
+}

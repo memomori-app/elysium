@@ -1,0 +1,302 @@
+import MiniSearch from 'minisearch'
+import type { SearchEntry } from './outputs.ts'
+import {
+  LINKED_HEADING_CLASS,
+  HEADING_ANCHOR_CLASS,
+} from '@memomori-app/charon/heading-links'
+import { fillLabel, type SearchLabels } from './labels.ts'
+import { recentVisits } from './recent.ts'
+
+type Hit = SearchEntry & { terms: string[] }
+
+const shown = 20
+const recents = 5
+const before = 24
+const length = 200
+
+const icon = (size: number, shapes: string) =>
+  `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>`
+const icons = {
+  search: icon(16, '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+  loading: icon(16, '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>'),
+  page: icon(
+    14,
+    '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  ),
+  section: icon(
+    14,
+    '<path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/>',
+  ),
+}
+
+let view: ReturnType<typeof build> | undefined
+
+function load(url: string) {
+  return fetch(url)
+    .then((response) => {
+      if (!response.ok) throw new Error(`search index: ${response.status}`)
+      return response.json()
+    })
+    .then((entries: SearchEntry[]) => {
+      const engine = new MiniSearch<SearchEntry>({
+        fields: ['heading', 'title', 'text'],
+        storeFields: ['route', 'title', 'heading', 'text'],
+        searchOptions: {
+          boost: { heading: 3, title: 2 },
+          prefix: true,
+          fuzzy: (term) => (term.length > 4 ? 0.2 : false),
+          combineWith: 'AND',
+        },
+      })
+      engine.addAll(entries)
+      return engine
+    })
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string,
+  ...children: (Node | string)[]
+) {
+  const node = document.createElement(tag)
+  node.className = className
+  node.append(...children)
+  return node
+}
+
+function marked(text: string, pattern: RegExp | null): Node[] {
+  if (!pattern) return [new Text(text)]
+  return text.split(pattern).map((piece, i) => {
+    if (i % 2 === 0) return new Text(piece)
+    const mark = document.createElement('mark')
+    mark.textContent = piece
+    return mark
+  })
+}
+
+function excerpt(text: string, pattern: RegExp | null): string {
+  const at = pattern ? text.search(pattern) : -1
+  const cut = at > before ? text.indexOf(' ', at - before) + 1 : 0
+  return (cut ? '… ' : '') + text.slice(cut, cut + length)
+}
+
+function option(
+  href: string,
+  shape: string,
+  name: Node[],
+  context: string,
+): HTMLAnchorElement {
+  const kind = element('span', 'charon-docs-search-kind')
+  kind.innerHTML = shape
+  const link = element(
+    'a',
+    'charon-docs-search-row',
+    element(
+      'span',
+      'charon-docs-search-title',
+      kind,
+      element('span', 'charon-docs-search-name', ...name),
+      element('span', 'charon-docs-search-page', context),
+    ),
+  )
+  link.href = href
+  link.setAttribute('role', 'option')
+  return link
+}
+
+function row(hit: Hit): HTMLAnchorElement {
+  const words = [...hit.terms]
+    .sort((a, b) => b.length - a.length)
+    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  const pattern = words.length ? new RegExp(`(${words.join('|')})`, 'gi') : null
+  const link = option(
+    hit.route,
+    hit.heading ? icons.section : icons.page,
+    marked(hit.heading || hit.title, pattern),
+    hit.heading ? hit.title : '',
+  )
+  if (hit.text)
+    link.append(
+      element(
+        'span',
+        'charon-docs-search-match',
+        ...marked(excerpt(hit.text, pattern), pattern),
+      ),
+    )
+  return link
+}
+
+function group(label: string, rows: HTMLAnchorElement[]): HTMLElement {
+  const title = element('p', 'charon-docs-label', label)
+  title.setAttribute('aria-hidden', 'true')
+  const box = element('div', 'charon-docs-search-group', title, ...rows)
+  box.setAttribute('role', 'group')
+  box.setAttribute('aria-label', label)
+  return box
+}
+
+function headingsOfPage(): { id: string; text: string; context: string }[] {
+  let parent = ''
+  return [
+    ...document.querySelectorAll<HTMLElement>(`.${LINKED_HEADING_CLASS}[id]`),
+  ].map((heading) => {
+    const copy = heading.cloneNode(true) as HTMLElement
+    copy.querySelector(`.${HEADING_ANCHOR_CLASS}`)?.remove()
+    const text = copy.textContent!.trim()
+    if (heading.tagName === 'H2') parent = text
+    return {
+      id: heading.id,
+      text,
+      context: heading.tagName === 'H2' ? '' : parent,
+    }
+  })
+}
+
+function suggestions(site: string, labels: SearchLabels) {
+  const visited = recentVisits(site)
+    .filter(({ route }) => route !== location.pathname)
+    .slice(0, recents)
+    .map(({ route, title }) => option(route, icons.page, [new Text(title)], ''))
+  const headings = headingsOfPage().map(({ id, text, context }) =>
+    option(`#${id}`, icons.section, [new Text(text)], context),
+  )
+  return {
+    rows: [...visited, ...headings],
+    groups: [
+      ...(visited.length ? [group(labels.recent, visited)] : []),
+      ...(headings.length ? [group(labels.onThisPage, headings)] : []),
+    ],
+  }
+}
+
+function hint(label: string, ...keys: string[]) {
+  return element(
+    'span',
+    'charon-docs-search-hint',
+    ...keys.map((key) => element('kbd', '', key)),
+    label,
+  )
+}
+
+function build(url: string, labels: SearchLabels) {
+  const glyph = element('span', 'charon-docs-search-icon')
+  glyph.innerHTML = icons.search + icons.loading
+  const input = element('input', '')
+  input.enterKeyHint = 'search'
+  input.placeholder = labels.searchDocs
+  input.autocomplete = 'off'
+  input.spellcheck = false
+  input.setAttribute('aria-label', labels.searchDocs)
+  const list = element('div', 'charon-docs-search-list')
+  list.setAttribute('role', 'listbox')
+  list.hidden = true
+  const count = element('span', 'charon-docs-search-count')
+  const dialog = element(
+    'dialog',
+    'charon-docs-search',
+    element('label', 'charon-docs-search-field', glyph, input),
+    list,
+    element(
+      'footer',
+      'charon-docs-search-footer',
+      element(
+        'span',
+        'charon-docs-search-hints',
+        hint(labels.navigate, '↑', '↓'),
+        hint(labels.open, '↵'),
+        hint(labels.close, 'esc'),
+      ),
+      count,
+    ),
+  )
+  dialog.setAttribute('aria-label', labels.searchDocs)
+  document.body.append(dialog)
+
+  const engine = load(url)
+  const defaults = suggestions(url, labels)
+  let rows: HTMLAnchorElement[] = []
+  let selected = 0
+  let latest = 0
+
+  const select = (index: number, reveal: boolean) => {
+    if (!rows.length) return
+    selected = (index + rows.length) % rows.length
+    for (const [i, item] of rows.entries())
+      item.setAttribute('aria-selected', String(i === selected))
+    if (reveal) rows[selected]!.scrollIntoView({ block: 'nearest' })
+  }
+
+  const show = (
+    found: HTMLAnchorElement[],
+    nodes: Node[] = found,
+    total = found.length,
+  ) => {
+    rows = found
+    list.replaceChildren(...nodes)
+    count.textContent = total
+      ? total === 1
+        ? labels.oneResult
+        : fillLabel(labels.results, { count: String(total) })
+      : ''
+    for (const [i, item] of found.entries()) {
+      item.addEventListener('mouseenter', () => select(i, false))
+      item.addEventListener('focus', () => select(i, false))
+    }
+    select(0, true)
+  }
+
+  const run = async () => {
+    const turn = ++latest
+    const query = input.value.trim()
+    if (!query) {
+      delete dialog.dataset.loading
+      list.hidden = !defaults.rows.length
+      return show(defaults.rows, defaults.groups, 0)
+    }
+    list.hidden = false
+    dialog.dataset.loading = ''
+    let hits: Hit[] | undefined
+    try {
+      hits = (await engine).search(query).slice(0, shown) as unknown as Hit[]
+    } catch {}
+    if (turn !== latest) return
+    delete dialog.dataset.loading
+    if (!hits) {
+      const note = element('p', 'charon-docs-search-note', labels.searchFailed)
+      note.setAttribute('role', 'alert')
+      return show([], [note])
+    }
+    if (!hits.length)
+      return show(
+        [],
+        [element('p', 'charon-docs-search-note', labels.noMatches)],
+      )
+    show(hits.map(row))
+  }
+
+  input.addEventListener('input', run)
+  input.addEventListener('keydown', (event) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
+    if (step) {
+      event.preventDefault()
+      select(selected + step, true)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      rows[selected]?.click()
+    }
+  })
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog || (event.target as Element).closest('a'))
+      dialog.close()
+  })
+
+  run()
+
+  return { dialog, input }
+}
+
+export function openSearch(url: string, labels: SearchLabels) {
+  view ??= build(url, labels)
+  if (!view.dialog.open) view.dialog.showModal()
+  view.input.select()
+}

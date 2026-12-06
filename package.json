@@ -1,0 +1,152 @@
+{
+  "name": "@memomori-app/elysium",
+  "version": "1.0.0",
+  "description": "Builds a docs site from a folder of Markdown, rendered by Charon.",
+  "license": "MIT",
+  "homepage": "https://elysium.memomori.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/memomori-app/elysium.git"
+  },
+  "bugs": "https://github.com/memomori-app/elysium/issues",
+  "type": "module",
+  "sideEffects": [
+    "assets/css/*.css"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./build": "./src/build.ts",
+    "./client": "./src/client.ts",
+    "./labels": "./src/labels.ts",
+    "./og": "./src/og.ts",
+    "./outputs": "./src/outputs.ts",
+    "./page": "./src/page.ts",
+    "./site": "./src/site.ts",
+    "./templates": "./src/templates.ts",
+    "./vite": "./src/vite.ts",
+    "./write": "./src/write.ts",
+    "./docs-site.css": "./assets/css/docs-site.css",
+    "./docs.css": "./assets/css/docs.css",
+    "./docs-layout.css": "./assets/css/docs-layout.css",
+    "./fonts.css": "./assets/css/fonts.css",
+    "./scrollbars.css": "./assets/css/scrollbars.css",
+    "./templates/charon.html": "./assets/templates/charon.html",
+    "./templates/top.html": "./assets/templates/top.html"
+  },
+  "bin": {
+    "elysium": "./src/bin.ts"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES",
+    "docs"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./build": {
+        "types": "./dist/build.d.ts",
+        "default": "./dist/build.js"
+      },
+      "./client": {
+        "types": "./dist/client.d.ts",
+        "default": "./dist/client.js"
+      },
+      "./labels": {
+        "types": "./dist/labels.d.ts",
+        "default": "./dist/labels.js"
+      },
+      "./og": {
+        "types": "./dist/og.d.ts",
+        "default": "./dist/og.js"
+      },
+      "./outputs": {
+        "types": "./dist/outputs.d.ts",
+        "default": "./dist/outputs.js"
+      },
+      "./page": {
+        "types": "./dist/page.d.ts",
+        "default": "./dist/page.js"
+      },
+      "./site": {
+        "types": "./dist/site.d.ts",
+        "default": "./dist/site.js"
+      },
+      "./templates": {
+        "types": "./dist/templates.d.ts",
+        "default": "./dist/templates.js"
+      },
+      "./vite": {
+        "types": "./dist/vite.d.ts",
+        "default": "./dist/vite.js"
+      },
+      "./write": {
+        "types": "./dist/write.d.ts",
+        "default": "./dist/write.js"
+      },
+      "./docs-site.css": "./assets/css/docs-site.css",
+      "./docs.css": "./assets/css/docs.css",
+      "./docs-layout.css": "./assets/css/docs-layout.css",
+      "./fonts.css": "./assets/css/fonts.css",
+      "./scrollbars.css": "./assets/css/scrollbars.css",
+      "./templates/charon.html": "./assets/templates/charon.html",
+      "./templates/top.html": "./assets/templates/top.html"
+    },
+    "bin": {
+      "elysium": "./dist/bin.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/declarations.js && vite build --config vite.client.config.ts",
+    "docs": "node src/bin.ts build docs -o site",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepack": "pnpm build",
+    "lint": "oxlint src --deny-warnings",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
+  },
+  "dependencies": {
+    "@memomori-app/charon": "^2.0.0",
+    "@memomori-app/obol": "^1.1.0",
+    "entities": "^4.5.0",
+    "minisearch": "^7.2.0"
+  },
+  "peerDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "satori": "^0.63.2"
+  },
+  "peerDependenciesMeta": {
+    "@resvg/resvg-js": {
+      "optional": true
+    },
+    "satori": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^26.6.5",
+    "@vitest/browser-playwright": "^5.1.2",
+    "katex": "^0.16.47",
+    "oxfmt": "^0.33.0",
+    "oxlint": "^1.81.0",
+    "playwright": "^1.63.0",
+    "satori": "^0.63.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.6",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.15.0"
+}

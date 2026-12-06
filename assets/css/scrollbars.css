@@ -1,0 +1,8 @@
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+:hover {
+  scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent;
+}

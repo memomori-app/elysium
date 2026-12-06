@@ -1,0 +1,237 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
+import { CharonError } from '@memomori-app/charon/errors'
+import {
+  frontmatterFields,
+  parseFrontmatter,
+  textField as text,
+} from '@memomori-app/charon/frontmatter'
+
+export type Section = { title: string; pages: string[] }
+
+export type DocPage = {
+  slug: string
+  file: string
+  path: string
+  title: string
+  nav?: string
+  description?: string
+  order?: number
+  template?: string
+  /** Every field of the frontmatter, as written. */
+  frontmatter: Record<string, unknown>
+  hidden: boolean
+  draft: boolean
+  body: string
+}
+
+export type Site = {
+  dir: string
+  files: string[]
+  base: string
+  pages: Map<string, DocPage>
+  sections: Section[]
+  order: string[]
+  slugs: string[]
+}
+
+export type SiteOptions = {
+  dir: string
+  base?: string
+  sections?: Section[]
+  exclude?: string[]
+}
+
+/** `base` without trailing slashes; it must start with a slash. */
+export function siteBase(base = ''): string {
+  const trimmed = base.replace(/\/+$/, '')
+  if (trimmed && !trimmed.startsWith('/'))
+    throw new CharonError(`base must start with /, got ${base}`)
+  return trimmed
+}
+
+export function routeOf(base: string, slug: string): string {
+  return slug ? `${base}/${slug}` : base || '/'
+}
+
+export function fileRouteOf(base: string, name: string): string {
+  return `${base}/${name}`
+}
+
+export function themeRouteOf(base: string, name: string): string {
+  return fileRouteOf(base, `_charon/${name}`)
+}
+
+export function markdownRouteOf(base: string, slug: string): string {
+  if (slug) return `${base}/${slug}.md`
+  return base ? `${base}.md` : '/index.md'
+}
+
+export function imageRouteOf(base: string, slug: string): string {
+  return slug ? `${base}/${slug}/og.png` : `${base}/og.png`
+}
+
+export function outputPathOf(route: string): string {
+  return route === '/' ? 'index.html' : `${route.slice(1)}/index.html`
+}
+
+function humanize(name: string): string {
+  const words = name.replace(/[-_]+/g, ' ').trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+export function parsePage(source: string, file: string, slug: string): DocPage {
+  const frontmatter = parseFrontmatter(source)
+  let fields: Record<string, unknown>
+  try {
+    fields = frontmatterFields(source)
+  } catch (error) {
+    if (!(error instanceof CharonError)) throw error
+    throw new CharonError(`${file}: ${error.message}`, { cause: error })
+  }
+  let body = frontmatter
+    ? source
+        .split('\n')
+        .slice(frontmatter.endLine + 1)
+        .join('\n')
+    : source
+  let title = text(fields.title)
+  const heading = body.match(/^[ \t]*# (.+?)[ \t]*#*[ \t]*$/m)
+  if (heading && body.slice(0, heading.index).trim() === '') {
+    title ??= heading[1]!
+    body = body.slice(heading.index! + heading[0].length)
+  }
+  const order = fields.order
+  return {
+    slug,
+    file,
+    path: file,
+    title: title ?? (slug ? humanize(slug.split('/').at(-1)!) : 'Home'),
+    nav: text(fields.nav),
+    description: text(fields.description),
+    order: typeof order === 'number' ? order : undefined,
+    template: text(fields.template),
+    frontmatter: fields,
+    hidden: fields.hidden === true,
+    draft: fields.draft === true,
+    body,
+  }
+}
+
+function slugOf(path: string): string {
+  return path.replace(/\.md$/, '').replace(/(^|\/)index$/, '')
+}
+
+function relativePath(root: string, file: string): string {
+  return relative(root, file).split(sep).join('/')
+}
+
+/** The files under `dir` but dotfiles, as sorted slash paths. */
+export function filesUnder(dir: string): string[] {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+    .map((entry) => relativePath(dir, join(entry.parentPath, entry.name)))
+    .sort()
+}
+
+function folderFiles(dir: string, exclude: string[]): string[] {
+  const found: string[] = []
+  const walk = (at: string) => {
+    for (const name of readdirSync(at).sort()) {
+      if (
+        name.startsWith('.') ||
+        name.startsWith('_') ||
+        name === 'node_modules'
+      )
+        continue
+      const path = join(at, name)
+      if (exclude.includes(path)) continue
+      if (statSync(path).isDirectory()) walk(path)
+      else found.push(path)
+    }
+  }
+  walk(dir)
+  return found
+}
+
+function defaultSections(pages: Map<string, DocPage>): Section[] {
+  const slugs = [...pages.keys()]
+  const keyOf = (slug: string) => {
+    const first = slug.split('/')[0]!
+    const folder =
+      slug.includes('/') || slugs.some((other) => other.startsWith(`${slug}/`))
+    return folder ? first : ''
+  }
+  const rank = (slug: string) => pages.get(slug)?.order ?? Infinity
+  const titleOf = (slug: string) => pages.get(slug)?.title ?? humanize(slug)
+  const leadingWith = (first: string) => (a: string, b: string) =>
+    a === first
+      ? -1
+      : b === first
+        ? 1
+        : rank(a) - rank(b) || titleOf(a).localeCompare(titleOf(b))
+  const groups = new Map<string, string[]>()
+  for (const slug of slugs) {
+    const key = keyOf(slug)
+    groups.set(key, [...(groups.get(key) ?? []), slug])
+  }
+  return [...groups.keys()].sort(leadingWith('')).map((key) => ({
+    title: key ? titleOf(key) : '',
+    pages: groups.get(key)!.sort(leadingWith(key)),
+  }))
+}
+
+export function loadSite({
+  dir,
+  base = '',
+  sections,
+  exclude = [],
+}: SiteOptions): Site {
+  const root = resolve(dir)
+  if (!existsSync(root)) throw new CharonError(`no folder ${dir}`)
+  const pages = new Map<string, DocPage>()
+  const files: string[] = []
+  for (const file of folderFiles(
+    root,
+    exclude.map((path) => resolve(path)),
+  )) {
+    const path = relativePath(root, file)
+    if (!file.endsWith('.md')) {
+      files.push(path)
+      continue
+    }
+    const slug = slugOf(path)
+    const taken = pages.get(slug)
+    if (taken)
+      throw new CharonError(
+        `${taken.path} and ${path} are both "${routeOf(base, slug)}"`,
+      )
+    const page = parsePage(readFileSync(file, 'utf8'), path, slug)
+    if (!page.draft) pages.set(slug, { ...page, file })
+  }
+  if (!pages.size) throw new CharonError(`no Markdown files in ${dir}`)
+  const listed = new Map([...pages].filter(([, page]) => !page.hidden))
+  const chosen = sections ?? defaultSections(listed)
+  const order = chosen.flatMap((section) => section.pages)
+  for (const slug of order) {
+    if (!pages.has(slug)) throw new CharonError(`no page "${slug}" in ${dir}`)
+    if (pages.get(slug)!.hidden)
+      throw new CharonError(`"${slug}" is hidden, so it cannot be in sections`)
+  }
+  const ordered = new Set(order)
+  for (const slug of listed.keys())
+    if (!ordered.has(slug))
+      throw new CharonError(
+        `add "${slug}" to sections, or set hidden: true in its frontmatter`,
+      )
+  const hidden = [...pages.keys()].filter((slug) => pages.get(slug)!.hidden)
+  return {
+    dir: root,
+    base,
+    pages,
+    files,
+    sections: chosen,
+    order,
+    slugs: [...order, ...hidden],
+  }
+}

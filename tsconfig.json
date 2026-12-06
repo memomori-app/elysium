@@ -1,0 +1,22 @@
+{
+  "include": ["src/**/*.ts", "vitest.config.ts", "vite.client.config.ts"],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    // Check against Charon's published types, not its sources, which a
+    // linked checkout exposes: build Charon first.
+    "paths": {
+      "@memomori-app/charon/*": ["./node_modules/@memomori-app/charon/dist/*"]
+    }
+  }
+}

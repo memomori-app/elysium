@@ -1,0 +1,118 @@
+import { EventEmitter } from 'node:events'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { build, type Plugin, type ViteDevServer } from 'vite'
+import { expect, test, vi } from 'vitest'
+import { docs } from './vite.ts'
+
+function folder(files: Record<string, string>) {
+  const dir = mkdtempSync(join(tmpdir(), 'charon-vite-'))
+  for (const [path, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true })
+    writeFileSync(join(dir, path), body)
+  }
+  return dir
+}
+
+function devServer(plugin: Plugin, root: string) {
+  const watcher = Object.assign(new EventEmitter(), { add: vi.fn() })
+  const send = vi.fn()
+  ;(plugin.config as (config: object) => unknown)({ root })
+  ;(plugin.configureServer as (server: ViteDevServer) => void)({
+    watcher,
+    ws: { send },
+    middlewares: { use: vi.fn() },
+  } as unknown as ViteDevServer)
+  return { watcher, send }
+}
+
+test('in dev a page added or removed under the folder shows up without a restart', async () => {
+  const root = folder({ 'docs/index.md': '# Home' })
+  const plugin = docs()
+  const { watcher, send } = devServer(plugin, root)
+  const routes = () =>
+    (plugin.resolveId as (id: string) => string | null)(
+      join(root, 'docs/new/index.html'),
+    )
+  expect(routes()).toBeNull()
+  writeFileSync(join(root, 'docs/new.md'), '# New')
+  watcher.emit('add', join(root, 'docs/new.md'))
+  expect(routes()).toBe(join(root, 'docs/new/index.html'))
+  expect(send).toHaveBeenCalledWith({ type: 'full-reload' })
+})
+
+test('with no template the plugin builds the default theme, at any route', async () => {
+  const root = folder({
+    'guide/index.md': '# Home\n\n## Steps\n\nGo.',
+    'guide/next.md': '# Next',
+  })
+  await build({
+    root,
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [docs({ dir: 'guide', route: '/' })],
+  })
+  const out = join(root, 'dist')
+  const html = readFileSync(join(out, 'index.html'), 'utf8')
+  expect(html).toContain('href="/next" data-charon-docs-step="next"')
+  expect(html).not.toContain('_charon')
+  const assets = readdirSync(join(out, 'assets'))
+  expect(assets.some((name) => name.endsWith('.css'))).toBe(true)
+  expect(assets.some((name) => name.endsWith('.js'))).toBe(true)
+  const fonts = assets.filter((name) => name.startsWith('jetbrains-mono-'))
+  expect(fonts).toHaveLength(4)
+  const css = assets.find((name) => name.endsWith('.css'))!
+  for (const font of fonts)
+    expect(readFileSync(join(out, 'assets', css), 'utf8')).toContain(font)
+  expect(readFileSync(join(out, 'next.md'), 'utf8')).toBe('# Next\n\n')
+})
+
+test('in dev the template folder is watched, and a changed template reloads the page', async () => {
+  const root = folder({
+    'docs/index.md': '# Home',
+    'templates/page.html': '<p>{{.title}}</p>',
+  })
+  const plugin = docs({ template: 'templates' })
+  const { watcher, send } = devServer(plugin, root)
+  expect(watcher.add).toHaveBeenCalledWith([
+    join(root, 'docs'),
+    join(root, 'templates'),
+  ])
+  const load = () =>
+    (plugin.load as (id: string) => Promise<string | null>)(
+      join(root, 'docs/index.html'),
+    )
+  expect(await load()).toBe('<p>Home</p>')
+  writeFileSync(join(root, 'templates/page.html'), '<b>{{.title}}</b>')
+  watcher.emit('change', join(root, 'templates/page.html'))
+  expect(send).toHaveBeenCalledWith({ type: 'full-reload' })
+  expect(await load()).toBe('<b>Home</b>')
+})
+
+test('the plugin emits the _assets folder beside the pages, and Vite leaves its URLs alone', async () => {
+  const root = folder({
+    'docs/index.md': '# Home\n\n![Boat](/docs/_assets/boat.svg)\n\n![[fare]]',
+    'docs/_assets/boat.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
+    'docs/_assets/fare.md': 'One obol.',
+  })
+  await build({
+    root,
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [docs()],
+  })
+  const out = join(root, 'dist')
+  const html = readFileSync(join(out, 'docs/index.html'), 'utf8')
+  expect(html).toMatch(/<img +alt="Boat" src="\/docs\/_assets\/boat\.svg">/)
+  expect(html).toContain('One obol.')
+  expect(readFileSync(join(out, 'docs/_assets/boat.svg'), 'utf8')).toContain(
+    '<svg',
+  )
+})

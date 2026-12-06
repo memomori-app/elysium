@@ -1,0 +1,16 @@
+{{template "charon" .}}
+
+{{- define "charon-body"}}
+<main class="charon-top">
+  <header class="charon-top-hero">
+    <h1>{{.title}}</h1>
+    {{with .description}}<p>{{.}}</p>{{end}}
+    <div class="charon-top-actions">
+      {{with index .frontmatter "start"}}<a href="{{$.base}}/{{.}}">{{$.labels.start}}</a>{{end}}
+      {{.search}}
+    </div>
+  </header>
+  <article class="charon">{{.content}}</article>
+  {{.footer}}
+</main>
+{{end}}

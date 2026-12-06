@@ -1,0 +1,8 @@
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@memomori-app/*'
+# Charon 2 is not on npm yet: build against the checkout beside this one.
+# Remove once @memomori-app/charon@2 is published.
+overrides:
+  '@memomori-app/charon': link:../charon

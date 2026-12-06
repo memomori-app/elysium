@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="{{.lang}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{.documentTitle}}</title>
+    <link rel="canonical" href="{{.url}}" />
+    <link rel="alternate" type="text/markdown" href="{{.markdown}}" />
+    <link rel="stylesheet" href="{{.base}}/_charon/docs.css" />
+    {{.meta}}
+    {{.head}}
+    {{block "charon-head" .}}{{end}}
+    <script type="module" src="{{.base}}/_charon/docs.js"></script>
+  </head>
+  <body>
+    {{block "charon-body" .}}
+    <main class="charon-docs-layout">
+      {{.nav}}
+      <div class="charon-docs-main">
+        <article class="charon">
+          <div class="charon-docs-title">
+            <h1>{{.title}}</h1>
+            {{.markdownLink}}
+          </div>
+          {{.contentsInline}}
+          {{.content}}
+        </article>
+        {{.updated}}
+        {{.footer}}
+      </div>
+      {{.contents}}
+    </main>
+    {{end}}
+  </body>
+</html>
