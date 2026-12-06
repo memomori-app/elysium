@@ -29,9 +29,6 @@ pnpm verify
 pnpm docs     # build the docs into site/
 ```
 
-Until Charon 2 is on npm, `pnpm-workspace.yaml` links `../charon`: build it
-there first (`pnpm build`), since type checks read its `dist/`.
-
 The docs live in [`docs/`](docs).
 
 ## License
