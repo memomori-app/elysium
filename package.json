@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/elysium",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Turn a folder of Markdown into a docs site with search.",
   "license": "MIT",
   "homepage": "https://elysium.memomori.app",
@@ -123,8 +123,8 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
   },
   "dependencies": {
-    "@memomori-app/charon": "^2.3.0",
-    "@memomori-app/obol": "^1.1.1",
+    "@memomori-app/charon": "latest",
+    "@memomori-app/obol": "latest",
     "entities": "^4.5.0",
     "minisearch": "^7.2.0"
   },
