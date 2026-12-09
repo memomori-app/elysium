@@ -94,7 +94,24 @@ type Loaded = {
   shared: TemplateFile[]
 }
 
-function load(source: Source, path: string, given: boolean): Loaded {
+const CHARON_NAMES_RE =
+  /\{\{-?\s*(?:template|block|define)\s+"charon(?:-head|-body)?"|charon-docs-/
+
+function load(
+  source: Source,
+  path: string,
+  given: boolean,
+  shown: (file: string) => string | undefined,
+): Loaded {
+  const checkedText = (at: string) => {
+    const text = readText(source, at)!
+    if (CHARON_NAMES_RE.test(text))
+      throw new ElysiumError(
+        `${shown(at) ?? at} uses the names of Charon's old theme; Elysium calls them "elysium", "elysium-head", "elysium-body", --elysium-* and elysium-*`,
+        { path: shown(at) },
+      )
+    return text
+  }
   const loaded: Loaded = {
     from: 'elysium',
     pages: new Map(BUILT_IN.map((name) => [name, builtIn(name)])),
@@ -112,14 +129,14 @@ function load(source: Source, path: string, given: boolean): Loaded {
   }
   if (kind === 'file') {
     loaded.from = 'file'
-    add('page', { name: basename(path), text: readText(source, path)!, path })
+    add('page', { name: basename(path), text: checkedText(path), path })
     return loaded
   }
   loaded.from = 'folder'
   for (const name of source.list(path)) {
     if (!name.endsWith('.html')) continue
     const at = source.join(path, name)
-    const file = { name, text: readText(source, at)!, path: at }
+    const file = { name, text: checkedText(at), path: at }
     if (posix.basename(name).startsWith('_')) loaded.shared.push(file)
     else add(name.slice(0, -'.html'.length), file)
   }
@@ -180,7 +197,10 @@ export function pageTemplates({
   let shared: Template | undefined
   const sets = new Map<string, { file: string; set: Template }>()
 
-  const current = () => (loaded ??= load(source, path, template !== undefined))
+  const current = () =>
+    (loaded ??= load(source, path, template !== undefined, (file) =>
+      source.within(dir, file),
+    ))
   const pathOf = (file: string) => {
     const { pages, shared } = current()
     const found = [...shared, ...pages.values()].find(

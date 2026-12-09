@@ -1,3 +1,4 @@
+import { copyButtons } from '@memomori-app/charon/copy-buttons'
 import type { SearchLabels } from './labels.ts'
 import { rememberVisit } from './recent.ts'
 
@@ -160,26 +161,5 @@ export function startDocs({
       })
   }
 
-  for (const button of document.querySelectorAll<HTMLButtonElement>(
-    'button[data-copy], button.copy-button',
-  )) {
-    const label = button.getAttribute('aria-label') ?? ''
-    let timer: ReturnType<typeof setTimeout> | undefined
-    button.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(
-        button.dataset.copy ??
-          button.parentElement
-            ?.querySelector('code')
-            ?.textContent?.replace(/\n$/, '') ??
-          '',
-      )
-      button.dataset.copied = ''
-      button.setAttribute('aria-label', 'Copied')
-      clearTimeout(timer)
-      timer = setTimeout(() => {
-        delete button.dataset.copied
-        button.setAttribute('aria-label', label)
-      }, 2000)
-    })
-  }
+  copyButtons(document)
 }

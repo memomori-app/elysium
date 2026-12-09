@@ -76,7 +76,7 @@ export function contentsAsideHtml(
   const groups = contentsGroups(headings, minHeadings)
   if (!groups.length) return '<div class="elysium-contents-empty"></div>'
   const spy = ({ id, html }: Heading) =>
-    `<a href="#${id}" data-elysium-spy>${html}</a>`
+    `<a href="#${escapeHtml(id)}" data-elysium-spy>${html}</a>`
   const label = escapeHtml(labels.onThisPage)
   const stacked = groups.map(
     ({ top, subs }) =>

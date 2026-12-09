@@ -605,6 +605,32 @@ test("a link to another page's heading lands on the id that heading has", async 
   expect(await docs.check()).toEqual([])
 })
 
+test('a link to a heading with code or math finds it by the words it shows, as a link on its own page does', async () => {
+  const dir = folder({
+    'index.md': '# Home\n\n[[guide#Use npm]] [[guide#Three x^2]]',
+    'guide.md':
+      '# Guide\n\n## Use `npm` {#npm}\n\n## Three $x^2$\n\n[[#Use npm]]',
+  })
+  const docs = createDocs({ dir })
+  const home = (await docs.page('/'))!
+  expect(home).toContain('href="/guide#npm"')
+  expect(home).toContain('href="/guide#three-x2"')
+  expect((await docs.page('/guide'))!).toContain('href="#npm"')
+  expect(await docs.check()).toEqual([])
+})
+
+test('a link in an embedded note resolves from the note, and a stray % in a path does not stop the build', async () => {
+  const dir = folder({
+    'index.md': '# Home\n\n![[trips/kyoto]]\n\n![odd](100%.png)',
+    'guide.md': '# Guide',
+    '_assets/trips/kyoto.md': 'Read [the guide](../../guide.md).',
+  })
+  const docs = createDocs({ dir })
+  const html = (await docs.page('/'))!
+  expect(html).toContain('<a href="/guide">the guide</a>')
+  expect(html).not.toContain('data-embed-from')
+})
+
 test('a changed template keeps the pages already rendered, and a changed page renders again', async () => {
   const templates = folder({ 'page.html': '<p>{{.content}}</p>' })
   const dir = folder({ 'index.md': 'One' })

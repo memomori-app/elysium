@@ -226,3 +226,19 @@ test("a page picks Elysium's top without a folder, beside a file, or the folder'
   })
   expect(own.fill(top({}), filled())).toBe('<b>Charon</b>')
 })
+
+test("a template written for Charon's old theme fails and names the new names", () => {
+  for (const text of [
+    '{{template "charon" .}}',
+    '{{define "charon-head"}}<style>h1{}</style>{{end}}',
+    '<style>body { font-family: var(--charon-docs-font) }</style>',
+  ]) {
+    const templates = pageTemplates({
+      dir: 'docs',
+      files: { 'docs/index.md': '# Home', 'docs/_templates/page.html': text },
+    })
+    expect(() => templates.fill(page('index.md'), values('Home'))).toThrow(
+      `_templates/page.html uses the names of Charon's old theme; Elysium calls them "elysium", "elysium-head", "elysium-body", --elysium-* and elysium-*`,
+    )
+  }
+})

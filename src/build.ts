@@ -1,5 +1,6 @@
 import { posix, resolve, sep } from 'node:path'
 import { folderImages } from '@memomori-app/charon/assets'
+import { decodePath } from '@memomori-app/charon/syntax'
 import type { DiagramOptions } from '@memomori-app/charon/diagrams'
 import { contentsHtml } from '@memomori-app/charon/contents'
 import { ElysiumError } from './errors.ts'
@@ -367,9 +368,7 @@ export function createDocs(options: DocsOptions): Docs {
       image: (raw: string) => {
         const found = inAssets?.(raw)
         if (found !== undefined || raw.startsWith('/')) return found
-        const target = posix.normalize(
-          posix.join(from, decodeURIComponent(raw)),
-        )
+        const target = posix.normalize(posix.join(from, decodePath(raw)))
         const name = source.within(assetsDir, source.join(dir, target))
         if (name !== undefined) {
           return assets.has(name)
@@ -382,10 +381,17 @@ export function createDocs(options: DocsOptions): Docs {
           ? encodeURI(fileRouteOf(base, target))
           : undefined
       },
-      file: (path: string) => {
-        const target = path.startsWith('/')
-          ? path.slice(1)
-          : posix.normalize(posix.join(from, path))
+      file: (path: string, embed?: string) => {
+        const target =
+          embed !== undefined
+            ? source.within(
+                dir,
+                source.join(source.join(assetsDir, posix.dirname(embed)), path),
+              )
+            : path.startsWith('/')
+              ? path.slice(1)
+              : posix.normalize(posix.join(from, path))
+        if (target === undefined) return undefined
         const found = slugOfPath.get(target)
         return found === undefined ? undefined : routeOf(base, found)
       },

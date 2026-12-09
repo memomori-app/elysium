@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/elysium",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Builds a docs site from a folder of Markdown, rendered by Charon.",
   "license": "MIT",
   "homepage": "https://elysium.memomori.app",
@@ -123,7 +123,7 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
   },
   "dependencies": {
-    "@memomori-app/charon": "^2.1.0",
+    "@memomori-app/charon": "^2.3.0",
     "@memomori-app/obol": "^1.1.1",
     "entities": "^4.5.0",
     "minisearch": "^7.2.0"
