@@ -1,6 +1,6 @@
 # Elysium
 
-Build a docs site from a folder of Markdown, rendered by
+Turn a folder of Markdown into a docs site with search. Pages are rendered by
 [Charon](https://github.com/memomori-app/charon).
 
 [![npm](https://img.shields.io/npm/v/@memomori-app/elysium)](https://www.npmjs.com/package/@memomori-app/elysium)

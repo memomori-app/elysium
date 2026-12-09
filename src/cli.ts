@@ -8,7 +8,7 @@ import { buildDocsWith } from './build-docs.ts'
 
 export const USAGE = `Usage: elysium build <dir> [options]
 
-Build a docs site from a folder of Markdown, rendered by Charon.
+Turn a folder of Markdown into a docs site with search.
 
   -h, --help              show this help; see elysium build --help
 `

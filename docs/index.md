@@ -3,7 +3,7 @@ title: Elysium
 nav: Overview
 template: top
 start: docs/install
-description: Turn a folder of Markdown into a docs site, rendered by Charon.
+description: Turn a folder of Markdown into a docs site with search.
 ---
 
 Elysium builds a static docs site from a folder of Markdown.
