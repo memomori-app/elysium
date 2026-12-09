@@ -1,3 +1,4 @@
+import { mathFonts, mathStylesheet } from '@memomori-app/charon/node'
 import {
   packagePath,
   stylesheet,
@@ -8,8 +9,9 @@ import { themeRouteOf } from './site.ts'
 
 /**
  * The default theme as built files, by path under the output folder: the
- * stylesheet with its imports inlined, the browser script and its fonts. The
- * fonts sit beside the stylesheet, so its font URLs are rebased to them.
+ * stylesheet with its imports inlined, the browser script, KaTeX's stylesheet
+ * and the fonts of both. The fonts sit beside the stylesheets, so the theme's
+ * font URLs are rebased to them.
  */
 export function builtTheme(
   base: string,
@@ -22,8 +24,15 @@ export function builtTheme(
       "url('./fonts/",
     ),
     [at('index.js')]: client,
+    [at('katex.css')]: mathStylesheet(),
     ...Object.fromEntries(
       themeFonts().map((name) => [at(`fonts/${name}`), themeFont(name)]),
+    ),
+    ...Object.fromEntries(
+      Object.entries(mathFonts()).map(([name, font]) => [
+        at(`fonts/${name}`),
+        font,
+      ]),
     ),
   }
 }

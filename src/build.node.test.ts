@@ -702,9 +702,12 @@ test('buildDocs writes what the CLI does, theme included, into a folder from roo
     'console.log("client")',
   )
   expect(existsSync(join(root, 'public/_elysium/index.css'))).toBe(true)
-  expect(readFileSync(join(root, 'public/index.html'), 'utf8')).toMatch(
-    /<link rel="stylesheet" href="https:\/\/cdn\.jsdelivr\.net\/npm\/katex@[^"]+\/katex\.min\.css">/,
+  expect(readFileSync(join(root, 'public/index.html'), 'utf8')).toContain(
+    '<link rel="stylesheet" href="/_elysium/katex.css">',
   )
+  const katex = readFileSync(join(root, 'public/_elysium/katex.css'), 'utf8')
+  for (const [, font] of katex.matchAll(/url\(([^)]*)\)/g))
+    expect(existsSync(join(root, 'public/_elysium', font!))).toBe(true)
 })
 
 test('an error in a page names its file in path as well as in the message', async () => {

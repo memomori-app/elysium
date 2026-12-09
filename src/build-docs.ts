@@ -1,8 +1,7 @@
 import { resolve } from 'node:path'
-import { mathStylesheetUrl } from '@memomori-app/charon/node'
 import { createDocs, type DocsOptions } from './build.ts'
 import { docsClient } from './package-files.ts'
-import { siteBase } from './site.ts'
+import { siteBase, themeRouteOf } from './site.ts'
 import { builtTheme } from './theme.ts'
 import { writeDocs } from './write.ts'
 
@@ -21,7 +20,7 @@ export type BuiltDocs = {
 /**
  * Builds and writes a whole site, as `elysium build` does: every page and
  * file, plus the default theme's stylesheet, script and fonts, and KaTeX's
- * stylesheet from jsDelivr on pages with math. Throws an `ElysiumError` that
+ * stylesheet and fonts, which pages with math link. Throws an `ElysiumError` that
  * lists every broken link, and writes nothing, when the site has any.
  */
 export function buildDocs(options: BuildDocsOptions): Promise<BuiltDocs> {
@@ -30,8 +29,8 @@ export function buildDocs(options: BuildDocsOptions): Promise<BuiltDocs> {
 
 /**
  * The default theme as built files, by path under the output folder, as
- * `buildDocs` writes them: `_elysium/index.css`, `_elysium/index.js` and the
- * fonts. For a server that renders pages with `createDocs` and serves the
+ * `buildDocs` writes them: `_elysium/index.css`, `_elysium/index.js`,
+ * `_elysium/katex.css` and the fonts. For a server that renders pages with `createDocs` and serves the
  * theme itself. `base` is the URL path the site lives under, such as `/docs`.
  */
 export function themeFiles(base = ''): Record<string, string | Uint8Array> {
@@ -46,7 +45,9 @@ export async function buildDocsWith(
   const folder = resolve(options.root ?? '', out)
   const docs = createDocs({
     ...options,
-    mathStylesheet: options.mathStylesheet ?? mathStylesheetUrl(),
+    mathStylesheet:
+      options.mathStylesheet ??
+      themeRouteOf(siteBase(options.base), 'katex.css'),
   })
   const pages = await writeDocs(docs, {
     out: folder,

@@ -102,15 +102,16 @@ the file:
 
 ## What it writes
 
-| Path                              | Holds                          |
-| --------------------------------- | ------------------------------ |
-| `index.html`, `<page>/index.html` | each page                      |
-| `index.md`, `<page>.md`           | each page's Markdown copy      |
-| `search-index.json`               | the search index               |
-| `llms.txt`, `llms-full.txt`       | page lists for language models |
-| `sitemap.xml`                     | every page, with a site URL    |
-| `<page>/og.png`                   | social cards, with `og`        |
-| `_assets/`                        | the assets folder, as is       |
-| `_elysium/`                       | the theme's CSS and script     |
+| Path                              | Holds                                          |
+| --------------------------------- | ---------------------------------------------- |
+| `index.html`, `<page>/index.html` | each page                                      |
+| `index.md`, `<page>.md`           | each page's Markdown copy                      |
+| `search-index.json`               | the search index                               |
+| `llms.txt`, `llms-full.txt`       | page lists for language models                 |
+| `sitemap.xml`                     | every page, with a site URL                    |
+| `<page>/og.png`                   | social cards, with `og`                        |
+| `_assets/`                        | the assets folder, as is                       |
+| `_elysium/`                       | the theme's CSS, script and fonts, and KaTeX's |
 
-Pages with math load KaTeX's CSS from jsDelivr.
+Pages with math link `_elysium/katex.css`, which loads KaTeX's fonts from
+`_elysium/fonts/`. Nothing comes from a CDN.
