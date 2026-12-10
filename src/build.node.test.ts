@@ -875,3 +875,18 @@ test('cards for pages in memory still read their fonts from disk', async () => {
   const plain = createDocs({ files: { 'index.md': '# Home' }, og: true })
   expect((await plain.file('/og.png'))!.type).toBe('image/png')
 })
+
+test('createDocs links katex.css by default for the default theme and escapes mathStylesheet and siteUrl', async () => {
+  const docs = createDocs({
+    files: { 'index.md': '# Home\n\n$x^2$' },
+    base: '/docs',
+    siteUrl: 'https://x.dev/?a&b="c"',
+  })
+  const html = (await docs.page('/docs'))!
+  expect(html).toContain(
+    '<link rel="stylesheet" href="/docs/_elysium/katex.css">',
+  )
+  expect(html).toContain(
+    '<meta property="og:url" content="https://x.dev/?a&amp;b=&quot;c&quot;/docs">',
+  )
+})

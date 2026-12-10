@@ -9,7 +9,7 @@ import type { Heading } from '@memomori-app/charon/heading-links'
 import { createRenderer } from '@memomori-app/charon/parser'
 import type { Fences } from '@memomori-app/charon/render-code'
 import { renderStaticPage } from '@memomori-app/charon/static-page'
-import { extractToc } from '@memomori-app/charon/toc'
+import { extractToc, type TocEntry } from '@memomori-app/charon/toc'
 import { DEFAULT_LABELS, fillLabel, type Labels } from './labels.ts'
 import {
   loadFonts,
@@ -21,6 +21,7 @@ import {
 import {
   brokenLinks,
   llmsIndex,
+  mapLimited,
   markdownOf,
   searchSections,
   sitemapXml,
@@ -44,6 +45,7 @@ import {
   imageRouteOf,
   markdownRouteOf,
   routeOf,
+  themeRouteOf,
   type Section,
   type Site,
 } from './site.ts'
@@ -71,6 +73,7 @@ type Index = {
   slugOfPath: Map<string, string>
   slugOfLower: Map<string, string>
   slugsOfName: Map<string, Set<string>>
+  tocOfSlug: Map<string, TocEntry[]>
   files: Set<string>
 }
 
@@ -284,6 +287,10 @@ export function createDocs(options: DocsOptions): Docs {
         ? (card: OgCard) => ogFonts(card).map(fontFromRoot)
         : loadFonts(ogFonts?.map(fontFromRoot)),
   }
+  const mathStylesheet =
+    options.mathStylesheet ??
+    (options.template === undefined ? themeRouteOf(base, 'katex.css') : '')
+  const ogFontCache = new Map<string, Buffer>()
   let index: Index | undefined
   const rendered = new Map<string, Promise<Rendered>>()
 
@@ -326,6 +333,7 @@ export function createDocs(options: DocsOptions): Docs {
           .map((slug) => [slug.toLowerCase(), slug]),
       ),
       slugsOfName,
+      tocOfSlug: new Map(),
       files: new Set(site.files),
     }
   }
@@ -402,10 +410,14 @@ export function createDocs(options: DocsOptions): Docs {
       heading: (target: string, heading: string) => {
         const found = slugOfWiki(target)
         if (found === undefined) return undefined
+        const { tocOfSlug } = current()
+        let toc = tocOfSlug.get(found)
+        if (!toc) {
+          toc = extractToc(pageOf(found).body)
+          tocOfSlug.set(found, toc)
+        }
         const wanted = heading.toLowerCase()
-        return extractToc(pageOf(found).body).find(
-          (entry) => entry.text.toLowerCase() === wanted,
-        )?.id
+        return toc.find((entry) => entry.text.toLowerCase() === wanted)?.id
       },
     }
   }
@@ -493,11 +505,11 @@ export function createDocs(options: DocsOptions): Docs {
       `<meta property="og:site_name" content="${escapeHtml(name)}">`,
       `<meta property="og:title" content="${escapeHtml(title)}">`,
       ...(siteUrl
-        ? [`<meta property="og:url" content="${siteUrl}${route}">`]
+        ? [`<meta property="og:url" content="${escapeHtml(siteUrl + route)}">`]
         : []),
       ...(og
         ? [
-            `<meta property="og:image" content="${siteUrl}${imageRouteOf(base, slug)}">`,
+            `<meta property="og:image" content="${escapeHtml(siteUrl + imageRouteOf(base, slug))}">`,
             '<meta property="og:image:width" content="1200">',
             '<meta property="og:image:height" content="630">',
             `<meta property="og:image:alt" content="${alt}">`,
@@ -514,8 +526,8 @@ export function createDocs(options: DocsOptions): Docs {
     const doc = pageOf(slug)
     const { content, contentsInline, contents } = await render(slug)
     const math =
-      options.mathStylesheet && content.includes('class="katex')
-        ? `<link rel="stylesheet" href="${options.mathStylesheet}">`
+      mathStylesheet && content.includes('class="katex')
+        ? `<link rel="stylesheet" href="${escapeHtml(mathStylesheet)}">`
         : ''
     const values: Record<Placeholder, unknown> = {
       lang: escapeHtml(lang),
@@ -549,6 +561,7 @@ export function createDocs(options: DocsOptions): Docs {
     source.reload?.()
     templates.reload()
     rendered.clear()
+    ogFontCache.clear()
     dates.reload?.()
   }
 
@@ -619,6 +632,7 @@ export function createDocs(options: DocsOptions): Docs {
               ),
             },
             og!,
+            ogFontCache,
           ),
         }
       }
@@ -663,12 +677,13 @@ export function createDocs(options: DocsOptions): Docs {
     const { site } = current()
     const contents = new Map<string, string>()
     const problems = templates.problems(site.slugs.map(pageOf))
-    for (const slug of site.slugs) {
-      const { content, contentsInline, broken } = await render(slug)
+    const results = await mapLimited(site.slugs, 8, (slug) => render(slug))
+    site.slugs.forEach((slug, i) => {
+      const { content, contentsInline, broken } = results[i]!
       contents.set(routeOf(base, slug), contentsInline + content)
       for (const problem of broken)
         problems.push(`${routeOf(base, slug)}: broken ${problem}`)
-    }
+    })
     return [
       ...problems,
       ...brokenLinks(contents, base, (path) => at(path) !== undefined),

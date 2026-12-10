@@ -24,14 +24,26 @@ function scrollsSideways(target: EventTarget | null): boolean {
 export function startDocs({
   arrowKeys = true,
   searchKey = true,
-}: DocsClientOptions = {}) {
+}: DocsClientOptions = {}): () => void {
+  const stop: (() => void)[] = []
+  const on = (
+    target: EventTarget,
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: AddEventListenerOptions,
+  ) => {
+    target.addEventListener(type, listener, options)
+    stop.push(() => target.removeEventListener(type, listener, options))
+  }
+
   const nav = document.querySelector<HTMLElement>('.elysium-nav-pages')
   if (nav) {
     nav.scrollTo({
       top: Number(sessionStorage.getItem('docs-nav-scroll')),
       behavior: 'instant',
     })
-    nav.addEventListener(
+    on(
+      nav,
       'scroll',
       () => sessionStorage.setItem('docs-nav-scroll', String(nav.scrollTop)),
       { passive: true },
@@ -80,7 +92,8 @@ export function startDocs({
 
   if (spies.length) {
     let queued = false
-    window.addEventListener(
+    on(
+      window,
       'scroll',
       () => {
         if (queued) return
@@ -96,25 +109,26 @@ export function startDocs({
   }
 
   if (arrowKeys)
-    window.addEventListener('keydown', (event) => {
-      const step = { ArrowLeft: 'previous', ArrowRight: 'next' }[event.key]
+    on(window, 'keydown', (event) => {
+      const keyEvent = event as KeyboardEvent
+      const step = { ArrowLeft: 'previous', ArrowRight: 'next' }[keyEvent.key]
       if (
         !step ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey
+        keyEvent.altKey ||
+        keyEvent.ctrlKey ||
+        keyEvent.metaKey ||
+        keyEvent.shiftKey
       )
         return
       if (
-        scrollsSideways(event.target) ||
+        scrollsSideways(keyEvent.target) ||
         scrollsSideways(document.activeElement)
       )
         return
       if (!document.getSelection()?.isCollapsed) return
       if (
-        event.target instanceof Element &&
-        event.target.closest(
+        keyEvent.target instanceof Element &&
+        keyEvent.target.closest(
           'input, textarea, select, dialog, [contenteditable], [role="tab"]',
         )
       )
@@ -146,20 +160,28 @@ export function startDocs({
         ?.platform ?? navigator.userAgent,
     )
     for (const button of document.querySelectorAll('[data-elysium-search]')) {
-      button.addEventListener('click', search)
+      on(button, 'click', search)
       const key = button.querySelector('kbd')
       if (key && !searchKey) key.remove()
       else if (key && !mac) key.textContent = 'Ctrl K'
     }
     if (searchKey)
-      window.addEventListener('keydown', (event) => {
-        if (event.key.toLowerCase() !== 'k' || event.altKey || event.shiftKey)
+      on(window, 'keydown', (event) => {
+        const keyEvent = event as KeyboardEvent
+        if (
+          keyEvent.key.toLowerCase() !== 'k' ||
+          keyEvent.altKey ||
+          keyEvent.shiftKey
+        )
           return
-        if (mac ? !event.metaKey : !event.ctrlKey) return
-        event.preventDefault()
+        if (mac ? !keyEvent.metaKey : !keyEvent.ctrlKey) return
+        keyEvent.preventDefault()
         search()
       })
   }
 
-  copyButtons(document)
+  stop.push(copyButtons(document))
+  return () => {
+    for (const fn of stop) fn()
+  }
 }

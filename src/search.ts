@@ -212,8 +212,8 @@ function build(url: string, labels: SearchLabels) {
   dialog.setAttribute('aria-label', labels.searchDocs)
   document.body.append(dialog)
 
-  const engine = load(url)
-  const defaults = suggestions(url, labels)
+  let engine = load(url)
+  let defaults = suggestions(url, labels)
   let rows: HTMLAnchorElement[] = []
   let selected = 0
   let latest = 0
@@ -287,13 +287,24 @@ function build(url: string, labels: SearchLabels) {
       dialog.close()
   })
 
+  const refresh = (nextUrl: string, nextLabels: SearchLabels) => {
+    labels = nextLabels
+    if (nextUrl !== url) {
+      url = nextUrl
+      engine = load(url)
+    }
+    defaults = suggestions(url, labels)
+    if (!input.value.trim()) void run()
+  }
+
   run()
 
-  return { dialog, input }
+  return { dialog, input, refresh }
 }
 
 export function openSearch(url: string, labels: SearchLabels) {
-  view ??= build(url, labels)
+  if (!view || !view.dialog.isConnected) view = build(url, labels)
+  else view.refresh(url, labels)
   if (!view.dialog.open) view.dialog.showModal()
   view.input.select()
 }

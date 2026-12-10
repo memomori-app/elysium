@@ -56,7 +56,7 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
   const start = (at: string) => {
     root = at
     const { route: _route, ...rest } = options
-    built = createDocs({ ...rest, root, dir, base: route })
+    built = createDocs({ ...rest, root, dir, base: route, mathStylesheet: '' })
   }
   const docsOf = () => built!
   const entryOf = (page: string) => resolve(root, outputPathOf(page))

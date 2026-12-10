@@ -7,9 +7,10 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve, sep } from 'node:path'
 import { ElysiumError } from './errors.ts'
 import type { Docs } from './build.ts'
+import { mapLimited } from './outputs.ts'
 import { outputPathOf, themeRouteOf } from './site.ts'
 
 export type WriteOptions = {
@@ -18,15 +19,18 @@ export type WriteOptions = {
 }
 
 function removeEmptyParents(out: string, file: string) {
+  const root = resolve(out)
   for (
-    let dir = dirname(file);
-    dir.startsWith(out) && dir !== out;
+    let dir = dirname(resolve(file));
+    dir.startsWith(root + sep) && dir !== root;
     dir = dirname(dir)
   ) {
     if (readdirSync(dir).length) return
     rmdirSync(dir)
   }
 }
+
+const CONCURRENCY = 8
 
 export async function writeDocs(
   docs: Docs,
@@ -46,10 +50,14 @@ export async function writeDocs(
     written.add(path)
   }
   const pages = docs.pageRoutes()
-  for (const route of pages)
-    write(outputPathOf(route), (await docs.page(route))!)
+  const renderedPages = await mapLimited(pages, CONCURRENCY, (route) =>
+    docs.page(route),
+  )
+  pages.forEach((route, i) => write(outputPathOf(route), renderedPages[i]!))
   const files = docs.fileRoutes()
-  const bodies = await Promise.all(files.map((route) => docs.file(route)))
+  const bodies = await mapLimited(files, CONCURRENCY, (route) =>
+    docs.file(route),
+  )
   files.forEach((route, i) => {
     const found = bodies[i]
     if (found) write(route.slice(1), found.body)

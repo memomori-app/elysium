@@ -57,3 +57,29 @@ test('an empty search lists the pages read before, then the sections of this pag
   answer(Response.json([]))
   vi.unstubAllGlobals()
 })
+
+test('reopening search rebuilds if the dialog was detached and refreshes page headings', () => {
+  const site = '/reopen-search/search-index.json'
+  document.body.innerHTML = `
+    <article class="charon">
+      <h2 id="first" class="charon-heading">First <a href="#first" class="charon-anchor">#</a></h2>
+    </article>`
+  vi.stubGlobal('fetch', () => Promise.resolve(Response.json([])))
+  openSearch(site, searchLabels(DEFAULT_LABELS))
+  const firstDialog = document.querySelector('dialog')!
+  firstDialog.close()
+
+  document.body.innerHTML = `
+    <article class="charon">
+      <h2 id="second" class="charon-heading">Second <a href="#second" class="charon-anchor">#</a></h2>
+    </article>`
+  openSearch(site, searchLabels(DEFAULT_LABELS))
+  const secondDialog = document.querySelector('dialog')!
+  expect(secondDialog).not.toBe(firstDialog)
+  expect(
+    [...secondDialog.querySelectorAll('.elysium-search-name')].map(
+      (n) => n.textContent,
+    ),
+  ).toEqual(['Second'])
+  vi.unstubAllGlobals()
+})

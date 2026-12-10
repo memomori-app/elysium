@@ -136,3 +136,23 @@ export function sitemapXml(pages: Pick<Listed, 'url' | 'updated'>[]): string {
     '',
   ].join('\n')
 }
+
+/** Run `task` over `items` with at most `limit` concurrent promises, keeping order. */
+export async function mapLimited<T, R>(
+  items: readonly T[],
+  limit: number,
+  task: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results = Array.from<R>({ length: items.length })
+  let next = 0
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++
+      results[i] = await task(items[i]!, i)
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, worker),
+  )
+  return results
+}
