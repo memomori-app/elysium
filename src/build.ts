@@ -371,13 +371,13 @@ export function createDocs(options: DocsOptions): Docs {
     const { slugOfPath, files } = current()
     const from = posix.dirname(pageOf(slug).path)
     return {
-      image: (raw: string) => {
-        const found = inAssets?.(raw)
+      image: async (raw: string) => {
+        const found = await inAssets(raw)
         if (found !== undefined || raw.startsWith('/')) return found
         const target = posix.normalize(posix.join(from, decodePath(raw)))
         const name = source.within(assetsDir, source.join(dir, target))
         if (name !== undefined) {
-          return assets.has(name)
+          return (await assets.has(name))
             ? encodeURI(`${assets.url}/${name}`)
             : undefined
         }

@@ -168,7 +168,7 @@ importers:
     dependencies:
       '@memomori-app/charon':
         specifier: latest
-        version: 2.4.0(pele@1.13.0)
+        version: 2.5.0(pele@1.13.0)
       '@memomori-app/obol':
         specifier: latest
         version: 1.1.2
@@ -387,8 +387,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@memomori-app/charon@2.4.0':
-    resolution: {integrity: sha512-UnKQ525guKX5+T1neyGJYax55y/8gVCSUDn+TzazOTQsMJiiftHBDa7E1irmDuGj8YC/CX9W22BlNjv0PS3J+w==}
+  '@memomori-app/charon@2.5.0':
+    resolution: {integrity: sha512-uwKzSMRcLn6GNrFZDh/ka/d7UEkcMRXdHo7dcmBk/IaSE4MA1UZitIuN8D/vbhczktq/YdhVqzQ1DnsKFxy5ig==}
     engines: {node: '>=22.18'}
     hasBin: true
     peerDependencies:
@@ -1422,7 +1422,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@memomori-app/charon@2.4.0(pele@1.13.0)':
+  '@memomori-app/charon@2.5.0(pele@1.13.0)':
     dependencies:
       '@memomori-app/obol': 1.1.2
       '@tanstack/highlight': 0.0.11
