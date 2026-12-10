@@ -50,40 +50,29 @@ export const DEFAULT_CARD_FONTS: OgFont[] = [400, 700].map((weight) => ({
   path: packagePath(`assets/fonts/jetbrains-mono-latin-${weight}-normal.woff`),
 }))
 
-export function loadFonts(
-  fonts: OgFont[] = DEFAULT_CARD_FONTS,
-  cache?: Map<string, Buffer>,
-): LoadedFont[] {
+export function loadFonts(fonts: OgFont[] = DEFAULT_CARD_FONTS): LoadedFont[] {
   if (!fonts.length) throw new ElysiumError('og needs at least one font')
   return fonts.map((font, i) => {
     if (font.path !== undefined && /\.woff2$/i.test(font.path))
       throw new ElysiumError(
         `${font.path}: social cards cannot read WOFF2; use TTF, OTF or WOFF`,
       )
-    let data: Buffer
-    if (font.data !== undefined) {
-      data = Buffer.isBuffer(font.data)
-        ? font.data
-        : Buffer.from(
-            font.data.buffer,
-            font.data.byteOffset,
-            font.data.byteLength,
-          )
-    } else {
-      const cached = cache?.get(font.path!)
-      if (cached) data = cached
-      else {
-        if (!existsSync(font.path!))
-          throw new ElysiumError(`no font ${font.path}`)
-        data = readFileSync(font.path!)
-        cache?.set(font.path!, data)
-      }
-    }
+    if (font.path !== undefined && !existsSync(font.path))
+      throw new ElysiumError(`no font ${font.path}`)
     return {
       name: font.name ?? 'Card',
       weight: font.weight ?? (i === 0 ? 400 : 700),
       style: font.style ?? 'normal',
-      data,
+      data:
+        font.data === undefined
+          ? readFileSync(font.path!)
+          : Buffer.isBuffer(font.data)
+            ? font.data
+            : Buffer.from(
+                font.data.buffer,
+                font.data.byteOffset,
+                font.data.byteLength,
+              ),
     }
   })
 }
@@ -112,15 +101,10 @@ function renderers() {
     }))
 }
 
-export async function ogImage(
-  card: OgCard,
-  options: OgOptions,
-  fontCache?: Map<string, Buffer>,
-) {
+export async function ogImage(card: OgCard, options: OgOptions) {
   const { satori, renderAsync } = await renderers()
   const fonts = loadFonts(
     typeof options.fonts === 'function' ? options.fonts(card) : options.fonts,
-    fontCache,
   )
   const {
     background = '#0a0a0a',

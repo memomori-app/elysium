@@ -288,9 +288,7 @@ export function createDocs(options: DocsOptions): Docs {
         : loadFonts(ogFonts?.map(fontFromRoot)),
   }
   const mathStylesheet =
-    options.mathStylesheet ??
-    (options.template === undefined ? themeRouteOf(base, 'katex.css') : '')
-  const ogFontCache = new Map<string, Buffer>()
+    options.mathStylesheet ?? themeRouteOf(base, 'katex.css')
   let index: Index | undefined
   const rendered = new Map<string, Promise<Rendered>>()
 
@@ -561,7 +559,6 @@ export function createDocs(options: DocsOptions): Docs {
     source.reload?.()
     templates.reload()
     rendered.clear()
-    ogFontCache.clear()
     dates.reload?.()
   }
 
@@ -632,7 +629,6 @@ export function createDocs(options: DocsOptions): Docs {
               ),
             },
             og!,
-            ogFontCache,
           ),
         }
       }

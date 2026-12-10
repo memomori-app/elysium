@@ -1,7 +1,7 @@
 import { resolve } from 'node:path'
 import { createDocs, type DocsOptions } from './build.ts'
 import { docsClient } from './package-files.ts'
-import { siteBase, themeRouteOf } from './site.ts'
+import { siteBase } from './site.ts'
 import { builtTheme } from './theme.ts'
 import { writeDocs } from './write.ts'
 
@@ -43,12 +43,7 @@ export async function buildDocsWith(
   client: () => string,
 ): Promise<BuiltDocs> {
   const folder = resolve(options.root ?? '', out)
-  const docs = createDocs({
-    ...options,
-    mathStylesheet:
-      options.mathStylesheet ??
-      themeRouteOf(siteBase(options.base), 'katex.css'),
-  })
+  const docs = createDocs(options)
   const pages = await writeDocs(docs, {
     out: folder,
     extras: builtTheme(docs.base, client()),
