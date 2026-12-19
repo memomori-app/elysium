@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import {
   brokenLinks,
   llmsIndex,
+  mapLimited,
   markdownOf,
   searchSections,
   sitemapXml,
@@ -135,4 +136,32 @@ test('the sitemap dates only the pages git has seen', () => {
     '<url><loc>https://example.com/docs?a&amp;b</loc><lastmod>2026-11-28</lastmod></url>',
   )
   expect(xml).toContain('<url><loc>https://example.com/docs/draft</loc></url>')
+})
+
+test('mapLimited keeps order and never runs more tasks than the limit', async () => {
+  let running = 0
+  let most = 0
+  const results = await mapLimited([30, 10, 20, 0, 5], 2, async (wait, i) => {
+    most = Math.max(most, ++running)
+    await new Promise((done) => setTimeout(done, wait))
+    running--
+    return i * 10
+  })
+  expect(results).toEqual([0, 10, 20, 30, 40])
+  expect(most).toBe(2)
+})
+
+test('mapLimited starts no task after one rejects', async () => {
+  const started: number[] = []
+  let finishSecond!: () => void
+  const run = mapLimited([0, 1, 2, 3], 2, async (item) => {
+    started.push(item)
+    if (item === 0) throw new Error('first failed')
+    if (item === 1) await new Promise<void>((done) => (finishSecond = done))
+    return item
+  })
+  await expect(run).rejects.toThrow('first failed')
+  finishSecond()
+  await new Promise((done) => setTimeout(done, 0))
+  expect(started).toEqual([0, 1])
 })

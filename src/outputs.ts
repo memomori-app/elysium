@@ -137,7 +137,10 @@ export function sitemapXml(pages: Pick<Listed, 'url' | 'updated'>[]): string {
   ].join('\n')
 }
 
-/** Run `task` over `items` with at most `limit` concurrent promises, keeping order. */
+/**
+ * Run `task` over `items` with at most `limit` concurrent promises, keeping order.
+ * Once a task rejects, so does the result, and no further task starts.
+ */
 export async function mapLimited<T, R>(
   items: readonly T[],
   limit: number,
@@ -145,10 +148,16 @@ export async function mapLimited<T, R>(
 ): Promise<R[]> {
   const results = Array.from<R>({ length: items.length })
   let next = 0
+  let failed = false
   const worker = async () => {
-    while (next < items.length) {
+    while (!failed && next < items.length) {
       const i = next++
-      results[i] = await task(items[i]!, i)
+      try {
+        results[i] = await task(items[i]!, i)
+      } catch (error) {
+        failed = true
+        throw error
+      }
     }
   }
   await Promise.all(

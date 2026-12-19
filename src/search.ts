@@ -212,7 +212,20 @@ function build(url: string, labels: SearchLabels) {
   dialog.setAttribute('aria-label', labels.searchDocs)
   document.body.append(dialog)
 
-  let engine = load(url)
+  // One index per URL, loading from the start. A load that fails is dropped,
+  // so the next search fetches the index again instead of failing for good.
+  let engine: ReturnType<typeof load> | undefined
+  const index = () => {
+    if (engine) return engine
+    const loading: ReturnType<typeof load> = load(url).catch(
+      (error: unknown) => {
+        if (engine === loading) engine = undefined
+        throw error
+      },
+    )
+    return (engine = loading)
+  }
+  index().catch(() => {})
   let defaults = suggestions(url, labels)
   let rows: HTMLAnchorElement[] = []
   let selected = 0
@@ -257,7 +270,7 @@ function build(url: string, labels: SearchLabels) {
     dialog.dataset.loading = ''
     let hits: Hit[] | undefined
     try {
-      hits = (await engine).search(query).slice(0, shown) as unknown as Hit[]
+      hits = (await index()).search(query).slice(0, shown) as unknown as Hit[]
     } catch {}
     if (turn !== latest) return
     delete dialog.dataset.loading
@@ -289,12 +302,15 @@ function build(url: string, labels: SearchLabels) {
 
   const refresh = (nextUrl: string, nextLabels: SearchLabels) => {
     labels = nextLabels
-    if (nextUrl !== url) {
+    const moved = nextUrl !== url
+    if (moved) {
       url = nextUrl
-      engine = load(url)
+      engine = undefined
+      index().catch(() => {})
     }
     defaults = suggestions(url, labels)
-    if (!input.value.trim()) void run()
+    // Another site's index: what is typed is searched again in it.
+    if (moved || !input.value.trim()) void run()
   }
 
   run()

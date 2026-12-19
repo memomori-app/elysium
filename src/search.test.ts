@@ -2,6 +2,32 @@ import { expect, test, vi } from 'vitest'
 import { DEFAULT_LABELS, searchLabels } from './labels.ts'
 import { rememberVisit } from './recent.ts'
 import { openSearch } from './search.ts'
+import type { SearchEntry } from './outputs.ts'
+
+const labels = searchLabels(DEFAULT_LABELS)
+const pages = (...titles: string[]): SearchEntry[] =>
+  titles.map((title, id) => ({
+    id,
+    route: `/${id}`,
+    title,
+    heading: '',
+    text: '',
+  }))
+const opened = () => {
+  const dialog = document.querySelector('dialog')!
+  const input = dialog.querySelector('input')!
+  return {
+    type: (value: string) => {
+      input.value = value
+      input.dispatchEvent(new Event('input'))
+    },
+    names: () =>
+      [...dialog.querySelectorAll('.elysium-search-name')].map(
+        (n) => n.textContent,
+      ),
+    note: () => dialog.querySelector('.elysium-search-note')?.textContent,
+  }
+}
 
 test('an empty search lists the pages read before, then the sections of this page', () => {
   const site = '/empty-search/search-index.json'
@@ -81,5 +107,39 @@ test('reopening search rebuilds if the dialog was detached and refreshes page he
       (n) => n.textContent,
     ),
   ).toEqual(['Second'])
+  vi.unstubAllGlobals()
+})
+
+test('after the index fails to load, the next search fetches it again', async () => {
+  document.body.innerHTML = '<article class="charon"></article>'
+  let fetches = 0
+  vi.stubGlobal('fetch', async () =>
+    ++fetches === 1
+      ? new Response(null, { status: 503 })
+      : Response.json(pages('Tables')),
+  )
+  openSearch('/retry-search/search-index.json', labels)
+  const search = opened()
+
+  search.type('tab')
+  await vi.waitFor(() => expect(search.note()).toBe(labels.searchFailed))
+  search.type('table')
+  await vi.waitFor(() => expect(search.names()).toEqual(['Tables']))
+  expect(fetches).toBe(2)
+  vi.unstubAllGlobals()
+})
+
+test('reopening search for another site searches its index for what is typed', async () => {
+  document.body.innerHTML = '<article class="charon"></article>'
+  vi.stubGlobal('fetch', async (url: string) =>
+    Response.json(pages(url.startsWith('/one/') ? 'Tables one' : 'Tables two')),
+  )
+  openSearch('/one/search-index.json', labels)
+  const search = opened()
+
+  search.type('tables')
+  await vi.waitFor(() => expect(search.names()).toEqual(['Tables one']))
+  openSearch('/two/search-index.json', labels)
+  await vi.waitFor(() => expect(search.names()).toEqual(['Tables two']))
   vi.unstubAllGlobals()
 })
