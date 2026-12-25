@@ -98,6 +98,13 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
       const page = routeOfEntry(id)
       return page === undefined ? null : pageHtml(page)
     },
+    buildStart() {
+      if (this.meta.watchMode)
+        for (const input of docsOf().inputs()) this.addWatchFile(input)
+    },
+    watchChange(id) {
+      if (docsOf().changed(id)) routes = undefined
+    },
     async generateBundle() {
       for (const file of docsOf().fileRoutes()) {
         const found = await docsOf().file(file)

@@ -8,7 +8,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { build, type Plugin, type ViteDevServer } from 'vite'
+import { build, type Plugin, type Rollup, type ViteDevServer } from 'vite'
 import { expect, test, vi } from 'vitest'
 import { docs } from './vite.ts'
 
@@ -149,4 +149,66 @@ test('a docs page missing from sections fails docs URLs only', async () => {
   expect(await ask('/src/main.ts')).toBeUndefined()
   const resolveId = plugin.resolveId as unknown as (id: string) => string | null
   expect(resolveId('/src/main.ts')).toBeNull()
+})
+
+test('vite build --watch rebuilds when a page changes', async () => {
+  const root = folder({
+    'docs/index.md': 'One',
+    'docs/_templates/page.html':
+      '<script type="module" src="/main.js"></script>{{.content}}',
+    'main.js': 'console.log(1)',
+  })
+  const watcher = (await build({
+    root,
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [docs()],
+    build: { watch: {} },
+  })) as Rollup.RollupWatcher
+  let ends = 0
+  watcher.on('event', ({ code }) => {
+    if (code === 'END') ends++
+  })
+  const html = () => readFileSync(join(root, 'dist/docs/index.html'), 'utf8')
+  try {
+    await vi.waitFor(() => expect(ends).toBe(1), { timeout: 10_000 })
+    await new Promise((done) => setTimeout(done, 500))
+    writeFileSync(join(root, 'docs/index.md'), 'Two')
+    await vi.waitFor(() => expect(html()).toContain('Two'), { timeout: 4000 })
+  } finally {
+    await watcher.close()
+  }
+})
+
+test('a rebuild that a script starts holds the changed page', async () => {
+  const root = folder({
+    'docs/index.md': 'One',
+    'docs/_templates/page.html':
+      '<script type="module" src="/main.js"></script>{{.content}}',
+    'main.js': 'console.log(1)',
+  })
+  const watcher = (await build({
+    root,
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [docs()],
+    build: { watch: {} },
+  })) as Rollup.RollupWatcher
+  let ends = 0
+  watcher.on('event', ({ code }) => {
+    if (code === 'END') ends++
+  })
+  try {
+    await vi.waitFor(() => expect(ends).toBe(1), { timeout: 10_000 })
+    await new Promise((done) => setTimeout(done, 500))
+    writeFileSync(join(root, 'docs/index.md'), 'Two')
+    writeFileSync(join(root, 'main.js'), 'console.log(2)')
+    await vi.waitFor(() => expect(ends).toBeGreaterThan(1), { timeout: 10_000 })
+    await new Promise((done) => setTimeout(done, 1000))
+    expect(readFileSync(join(root, 'dist/docs/index.html'), 'utf8')).toContain(
+      'Two',
+    )
+  } finally {
+    await watcher.close()
+  }
 })
