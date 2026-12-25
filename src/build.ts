@@ -76,6 +76,7 @@ type Index = {
   slugsOfName: Map<string, Set<string>>
   tocOfSlug: Map<string, TocEntry[]>
   files: Set<string>
+  rendered: Map<string, Promise<Rendered>>
 }
 
 export type { DocsFiles } from './source.ts'
@@ -291,7 +292,6 @@ export function createDocs(options: DocsOptions): Docs {
   const mathStylesheet =
     options.mathStylesheet ?? themeRouteOf(base, 'katex.css')
   let index: Index | undefined
-  const rendered = new Map<string, Promise<Rendered>>()
 
   const indexOf = (site: Site): Index => {
     const fileOfRoute = new Map<string, Target>([
@@ -350,6 +350,7 @@ export function createDocs(options: DocsOptions): Docs {
       slugsOfName,
       tocOfSlug: new Map(),
       files: new Set(site.files),
+      rendered: new Map(),
     }
   }
 
@@ -371,12 +372,12 @@ export function createDocs(options: DocsOptions): Docs {
         exclude: [...sources, ...(options.exclude ?? [])],
       }),
     ))
-  const pageOf = (slug: string) => current().site.pages.get(slug)!
-  const updatedOf = (slug: string) => dates(pageOf(slug).path)
+  const pageOf = (now: Index, slug: string) => now.site.pages.get(slug)!
+  const updatedOf = (now: Index, slug: string) => dates(pageOf(now, slug).path)
 
   /** The page `[[target]]` names: by slug, else by a name only one page has. */
-  const slugOfWiki = (target: string): string | undefined => {
-    const { slugOfLower, slugsOfName } = current()
+  const slugOfWiki = (now: Index, target: string): string | undefined => {
+    const { slugOfLower, slugsOfName } = now
     const wanted = target.replace(/\.md$/, '').toLowerCase()
     const exact = slugOfLower.get(wanted)
     if (exact !== undefined) return exact
@@ -384,9 +385,9 @@ export function createDocs(options: DocsOptions): Docs {
     return named?.size === 1 ? [...named][0]! : undefined
   }
 
-  const resolverFor = (slug: string) => {
-    const { slugOfPath, files } = current()
-    const from = posix.dirname(pageOf(slug).path)
+  const resolverFor = (now: Index, slug: string) => {
+    const { slugOfPath, files } = now
+    const from = posix.dirname(pageOf(now, slug).path)
     return {
       image: async (raw: string) => {
         const found = await inAssets(raw)
@@ -419,16 +420,16 @@ export function createDocs(options: DocsOptions): Docs {
         return found === undefined ? undefined : routeOf(base, found)
       },
       wiki: (target: string) => {
-        const found = slugOfWiki(target)
+        const found = slugOfWiki(now, target)
         return found === undefined ? undefined : routeOf(base, found)
       },
       heading: (target: string, heading: string) => {
-        const found = slugOfWiki(target)
+        const found = slugOfWiki(now, target)
         if (found === undefined) return undefined
-        const { tocOfSlug } = current()
+        const { tocOfSlug } = now
         let toc = tocOfSlug.get(found)
         if (!toc) {
-          toc = extractToc(pageOf(found).body)
+          toc = extractToc(pageOf(now, found).body)
           tocOfSlug.set(found, toc)
         }
         const wanted = heading.toLowerCase()
@@ -437,12 +438,12 @@ export function createDocs(options: DocsOptions): Docs {
     }
   }
 
-  const render = (slug: string) => {
-    let page = rendered.get(slug)
+  const render = (now: Index, slug: string) => {
+    let page = now.rendered.get(slug)
     if (!page) {
       page = (async () => {
-        const doc = pageOf(slug)
-        const { image, ...pageLinks } = resolverFor(slug)
+        const doc = pageOf(now, slug)
+        const { image, ...pageLinks } = resolverFor(now, slug)
         let result
         try {
           result = await renderStaticPage(doc.body, {
@@ -478,19 +479,19 @@ export function createDocs(options: DocsOptions): Docs {
           broken,
         }
       })()
-      rendered.set(slug, page)
+      now.rendered.set(slug, page)
     }
     return page
   }
 
-  const listed = (slug: string): Listed => {
-    const { title, description } = pageOf(slug)
+  const listed = (now: Index, slug: string): Listed => {
+    const { title, description } = pageOf(now, slug)
     return {
       title,
       description,
       url: siteUrl + routeOf(base, slug),
       markdown: siteUrl + markdownRouteOf(base, slug),
-      updated: updatedOf(slug),
+      updated: updatedOf(now, slug),
     }
   }
 
@@ -536,10 +537,11 @@ export function createDocs(options: DocsOptions): Docs {
   }
 
   const page = async (route: string): Promise<string | undefined> => {
-    const slug = current().pageOfRoute.get(route)
+    const now = current()
+    const slug = now.pageOfRoute.get(route)
     if (slug === undefined) return undefined
-    const doc = pageOf(slug)
-    const { content, contentsInline, contents } = await render(slug)
+    const doc = pageOf(now, slug)
+    const { content, contentsInline, contents } = await render(now, slug)
     const math =
       mathStylesheet && content.includes('class="katex')
         ? `<link rel="stylesheet" href="${escapeHtml(mathStylesheet)}">`
@@ -556,13 +558,13 @@ export function createDocs(options: DocsOptions): Docs {
       markdown: markdownRouteOf(base, slug),
       markdownLink: markdownLinkHtml(markdownRouteOf(base, slug), labels),
       image: og ? siteUrl + imageRouteOf(base, slug) : '',
-      updated: updatedHtml(updatedOf(slug), labels, lang),
-      nav: navHtml(current().site, slug, labels),
-      search: searchHtml(current().site, labels),
+      updated: updatedHtml(updatedOf(now, slug), labels, lang),
+      nav: navHtml(now.site, slug, labels),
+      search: searchHtml(now.site, labels),
       content,
       contentsInline,
       contents,
-      footer: stepsHtml(current().site, slug, labels),
+      footer: stepsHtml(now.site, slug, labels),
       head: fontHead(options.font) + math,
       meta: metaTags(doc.title, doc.description, route, slug),
       frontmatter: escapedData(doc.frontmatter),
@@ -575,7 +577,6 @@ export function createDocs(options: DocsOptions): Docs {
     index = undefined
     source.reload?.()
     templates.reload()
-    rendered.clear()
     dates.reload?.()
   }
 
@@ -585,11 +586,12 @@ export function createDocs(options: DocsOptions): Docs {
     return file === at || file.startsWith(at + sep)
   }
 
-  const searchIndex = async () => {
+  const searchIndex = async (now: Index) => {
     const entries: SearchEntry[] = []
-    for (const slug of current().site.order) {
-      const doc = pageOf(slug)
-      for (const { anchor, heading, text } of (await render(slug)).sections)
+    for (const slug of now.site.order) {
+      const doc = pageOf(now, slug)
+      for (const { anchor, heading, text } of (await render(now, slug))
+        .sections)
         entries.push({
           id: entries.length,
           route: routeOf(base, slug) + (anchor ? `#${anchor}` : ''),
@@ -601,38 +603,43 @@ export function createDocs(options: DocsOptions): Docs {
     return JSON.stringify(entries)
   }
 
-  const fileBody = async (target: Target): Promise<DocsFile> => {
-    const { order, sections, dir } = current().site
+  const fileBody = async (now: Index, target: Target): Promise<DocsFile> => {
+    const { order, sections, dir } = now.site
     const text = (body: string, type = 'text/plain; charset=utf-8') => ({
       type,
       body,
     })
     switch (target.kind) {
       case 'search':
-        return text(await searchIndex(), 'application/json')
+        return text(await searchIndex(now), 'application/json')
       case 'llms':
         return text(
           llmsIndex(
             name,
             sections.map(({ title, pages }) => ({
               title,
-              pages: pages.map(listed),
+              pages: pages.map((slug) => listed(now, slug)),
             })),
           ),
         )
       case 'llms-full':
         return text(
-          order.map((slug) => markdownOf(pageOf(slug), links)).join('\n\n'),
+          order
+            .map((slug) => markdownOf(pageOf(now, slug), links))
+            .join('\n\n'),
         )
       case 'sitemap':
-        return text(sitemapXml(order.map(listed)), 'application/xml')
+        return text(
+          sitemapXml(order.map((slug) => listed(now, slug))),
+          'application/xml',
+        )
       case 'markdown':
         return text(
-          markdownOf(pageOf(target.slug), links),
+          markdownOf(pageOf(now, target.slug), links),
           'text/markdown; charset=utf-8',
         )
       case 'card': {
-        const { title, description } = pageOf(target.slug)
+        const { title, description } = pageOf(now, target.slug)
         return {
           type: 'image/png',
           body: await ogImage(
@@ -666,8 +673,8 @@ export function createDocs(options: DocsOptions): Docs {
 
   const fileRoutes = () => [...current().fileOfRoute.keys()]
 
-  const at = (url: string): Served | undefined => {
-    const { pageOfRoute, fileOfRoute } = current()
+  const at = (url: string, now = current()): Served | undefined => {
+    const { pageOfRoute, fileOfRoute } = now
     const path = url.split(/[?#]/)[0]!
     let decoded = path
     try {
@@ -682,15 +689,19 @@ export function createDocs(options: DocsOptions): Docs {
   }
 
   const file = async (route: string): Promise<DocsFile | undefined> => {
-    const target = current().fileOfRoute.get(route)
-    return target && fileBody(target)
+    const now = current()
+    const target = now.fileOfRoute.get(route)
+    return target && fileBody(now, target)
   }
 
   const check = async (): Promise<string[]> => {
-    const { site } = current()
+    const now = current()
+    const { site } = now
     const contents = new Map<string, string>()
-    const problems = templates.problems(site.slugs.map(pageOf))
-    const results = await mapLimited(site.slugs, 8, (slug) => render(slug))
+    const problems = templates.problems(
+      site.slugs.map((slug) => pageOf(now, slug)),
+    )
+    const results = await mapLimited(site.slugs, 8, (slug) => render(now, slug))
     site.slugs.forEach((slug, i) => {
       const { content, contentsInline, broken } = results[i]!
       contents.set(routeOf(base, slug), contentsInline + content)
@@ -699,7 +710,7 @@ export function createDocs(options: DocsOptions): Docs {
     })
     return [
       ...problems,
-      ...brokenLinks(contents, base, (path) => at(path) !== undefined),
+      ...brokenLinks(contents, base, (path) => at(path, now) !== undefined),
     ]
   }
 
@@ -708,7 +719,7 @@ export function createDocs(options: DocsOptions): Docs {
     site: () => current().site,
     pageRoutes: () => [...current().pageOfRoute.keys()],
     fileRoutes,
-    at,
+    at: (url) => at(url),
     page,
     file,
     check,

@@ -991,3 +991,25 @@ test('a page folder and a file of one name fail with both names', async () => {
     /LICENSE\.md.*LICENSE/,
   )
 })
+
+test('a page and a search index in flight finish when another page is removed', async () => {
+  const dir = folder({ 'index.md': '# Home', 'a.md': '# A', 'b.md': '# B' })
+  const docs = createDocs({ dir })
+  const search = docs.file('/search-index.json')
+  const page = docs.page('/b')
+  rmSync(join(dir, 'b.md'))
+  docs.changed(join(dir, 'b.md'))
+  const done = await Promise.allSettled([search, page])
+  expect(
+    done.map((one) => (one.status === 'rejected' ? String(one.reason) : 'ok')),
+  ).toEqual(['ok', 'ok'])
+})
+
+test('a page in flight finishes when only an unrelated page is removed', async () => {
+  const dir = folder({ 'index.md': '# Home', 'a.md': '# A', 'b.md': '# B' })
+  const docs = createDocs({ dir })
+  const page = docs.page('/a')
+  rmSync(join(dir, 'b.md'))
+  docs.changed(join(dir, 'b.md'))
+  expect(await page).toContain('A')
+})
