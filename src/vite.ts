@@ -57,6 +57,7 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
     root = at
     const { route: _route, ...rest } = options
     built = createDocs({ ...rest, root, dir, base: route, mathStylesheet: '' })
+    routes = undefined
   }
   const docsOf = () => built!
   const entryOf = (page: string) => resolve(root, outputPathOf(page))
@@ -67,7 +68,12 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
         .pageRoutes()
         .map((page) => [entryOf(page), page]),
     ))
-  const routeOfEntry = (id: string) => built && routesOf().get(id)
+  const routeOfEntry = (id: string) =>
+    built &&
+    id.startsWith(resolve(root, route.slice(1))) &&
+    id.endsWith('index.html')
+      ? routesOf().get(id)
+      : undefined
   const pageHtml = async (page: string) =>
     leftToElysium((await docsOf().page(page))!, docsOf())
 
@@ -118,6 +124,12 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
       server.middlewares.use(async (req, res, next) => {
         try {
           const { pathname } = new URL(req.url ?? '/', 'http://site')
+          if (
+            pathname !== route &&
+            pathname !== `${route}.md` &&
+            !pathname.startsWith(`${route}/`)
+          )
+            return next()
           const served = docsOf().at(pathname)
           if (!served) return next()
           if ('page' in served) {

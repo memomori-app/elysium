@@ -116,3 +116,37 @@ test('the plugin emits the _assets folder beside the pages, and Vite leaves its 
     '<svg',
   )
 })
+
+function serve(plugin: Plugin, root: string) {
+  const watcher = Object.assign(new EventEmitter(), { add: vi.fn() })
+  let handle!: (
+    req: object,
+    res: object,
+    next: (error?: unknown) => void,
+  ) => Promise<void>
+  ;(plugin.config as unknown as (config: object) => unknown)({ root })
+  ;(plugin.configureServer as unknown as (server: object) => void)({
+    watcher,
+    ws: { send: vi.fn() },
+    middlewares: { use: (given: typeof handle) => (handle = given) },
+  })
+  const ask = async (url: string) => {
+    let error: unknown = 'not passed on'
+    await handle({ url }, {}, (given) => (error = given))
+    return error
+  }
+  return { watcher, ask }
+}
+
+test('a docs page missing from sections fails docs URLs only', async () => {
+  const root = folder({ 'docs/index.md': '# Home' })
+  const plugin = docs({ sections: [{ title: '', pages: [''] }] })
+  const { watcher, ask } = serve(plugin, root)
+  expect(await ask('/src/main.ts')).toBeUndefined()
+  writeFileSync(join(root, 'docs/new.md'), '# New')
+  watcher.emit('add', join(root, 'docs/new.md'))
+  expect(String(await ask('/docs'))).toContain('add "new" to sections')
+  expect(await ask('/src/main.ts')).toBeUndefined()
+  const resolveId = plugin.resolveId as unknown as (id: string) => string | null
+  expect(resolveId('/src/main.ts')).toBeNull()
+})
