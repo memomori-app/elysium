@@ -42,7 +42,7 @@ function load(url: string) {
       if (!response.ok) throw new Error(`search index: ${response.status}`)
       return response.json()
     })
-    .then((entries: SearchEntry[]) => {
+    .then(async (entries: SearchEntry[]) => {
       const engine = new MiniSearch<SearchEntry>({
         fields: ['heading', 'title', 'text'],
         storeFields: ['route', 'title', 'heading', 'text'],
@@ -53,7 +53,7 @@ function load(url: string) {
           combineWith: 'AND',
         },
       })
-      engine.addAll(entries)
+      await engine.addAllAsync(entries, { chunkSize: 100 })
       return engine
     })
 }
