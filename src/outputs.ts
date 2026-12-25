@@ -2,6 +2,7 @@ import { decodeHTML } from 'entities'
 import { findExamples } from '@memomori-app/charon/examples'
 import { HEADING_ANCHOR_CLASS } from '@memomori-app/charon/heading-links'
 import { elements, escapeHtml } from '@memomori-app/charon/html'
+import { decodePath } from '@memomori-app/charon/syntax'
 import type { DocPage } from './site.ts'
 
 export type SearchSection = { anchor: string; heading: string; text: string }
@@ -112,12 +113,14 @@ export function brokenLinks(
   for (const [route, html] of pages)
     for (const [, href] of html.matchAll(/href="([^"]*)"/g)) {
       if (!inside(href!)) continue
-      const [path, anchor] = href!.split('#')
-      const target = pages.get(path || route)
-      const found =
-        target === undefined
-          ? !anchor && exists(path!)
-          : !anchor || idsOf(path || route, target).has(anchor)
+      const [path = '', anchor] = href!.split('#')
+      const page =
+        [path || route, decodePath(path)].find((at) => pages.has(at)) ?? path
+      const target = pages.get(page)
+      const ids = target === undefined ? undefined : idsOf(page, target)
+      const found = ids
+        ? !anchor || ids.has(anchor) || ids.has(decodePath(anchor))
+        : !anchor && exists(path)
       if (!found) broken.push(`${route}: broken link ${href}`)
     }
   return broken

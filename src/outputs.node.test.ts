@@ -180,3 +180,15 @@ test('each link is swapped once, by its longest prefix', () => {
   ).toBe('href="https://d/x"')
   expect(swapLinks('[x](a:/1)', {}, '](')).toBe('[x](a:/1)')
 })
+
+test('a link to a page or heading in another script is not broken', () => {
+  const pages = new Map([
+    ['/a', '<a href="#%E6%97%A5%E6%9C%AC"></a><h2 id="日本"></h2>'],
+    ['/é', '<a href="/%C3%A9#50%25"></a><h2 id="50%25"></h2>'],
+    ['/b', '<a href="/%C3%A9#none"></a><a href="#%E6%97%A5"></a>'],
+  ])
+  expect(brokenLinks(pages, '', () => false)).toEqual([
+    '/b: broken link /%C3%A9#none',
+    '/b: broken link #%E6%97%A5',
+  ])
+})
