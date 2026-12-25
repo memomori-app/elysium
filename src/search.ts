@@ -29,6 +29,11 @@ const icons = {
   ),
 }
 
+type SearchState =
+  | { kind: 'listed'; rows: HTMLAnchorElement[]; selected: number }
+  | { kind: 'loading'; opens: boolean }
+  | { kind: 'failed' }
+
 let view: ReturnType<typeof build> | undefined
 
 function load(url: string) {
@@ -227,13 +232,13 @@ function build(url: string, labels: SearchLabels) {
   }
   index().catch(() => {})
   let defaults = suggestions(url, labels)
-  let rows: HTMLAnchorElement[] = []
-  let selected = 0
-  let latest = 0
+  let state: SearchState = { kind: 'listed', rows: [], selected: 0 }
 
   const select = (index: number, reveal: boolean) => {
-    if (!rows.length) return
-    selected = (index + rows.length) % rows.length
+    if (state.kind !== 'listed' || !state.rows.length) return
+    const { rows } = state
+    const selected = (index + rows.length) % rows.length
+    state = { kind: 'listed', rows, selected }
     for (const [i, item] of rows.entries())
       item.setAttribute('aria-selected', String(i === selected))
     if (reveal) rows[selected]!.scrollIntoView({ block: 'nearest' })
@@ -244,7 +249,7 @@ function build(url: string, labels: SearchLabels) {
     nodes: Node[] = found,
     total = found.length,
   ) => {
-    rows = found
+    state = { kind: 'listed', rows: found, selected: 0 }
     list.replaceChildren(...nodes)
     count.textContent = total
       ? total === 1
@@ -252,14 +257,13 @@ function build(url: string, labels: SearchLabels) {
         : fillLabel(labels.results, { count: String(total) })
       : ''
     for (const [i, item] of found.entries()) {
-      item.addEventListener('mouseenter', () => select(i, false))
+      item.addEventListener('pointermove', () => select(i, false))
       item.addEventListener('focus', () => select(i, false))
     }
     select(0, true)
   }
 
   const run = async () => {
-    const turn = ++latest
     const query = input.value.trim()
     if (!query) {
       delete dialog.dataset.loading
@@ -268,20 +272,26 @@ function build(url: string, labels: SearchLabels) {
     }
     list.hidden = false
     dialog.dataset.loading = ''
+    const loading: SearchState = { kind: 'loading', opens: false }
+    state = loading
     let hits: Hit[] | undefined
     try {
       hits = (await index()).search(query).slice(0, shown) as unknown as Hit[]
     } catch {}
-    if (turn !== latest) return
+    if (state !== loading) return
     delete dialog.dataset.loading
     if (!hits) {
       const note = element('p', 'elysium-search-note', labels.searchFailed)
       note.setAttribute('role', 'alert')
-      return show([], [note])
+      show([], [note])
+      state = { kind: 'failed' }
+      return
     }
     if (!hits.length)
       return show([], [element('p', 'elysium-search-note', labels.noMatches)])
-    show(hits.map(row))
+    const found = hits.map(row)
+    show(found)
+    if (loading.opens && dialog.open) found[0]!.click()
   }
 
   input.addEventListener('input', run)
@@ -289,15 +299,19 @@ function build(url: string, labels: SearchLabels) {
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
     if (step) {
       event.preventDefault()
-      select(selected + step, true)
+      if (state.kind === 'listed') select(state.selected + step, true)
     } else if (event.key === 'Enter') {
       event.preventDefault()
-      rows[selected]?.click()
+      if (state.kind === 'loading') state.opens = true
+      else if (state.kind === 'listed') state.rows[state.selected]?.click()
     }
   })
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog || (event.target as Element).closest('a'))
       dialog.close()
+  })
+  dialog.addEventListener('close', () => {
+    if (state.kind === 'loading') state.opens = false
   })
 
   const refresh = (nextUrl: string, nextLabels: SearchLabels) => {
@@ -310,7 +324,7 @@ function build(url: string, labels: SearchLabels) {
     }
     defaults = suggestions(url, labels)
     // Another site's index: what is typed is searched again in it.
-    if (moved || !input.value.trim()) void run()
+    if (moved || state.kind === 'failed' || !input.value.trim()) void run()
   }
 
   run()
