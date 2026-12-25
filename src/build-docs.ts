@@ -43,7 +43,10 @@ export async function buildDocsWith(
   client: () => string,
 ): Promise<BuiltDocs> {
   const folder = resolve(options.root ?? '', out)
-  const docs = createDocs(options)
+  const docs = createDocs({
+    ...options,
+    exclude: [...(options.exclude ?? []), folder],
+  })
   const pages = await writeDocs(docs, {
     out: folder,
     extras: builtTheme(docs.base, client()),

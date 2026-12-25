@@ -11,7 +11,7 @@ import {
 import { tmpdir } from 'node:os'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { ElysiumError } from './errors.ts'
 import { packagePath } from './package-files.ts'
 import { createDocs } from './build.ts'
@@ -938,4 +938,34 @@ test('a cut off file list names itself in the error', async () => {
   await build()
   writeFileSync(join(root, 'site/_elysium/files.json'), '["index.ht')
   await expect(build()).rejects.toThrow('files.json')
+})
+
+test('a second build into a folder under the docs reads the same pages as the first', async () => {
+  const root = folder({ 'index.md': '# Home', 'a.md': '# A' })
+  const build = () => buildDocsWith({ root, dir: '.' }, () => '')
+  expect((await build()).pages).toBe(2)
+  expect((await build()).pages).toBe(2)
+})
+
+test('a build that would write over a page it reads fails and leaves the page alone', async () => {
+  const source = '---\norder: 1\n---\n# A'
+  const root = folder({ 'docs/index.md': '# Home', 'docs/a.md': source })
+  await buildDocsWith(
+    { root, dir: 'docs', out: '.', base: '/docs' },
+    () => '',
+  ).catch(() => {})
+  expect(readFileSync(join(root, 'docs/a.md'), 'utf8')).toBe(source)
+  await expect(
+    buildDocsWith({ root, dir: 'docs', out: '.', base: '/docs' }, () => ''),
+  ).rejects.toThrow('docs/a.md')
+})
+
+test('a site in memory may be written to the working folder', async () => {
+  const out = folder({})
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(out)
+  const built = await buildDocsWith(
+    { files: { 'index.md': '# Home', 'a.md': '# A' }, out },
+    () => '',
+  ).finally(() => cwd.mockRestore())
+  expect(built.pages).toBe(2)
 })

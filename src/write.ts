@@ -55,6 +55,19 @@ export async function writeDocs(
     if (found[i]) plan.set(route.slice(1), found[i]!.body)
   })
   for (const [path, body] of Object.entries(extras)) plan.set(path, body)
+  const sources = new Set(
+    docs.inputs().length
+      ? [
+          ...[...docs.site().pages.values()].map(({ file }) => resolve(file)),
+          ...found.flatMap((file) =>
+            file?.source ? [resolve(file.source)] : [],
+          ),
+        ]
+      : [],
+  )
+  for (const path of plan.keys())
+    if (sources.has(resolve(out, path)))
+      throw new ElysiumError(`the build would write over ${join(out, path)}`)
   save(manifest, new Set([...before, ...plan.keys()]))
   for (const path of before)
     if (!plan.has(path) && existsSync(join(out, path))) {
