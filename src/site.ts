@@ -239,13 +239,16 @@ export function loadSiteFrom(
   const listed = new Map([...pages].filter(([, page]) => !page.hidden))
   const chosen = sections ?? defaultSections(listed)
   const order = chosen.flatMap((section) => section.pages)
+  const ordered = new Set<string>()
   for (const slug of order) {
+    if (ordered.has(slug))
+      throw new ElysiumError(`"${slug}" is in sections twice`)
+    ordered.add(slug)
     if (!pages.has(slug))
       throw new ElysiumError(`no page "${slug}" in ${shown}`)
     if (pages.get(slug)!.hidden)
       throw new ElysiumError(`"${slug}" is hidden, so it cannot be in sections`)
   }
-  const ordered = new Set(order)
   for (const slug of listed.keys())
     if (!ordered.has(slug))
       throw new ElysiumError(

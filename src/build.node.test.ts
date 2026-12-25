@@ -1070,3 +1070,14 @@ test('a build with another config does not publish elysium.json', async () => {
   ).toBe(0)
   expect(existsSync(join(out, 'elysium.json'))).toBe(false)
 })
+
+test('a page listed in two sections is refused', () => {
+  const docs = createDocs({
+    files: { 'index.md': '# H', 'a.md': '# A', 'b.md': '# B' },
+    sections: [
+      { title: '1', pages: ['', 'a'] },
+      { title: '2', pages: ['a', 'b'] },
+    ],
+  })
+  expect(() => docs.site()).toThrow('"a"')
+})
