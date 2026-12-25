@@ -7,6 +7,8 @@ import {
   findFrontmatter,
   textField as text,
 } from '@memomori-app/charon/frontmatter'
+import { createSyntax } from '@memomori-app/charon/parser'
+import { extractToc } from '@memomori-app/charon/toc'
 import {
   disk,
   memory,
@@ -87,9 +89,26 @@ export function outputPathOf(route: string): string {
   return route === '/' ? 'index.html' : `${route.slice(1)}/index.html`
 }
 
+let syntax: ReturnType<typeof createSyntax> | undefined
+
 function humanize(name: string): string {
   const words = name.replace(/[-_]+/g, ' ').trim()
   return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+/** The h1 a page opens with, and the page after it. */
+function openingTitle(
+  body: string,
+): { title: string; rest: string } | undefined {
+  const [first] = extractToc(body)
+  if (first?.level !== 1) return undefined
+  const lines = body.split(/\r\n?|\n/)
+  syntax ??= createSyntax()
+  const [heading] = syntax.parse(lines.slice(0, first.line + 2).join('\n'), {})
+  if (heading?.type !== 'heading_open' || heading.map![0] !== first.line)
+    return undefined
+  const rest = lines.slice(heading.map![1])
+  return { title: first.text, rest: rest.length ? `\n${rest.join('\n')}` : '' }
 }
 
 export function parsePage(source: string, file: string, slug: string): DocPage {
@@ -111,10 +130,10 @@ export function parsePage(source: string, file: string, slug: string): DocPage {
         .join('\n')
     : source
   let title = text(fields.title)
-  const heading = body.match(/^[ \t]*# (.+?)[ \t]*#*[ \t]*$/m)
-  if (heading && body.slice(0, heading.index).trim() === '') {
-    title ??= heading[1]!
-    body = body.slice(heading.index! + heading[0].length)
+  const opening = openingTitle(body)
+  if (opening) {
+    title ??= opening.title
+    body = opening.rest
   }
   const order = fields.order
   return {

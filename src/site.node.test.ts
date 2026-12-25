@@ -106,3 +106,17 @@ test('a hidden page needs no section and is left out of the order; a draft is no
     loadSite({ dir, sections: [{ title: 'S', pages: ['', 'secret'] }] }),
   ).toThrow('"secret" is hidden')
 })
+
+test('a page title is the text of the h1 it opens with, as the page would show it', () => {
+  const titled = (source: string) => {
+    const { title, body } = parsePage(source, 'a.md', 'a')
+    return [title, body]
+  }
+  expect(titled('# The `map` *fence* {#top}\n\nText')).toEqual([
+    'The map fence',
+    '\n\nText',
+  ])
+  expect(titled('Under\n=====\nText')).toEqual(['Under', '\nText'])
+  expect(titled('    # code\n')).toEqual(['A', '    # code\n'])
+  expect(titled('```\n# code\n```')).toEqual(['A', '```\n# code\n```'])
+})
