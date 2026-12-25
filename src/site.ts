@@ -211,7 +211,12 @@ export function loadSiteFrom(
       root,
       (folder) => leftOut(posix.basename(folder)) || excluded.has(folder),
     )
-    .filter((path) => !leftOut(posix.basename(path)) && !excluded.has(path))
+    .filter(
+      (path) =>
+        path !== 'elysium.json' &&
+        !leftOut(posix.basename(path)) &&
+        !excluded.has(path),
+    )
   const pages = new Map<string, DocPage>()
   const files: string[] = []
   for (const path of found) {

@@ -20,7 +20,7 @@ import {
   themeFiles,
   type BuildDocsOptions,
 } from './build-docs.ts'
-import { buildSite } from './cli.ts'
+import { buildSite, main } from './cli.ts'
 import { DEFAULT_CARD_FONTS, loadFonts } from './og.ts'
 
 function folder(files: Record<string, string>) {
@@ -1040,4 +1040,33 @@ test('a page edited in a folder that also holds the templates is read again', as
   writeFileSync(join(dir, 'index.md'), 'Two')
   docs.changed(join(dir, 'index.md'))
   expect(await docs.page('/')).toContain('Two')
+})
+
+test('a build with another config does not publish elysium.json', async () => {
+  const root = folder({
+    'docs/index.md': '# Home',
+    'docs/elysium.json': '{ "name": "Dev" }',
+    'prod.json': '{}',
+  })
+  let stderr = ''
+  const io = {
+    stdout: () => {},
+    stderr: (text: string) => void (stderr += text),
+  }
+  const out = join(root, 'site')
+  expect(
+    await main(
+      [
+        'build',
+        join(root, 'docs'),
+        '-o',
+        out,
+        '--config',
+        join(root, 'prod.json'),
+      ],
+      io,
+    ),
+    stderr,
+  ).toBe(0)
+  expect(existsSync(join(out, 'elysium.json'))).toBe(false)
 })
