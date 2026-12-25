@@ -18,7 +18,7 @@ export function searchHtml(site: Site, labels: Labels): string {
   return `<button type="button" data-elysium-search="${searchRouteOf(site.base)}" data-elysium-labels="${escapeHtml(JSON.stringify(searchLabels(labels)))}" class="elysium-search-button"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>${escapeHtml(labels.search)}</span><kbd>⌘K</kbd></button>`
 }
 
-export function navHtml(site: Site, current: string, labels: Labels): string {
+export function navHtml(site: Site, labels: Labels): string {
   const groups = site.sections
     .map(({ title, pages }) =>
       [
@@ -27,7 +27,7 @@ export function navHtml(site: Site, current: string, labels: Labels): string {
         '<ul>',
         ...pages.map(
           (slug) =>
-            `<li><a href="${routeOf(site.base, slug)}"${slug === current ? ' aria-current="page"' : ''}>${escapeHtml(labelOf(site, slug))}</a></li>`,
+            `<li><a href="${routeOf(site.base, slug)}">${escapeHtml(labelOf(site, slug))}</a></li>`,
         ),
         '</ul>',
         '</div>',
@@ -46,6 +46,11 @@ export function navHtml(site: Site, current: string, labels: Labels): string {
     '</div>',
     `<div class="elysium-nav">${search}<nav aria-label="${docs}" class="elysium-nav-pages">${groups}</nav></div>`,
   ].join('')
+}
+
+export function markCurrent(nav: string, route: string): string {
+  const link = `<a href="${route}"`
+  return nav.replaceAll(`${link}>`, () => `${link} aria-current="page">`)
 }
 
 export function stepsHtml(site: Site, current: string, labels: Labels): string {

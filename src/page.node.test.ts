@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import { DEFAULT_LABELS as labels } from './labels.ts'
 import {
   contentsAsideHtml,
+  markCurrent,
   markdownLinkHtml,
   navHtml,
   stepsHtml,
@@ -38,12 +39,13 @@ const site: Site = {
 }
 
 test('the nav labels a page by its nav name, marks the current one and leaves an untitled section unlabeled', () => {
-  const nav = navHtml(site, 'install', labels)
+  const nav = markCurrent(navHtml(site, labels), '/docs/install')
   expect(nav).toContain(
     '<a href="/docs/install" aria-current="page">Install</a>',
   )
   expect(nav).toContain('<p class="elysium-label">Write</p>')
   expect(nav.match(/class="elysium-label"/g)).toHaveLength(2)
+  expect(nav.match(/aria-current/g)).toHaveLength(2)
 })
 
 test('the steps link the pages on either side across sections', () => {

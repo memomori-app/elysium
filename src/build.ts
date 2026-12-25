@@ -32,6 +32,7 @@ import {
 } from './outputs.ts'
 import {
   contentsAsideHtml,
+  markCurrent,
   markdownLinkHtml,
   navHtml,
   searchHtml,
@@ -69,6 +70,7 @@ type Target =
 
 type Index = {
   site: Site
+  nav: string
   pageOfRoute: Map<string, string>
   fileOfRoute: Map<string, Target>
   slugOfPath: Map<string, string>
@@ -335,6 +337,7 @@ export function createDocs(options: DocsOptions): Docs {
     }
     return {
       site,
+      nav: navHtml(site, labels),
       pageOfRoute: new Map(
         site.slugs.map((slug) => [routeOf(base, slug), slug]),
       ),
@@ -559,7 +562,7 @@ export function createDocs(options: DocsOptions): Docs {
       markdownLink: markdownLinkHtml(markdownRouteOf(base, slug), labels),
       image: og ? siteUrl + imageRouteOf(base, slug) : '',
       updated: updatedHtml(updatedOf(now, slug), labels, lang),
-      nav: navHtml(now.site, slug, labels),
+      nav: markCurrent(now.nav, route),
       search: searchHtml(now.site, labels),
       content,
       contentsInline,
