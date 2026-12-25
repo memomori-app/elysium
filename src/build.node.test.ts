@@ -1013,3 +1013,31 @@ test('a page in flight finishes when only an unrelated page is removed', async (
   docs.changed(join(dir, 'b.md'))
   expect(await page).toContain('A')
 })
+
+test('an asset added under the template folder is served', async () => {
+  const root = folder({
+    'docs/index.md': '# Home',
+    'theme/page.html': '{{.content}}',
+    'theme/img/a.svg': '<svg/>',
+  })
+  const docs = createDocs({
+    root,
+    dir: 'docs',
+    template: 'theme',
+    assets: 'theme/img',
+  })
+  await docs.page('/')
+  const added = join(root, 'theme/img/b.svg')
+  writeFileSync(added, '<svg/>')
+  expect(docs.changed(added)).toBe(true)
+  expect(docs.at('/_assets/b.svg')).toEqual({ file: '/_assets/b.svg' })
+})
+
+test('a page edited in a folder that also holds the templates is read again', async () => {
+  const dir = folder({ 'index.md': 'One', 'page.html': '{{.content}}' })
+  const docs = createDocs({ dir, template: dir })
+  expect(await docs.page('/')).toContain('One')
+  writeFileSync(join(dir, 'index.md'), 'Two')
+  docs.changed(join(dir, 'index.md'))
+  expect(await docs.page('/')).toContain('Two')
+})

@@ -727,10 +727,16 @@ export function createDocs(options: DocsOptions): Docs {
     inputs: () => (source.memory ? [] : [dir, ...sources]),
     changed: (file: string): boolean => {
       if (source.memory) return false
-      if (templates.changed(file)) return true
-      if (!within(file, dir) && !within(file, assetsDir)) return false
-      invalidate()
-      return true
+      const isTemplate = templates.changed(file)
+      const ownTemplates = template ?? source.join(dir, '_templates')
+      const templatesOnly =
+        within(ownTemplates, dir) &&
+        ownTemplates !== dir &&
+        within(file, ownTemplates)
+      const isContent =
+        within(file, assetsDir) || (within(file, dir) && !templatesOnly)
+      if (isContent) invalidate()
+      return isTemplate || isContent
     },
   }
 }
