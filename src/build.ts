@@ -44,6 +44,7 @@ import {
   siteBase,
   imageRouteOf,
   markdownRouteOf,
+  outputPathOf,
   routeOf,
   themeRouteOf,
   type Section,
@@ -305,6 +306,22 @@ export function createDocs(options: DocsOptions): Docs {
     if (og)
       for (const slug of site.slugs)
         fileOfRoute.set(imageRouteOf(base, slug), { kind: 'card', slug })
+    const pageAt = new Map(
+      [...site.pages.values()].flatMap(({ slug, path }) => {
+        const route = routeOf(base, slug)
+        return [
+          [route, path],
+          [`/${outputPathOf(route)}`, path],
+        ] as const
+      }),
+    )
+    for (const path of site.files) {
+      const page = pageAt.get(fileRouteOf(base, path))
+      if (page !== undefined)
+        throw new ElysiumError(`${page} and ${path} both write ${path}`, {
+          path,
+        })
+    }
     for (const path of site.files)
       fileOfRoute.set(fileRouteOf(base, path), { kind: 'own', path })
     for (const path of assetFiles())

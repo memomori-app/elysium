@@ -969,3 +969,25 @@ test('a site in memory may be written to the working folder', async () => {
   ).finally(() => cwd.mockRestore())
   expect(built.pages).toBe(2)
 })
+
+test('a page and a file cannot both claim one output path', async () => {
+  const root = folder({
+    'docs/index.md': '# Home',
+    'docs/guide.md': '# Guide',
+    'docs/guide/index.html': 'raw',
+  })
+  expect(() => createDocs({ root, dir: 'docs' }).site()).toThrow(
+    'guide/index.html',
+  )
+})
+
+test('a page folder and a file of one name fail with both names', async () => {
+  const root = folder({
+    'docs/index.md': '# Home',
+    'docs/LICENSE.md': '# License',
+    'docs/LICENSE': 'MIT',
+  })
+  await expect(buildDocsWith({ root, dir: 'docs' }, () => '')).rejects.toThrow(
+    /LICENSE\.md.*LICENSE/,
+  )
+})
