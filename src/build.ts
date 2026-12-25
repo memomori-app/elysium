@@ -177,6 +177,8 @@ export interface Docs {
   invalidate(): void
   /** The files and folders the site is built from, for a watcher. */
   inputs(): string[]
+  /** The file on disk behind each route a build copies as it is. */
+  copied(): Map<string, string>
   /**
    * Drops what `file` changed, keeping the rendered pages when only a
    * template did. False when the site does not read `file`.
@@ -606,8 +608,11 @@ export function createDocs(options: DocsOptions): Docs {
     return JSON.stringify(entries)
   }
 
+  const diskPathOf = ({ kind, path }: Target & { kind: 'own' | 'asset' }) =>
+    source.join(kind === 'own' ? dir : assetsDir, path)
+
   const fileBody = async (now: Index, target: Target): Promise<DocsFile> => {
-    const { order, sections, dir } = now.site
+    const { order, sections } = now.site
     const text = (body: string, type = 'text/plain; charset=utf-8') => ({
       type,
       body,
@@ -661,10 +666,7 @@ export function createDocs(options: DocsOptions): Docs {
       }
       case 'own':
       case 'asset': {
-        const path = source.join(
-          target.kind === 'own' ? dir : assetsDir,
-          target.path,
-        )
+        const path = diskPathOf(target)
         return {
           type: typeOf(target.path),
           body: source.read(path)!,
@@ -728,6 +730,16 @@ export function createDocs(options: DocsOptions): Docs {
     check,
     invalidate,
     inputs: () => (source.memory ? [] : [dir, ...sources]),
+    copied: () =>
+      new Map(
+        source.memory
+          ? []
+          : [...current().fileOfRoute].flatMap(([route, target]) =>
+              target.kind === 'own' || target.kind === 'asset'
+                ? [[route, diskPathOf(target)] as const]
+                : [],
+            ),
+      ),
     changed: (file: string): boolean => {
       if (source.memory) return false
       const isTemplate = templates.changed(file)

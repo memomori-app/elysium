@@ -13,6 +13,7 @@ import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { expect, test, vi } from 'vitest'
 import { ElysiumError } from './errors.ts'
+import { writeDocs } from './write.ts'
 import { packagePath } from './package-files.ts'
 import { createDocs } from './build.ts'
 import {
@@ -1080,4 +1081,17 @@ test('a page listed in two sections is refused', () => {
     ],
   })
   expect(() => docs.site()).toThrow('"a"')
+})
+
+test('a build reads one asset at a time, as it writes it', async () => {
+  const root = folder({
+    'docs/index.md': '# Home',
+    'docs/a.bin': 'a',
+    'docs/b.bin': 'b',
+  })
+  const docs = createDocs({ root, dir: 'docs' })
+  const read = vi.spyOn(docs, 'file')
+  await writeDocs(docs, { out: join(root, 'site') })
+  expect(read).not.toHaveBeenCalledWith('/a.bin')
+  expect(readFileSync(join(root, 'site/b.bin'), 'utf8')).toBe('b')
 })

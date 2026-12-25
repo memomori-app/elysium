@@ -42,27 +42,28 @@ export async function writeDocs(
   const manifest = join(out, themeRouteOf(docs.base, 'files.json').slice(1))
   const before = writtenBefore(manifest)
   const pages = docs.pageRoutes()
-  const files = docs.fileRoutes()
-  const plan = new Map<string, string | Uint8Array>()
+  const copied = docs.copied()
+  const files = docs.fileRoutes().filter((route) => !copied.has(route))
+  const plan = new Map<string, () => string | Uint8Array>()
   const htmls = await mapLimited(pages, CONCURRENCY, (route) =>
     docs.page(route),
   )
-  pages.forEach((route, i) => plan.set(outputPathOf(route), htmls[i]!))
+  pages.forEach((route, i) => plan.set(outputPathOf(route), () => htmls[i]!))
   const found = await mapLimited(files, CONCURRENCY, (route) =>
     docs.file(route),
   )
   files.forEach((route, i) => {
-    if (found[i]) plan.set(route.slice(1), found[i]!.body)
+    if (found[i]) plan.set(route.slice(1), () => found[i]!.body)
   })
-  for (const [path, body] of Object.entries(extras)) plan.set(path, body)
+  for (const [route, file] of copied)
+    plan.set(route.slice(1), () => readFileSync(file))
+  for (const [path, body] of Object.entries(extras)) plan.set(path, () => body)
   const sources = new Set(
     docs.inputs().length
       ? [
-          ...[...docs.site().pages.values()].map(({ file }) => resolve(file)),
-          ...found.flatMap((file) =>
-            file?.source ? [resolve(file.source)] : [],
-          ),
-        ]
+          ...[...docs.site().pages.values()].map(({ file }) => file),
+          ...copied.values(),
+        ].map((file) => resolve(file))
       : [],
   )
   for (const path of plan.keys())
@@ -77,7 +78,7 @@ export async function writeDocs(
   for (const [path, body] of plan) {
     const file = join(out, path)
     mkdirSync(dirname(file), { recursive: true })
-    writeFileSync(file, body)
+    writeFileSync(file, body())
   }
   save(manifest, plan.keys())
   return pages.length
