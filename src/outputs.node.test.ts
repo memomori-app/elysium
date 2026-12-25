@@ -6,6 +6,7 @@ import {
   markdownOf,
   searchSections,
   sitemapXml,
+  swapLinks,
 } from './outputs.ts'
 
 test('the Markdown copy opens with the title, shows examples as md fences and swaps link prefixes', () => {
@@ -164,4 +165,18 @@ test('mapLimited starts no task after one rejects', async () => {
   finishSecond()
   await new Promise((done) => setTimeout(done, 0))
   expect(started).toEqual([0, 1])
+})
+
+test('each link is swapped once, by its longest prefix', () => {
+  expect(
+    swapLinks('[x](a:/1) [y](b:/2)', { 'a:/': 'b:/', 'b:/': 'a:/' }, ']('),
+  ).toBe('[x](b:/1) [y](a:/2)')
+  expect(
+    swapLinks(
+      'href="app:/docs/x"',
+      { 'app:/': 'https://a/', 'app:/docs/': 'https://d/' },
+      'href="',
+    ),
+  ).toBe('href="https://d/x"')
+  expect(swapLinks('[x](a:/1)', {}, '](')).toBe('[x](a:/1)')
 })

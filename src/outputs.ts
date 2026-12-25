@@ -22,14 +22,24 @@ export type Listed = {
   updated?: string
 }
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 export function swapLinks(
   text: string,
   links: Record<string, string>,
   open: string,
 ) {
-  for (const [from, to] of Object.entries(links))
-    text = text.replaceAll(`${open}${from}`, `${open}${to}`)
-  return text
+  const prefixes = Object.keys(links)
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegExp)
+    .join('|')
+  if (!prefixes) return text
+  return text.replace(
+    new RegExp(`(?<=${escapeRegExp(open)})(?:${prefixes})`, 'g'),
+    (from) => links[from]!,
+  )
 }
 
 export function markdownOf(
