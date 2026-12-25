@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin, ViteDevServer } from 'vite'
 import { replaceOpeningTags } from '@memomori-app/charon/html'
 import { createDocs, type Docs, type DocsOptions } from './build.ts'
+import { mapLimited } from './outputs.ts'
 import { outputPathOf, siteBase } from './site.ts'
 import { themeSources } from './theme.ts'
 
@@ -106,8 +107,10 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
       if (docsOf().changed(id)) routes = undefined
     },
     async generateBundle() {
-      for (const file of docsOf().fileRoutes()) {
-        const found = await docsOf().file(file)
+      const files = docsOf().fileRoutes()
+      const bodies = await mapLimited(files, 8, (file) => docsOf().file(file))
+      for (const [i, file] of files.entries()) {
+        const found = bodies[i]
         if (found)
           this.emitFile({
             type: 'asset',
