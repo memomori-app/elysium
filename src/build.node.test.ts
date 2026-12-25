@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
@@ -14,7 +15,11 @@ import { expect, test } from 'vitest'
 import { ElysiumError } from './errors.ts'
 import { packagePath } from './package-files.ts'
 import { createDocs } from './build.ts'
-import { buildDocsWith, themeFiles } from './build-docs.ts'
+import {
+  buildDocsWith,
+  themeFiles,
+  type BuildDocsOptions,
+} from './build-docs.ts'
 import { buildSite } from './cli.ts'
 import { DEFAULT_CARD_FONTS, loadFonts } from './og.ts'
 
@@ -897,4 +902,40 @@ test('a heading id with a percent sign reaches the contents list unencoded and p
   })
   expect(await docs.page('/')).toContain('<a href="#50%-off" data-elysium-spy')
   expect(await docs.check()).toEqual([])
+})
+
+const builder =
+  (root: string) =>
+  (options: Partial<BuildDocsOptions> = {}) =>
+    buildDocsWith({ root, dir: 'docs', ...options }, () => '')
+
+test('a page written by a build that failed is deleted once its source is gone', async () => {
+  const root = folder({ 'docs/index.md': '# Home' })
+  const build = builder(root)
+  await build()
+  writeFileSync(join(root, 'docs/new.md'), '# New')
+  const fonts = () => {
+    throw new Error('no font')
+  }
+  await expect(build({ og: { fonts } })).rejects.toThrow('no font')
+  rmSync(join(root, 'docs/new.md'))
+  await build()
+  expect(existsSync(join(root, 'site/new/index.html'))).toBe(false)
+})
+
+test('a page may become a file of the same name', async () => {
+  const root = folder({ 'docs/index.md': '# Home', 'docs/LICENSE.md': '# L' })
+  const build = builder(root)
+  await build()
+  renameSync(join(root, 'docs/LICENSE.md'), join(root, 'docs/LICENSE'))
+  await build()
+  expect(readFileSync(join(root, 'site/LICENSE'), 'utf8')).toBe('# L')
+})
+
+test('a cut off file list names itself in the error', async () => {
+  const root = folder({ 'docs/index.md': '# Home' })
+  const build = builder(root)
+  await build()
+  writeFileSync(join(root, 'site/_elysium/files.json'), '["index.ht')
+  await expect(build()).rejects.toThrow('files.json')
 })
