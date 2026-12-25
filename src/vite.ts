@@ -1,4 +1,4 @@
-import { extname, resolve } from 'node:path'
+import { extname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin, ViteDevServer } from 'vite'
 import { replaceOpeningTags } from '@memomori-app/charon/html'
@@ -53,6 +53,8 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
   let root = process.cwd()
   let built: Docs | undefined
   let routes: Map<string, string> | undefined
+  let given = new Set<string>()
+  const seen = new Set<string>()
 
   const start = (at: string) => {
     root = at
@@ -81,14 +83,22 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
   return {
     name: 'elysium',
     enforce: 'pre',
-    config(config) {
+    config(config, env) {
       const at = config.root ? resolve(config.root) : process.cwd()
       start(at)
+      if (env.command !== 'build') return undefined
       return {
         build: {
-          rollupOptions: { input: docsOf().pageRoutes().map(entryOf) },
+          rollupOptions: { input: [...(given = new Set(routesOf().keys()))] },
         },
       }
+    },
+    options(options) {
+      const { input } = options
+      if (!built || !Array.isArray(input)) return null
+      const others = input.filter((entry) => !given.has(entry))
+      for (const entry of routesOf().keys()) seen.add(entry)
+      return { ...options, input: [...others, ...routesOf().keys()] }
     },
     resolveId(id) {
       const path = id.split('?')[0]!
@@ -106,20 +116,27 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
     watchChange(id) {
       if (docsOf().changed(id)) routes = undefined
     },
-    async generateBundle() {
-      const files = docsOf().fileRoutes()
-      const bodies = await mapLimited(files, 8, (file) => docsOf().file(file))
-      for (const [i, file] of files.entries()) {
-        const found = bodies[i]
-        if (found)
-          this.emitFile({
-            type: 'asset',
-            fileName: file.slice(1),
-            source: found.body,
-          })
-      }
-      const broken = await docsOf().check()
-      if (broken.length) this.error(broken.join('\n'))
+    generateBundle: {
+      order: 'post',
+      async handler(_, bundle) {
+        // In watch mode Vite writes each page it ever built, gone ones too.
+        for (const entry of seen)
+          if (!routesOf().has(entry))
+            delete bundle[relative(root, entry).replaceAll('\\', '/')]
+        const files = docsOf().fileRoutes()
+        const bodies = await mapLimited(files, 8, (file) => docsOf().file(file))
+        for (const [i, file] of files.entries()) {
+          const found = bodies[i]
+          if (found)
+            this.emitFile({
+              type: 'asset',
+              fileName: file.slice(1),
+              source: found.body,
+            })
+        }
+        const broken = await docsOf().check()
+        if (broken.length) this.error(broken.join('\n'))
+      },
     },
     configureServer(server: ViteDevServer) {
       server.watcher.add(docsOf().inputs())

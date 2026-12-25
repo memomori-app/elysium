@@ -1,5 +1,7 @@
 import { EventEmitter } from 'node:events'
 import {
+  existsSync,
+  rmSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -24,7 +26,10 @@ function folder(files: Record<string, string>) {
 function devServer(plugin: Plugin, root: string) {
   const watcher = Object.assign(new EventEmitter(), { add: vi.fn() })
   const send = vi.fn()
-  ;(plugin.config as (config: object) => unknown)({ root })
+  ;(plugin.config as (config: object, env: object) => unknown)(
+    { root },
+    { command: 'serve' },
+  )
   ;(plugin.configureServer as (server: ViteDevServer) => void)({
     watcher,
     ws: { send },
@@ -124,7 +129,10 @@ function serve(plugin: Plugin, root: string) {
     res: object,
     next: (error?: unknown) => void,
   ) => Promise<void>
-  ;(plugin.config as unknown as (config: object) => unknown)({ root })
+  ;(plugin.config as unknown as (config: object, env: object) => unknown)(
+    { root },
+    { command: 'serve' },
+  )
   ;(plugin.configureServer as unknown as (server: object) => void)({
     watcher,
     ws: { send: vi.fn() },
@@ -151,6 +159,13 @@ test('a docs page missing from sections fails docs URLs only', async () => {
   expect(resolveId('/src/main.ts')).toBeNull()
 })
 
+test('a dev server starts with a docs page missing from sections', async () => {
+  const root = folder({ 'docs/index.md': '# Home', 'docs/new.md': '# New' })
+  const { ask } = serve(docs({ sections: [{ title: '', pages: [''] }] }), root)
+  expect(await ask('/src/main.ts')).toBeUndefined()
+  expect(String(await ask('/docs'))).toContain('add "new" to sections')
+})
+
 test('vite build --watch rebuilds when a page changes', async () => {
   const root = folder({
     'docs/index.md': 'One',
@@ -175,6 +190,50 @@ test('vite build --watch rebuilds when a page changes', async () => {
     await new Promise((done) => setTimeout(done, 500))
     writeFileSync(join(root, 'docs/index.md'), 'Two')
     await vi.waitFor(() => expect(html()).toContain('Two'), { timeout: 4000 })
+  } finally {
+    await watcher.close()
+  }
+})
+
+test('vite build --watch follows pages that come and go', async () => {
+  const page = '<script type="module" src="/main.js"></script>{{.content}}'
+  const root = folder({
+    'docs/index.md': 'One',
+    'docs/old.md': 'Old',
+    'docs/_templates/page.html': page,
+    'main.js': 'console.log(1)',
+  })
+  const watcher = (await build({
+    root,
+    configFile: false,
+    logLevel: 'silent',
+    plugins: [docs()],
+    build: { watch: {} },
+  })) as Rollup.RollupWatcher
+  let ends = 0
+  const errors: unknown[] = []
+  watcher.on('event', (event) => {
+    if (event.code === 'END') ends++
+    if (event.code === 'ERROR') errors.push(event.error)
+  })
+  const built = (path: string) => existsSync(join(root, 'dist/docs', path))
+  try {
+    await vi.waitFor(() => expect(ends).toBe(1), { timeout: 10_000 })
+    await new Promise((done) => setTimeout(done, 500))
+    writeFileSync(join(root, 'docs/new.md'), 'New')
+    await vi.waitFor(() => expect(built('new/index.html')).toBe(true), {
+      timeout: 4000,
+    })
+    await new Promise((done) => setTimeout(done, 500))
+    const before = ends
+    rmSync(join(root, 'dist/docs/old'), { recursive: true })
+    rmSync(join(root, 'docs/old.md'))
+    await vi.waitFor(() => expect(ends).toBeGreaterThan(before), {
+      timeout: 4000,
+    })
+    expect(built('old/index.html')).toBe(false)
+    expect(built('index.html')).toBe(true)
+    expect(errors).toEqual([])
   } finally {
     await watcher.close()
   }
