@@ -92,6 +92,15 @@ export function brokenLinks(
   exists: (path: string) => boolean,
 ): string[] {
   const broken: string[] = []
+  const idsOfPage = new Map<string, Set<string>>()
+  const idsOf = (route: string, html: string) => {
+    let ids = idsOfPage.get(route)
+    if (!ids) {
+      ids = new Set(Array.from(html.matchAll(/ id="([^"]*)"/g), (m) => m[1]!))
+      idsOfPage.set(route, ids)
+    }
+    return ids
+  }
   const inside = (href: string) =>
     href.startsWith('#') ||
     (base
@@ -108,7 +117,7 @@ export function brokenLinks(
       const found =
         target === undefined
           ? !anchor && exists(path!)
-          : !anchor || target.includes(` id="${anchor}"`)
+          : !anchor || idsOf(path || route, target).has(anchor)
       if (!found) broken.push(`${route}: broken link ${href}`)
     }
   return broken
