@@ -25,15 +25,15 @@ export function startDocs({
   arrowKeys = true,
   searchKey = true,
 }: DocsClientOptions = {}): () => void {
-  const stop: (() => void)[] = []
+  const controller = new AbortController()
+  const { signal } = controller
   const on = (
     target: EventTarget,
     type: string,
     listener: EventListenerOrEventListenerObject,
     options?: AddEventListenerOptions,
   ) => {
-    target.addEventListener(type, listener, options)
-    stop.push(() => target.removeEventListener(type, listener, options))
+    target.addEventListener(type, listener, { ...options, signal })
   }
 
   const nav = document.querySelector<HTMLElement>('.elysium-nav-pages')
@@ -54,15 +54,16 @@ export function startDocs({
     ...document.querySelectorAll<HTMLAnchorElement>('a[data-elysium-spy]'),
   ].map((link) => ({
     link,
-    heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    heading: document.getElementById(link.getAttribute('href')!.slice(1)),
   }))
 
   let marked: (typeof spies)[number] | undefined
 
   function markSection() {
     const atEnd =
+      window.scrollY > 0 &&
       window.innerHeight + window.scrollY >=
-      document.documentElement.scrollHeight - 2
+        document.documentElement.scrollHeight - 2
     const current = atEnd
       ? spies.at(-1)
       : spies
@@ -100,7 +101,7 @@ export function startDocs({
         queued = true
         requestAnimationFrame(() => {
           queued = false
-          markSection()
+          if (!signal.aborted) markSection()
         })
       },
       { passive: true },
@@ -150,6 +151,7 @@ export function startDocs({
     })
     const search = async () => {
       const { openSearch } = await import('./search.ts')
+      if (signal.aborted) return
       openSearch(
         searchButton.dataset.elysiumSearch ?? '',
         JSON.parse(searchButton.dataset.elysiumLabels ?? '{}') as SearchLabels,
@@ -180,8 +182,6 @@ export function startDocs({
       })
   }
 
-  stop.push(copyButtons(document))
-  return () => {
-    for (const fn of stop) fn()
-  }
+  signal.addEventListener('abort', copyButtons(document))
+  return () => controller.abort()
 }

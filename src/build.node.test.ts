@@ -890,3 +890,11 @@ test('createDocs links katex.css by default for the default theme and escapes ma
     '<meta property="og:url" content="https://x.dev/?a&amp;b=&quot;c&quot;/docs">',
   )
 })
+
+test('a heading id with a percent sign reaches the contents list unencoded and passes the check', async () => {
+  const docs = createDocs({
+    files: { 'index.md': '# H\n\n## Sale {#50%-off}\n\n## B\n\n## C\n' },
+  })
+  expect(await docs.page('/')).toContain('<a href="#50%-off" data-elysium-spy')
+  expect(await docs.check()).toEqual([])
+})
