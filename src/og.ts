@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { ElysiumError } from './errors.ts'
 import { packagePath } from './package-files.ts'
+import { encodePng } from './png.ts'
 
 export type OgFont = {
   name?: string
@@ -170,5 +171,5 @@ export async function ogImage(card: OgCard, options: OgOptions) {
   // the system's took 130 ms of each card's 160. renderAsync rasterizes off
   // the main thread while the next card lays out.
   const image = await renderAsync(svg, { font: { loadSystemFonts: false } })
-  return image.asPng()
+  return encodePng(image.pixels, image.width, image.height)
 }
