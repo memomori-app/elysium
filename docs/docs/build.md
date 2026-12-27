@@ -48,7 +48,8 @@ Any static host that maps `/guide` to `/guide/index.html` serves it.
 
 A rebuild deletes what the last build wrote and this one did not, such as a
 removed page. It reads that list from `_elysium/files.json` and leaves every
-other file in the output folder alone.
+other file in the output folder alone. A build that would write over one of the
+docs' own files fails first.
 
 ## elysium.json
 
@@ -92,7 +93,8 @@ the file:
 - `sections` groups the sidebar and sets the order of previous and next. See
   [Write pages](pages.md#sections).
 - `links` swaps a link prefix for another, so `[Open the app](app:/settings)`
-  points at `https://app.acme.dev/settings`.
+  points at `https://app.acme.dev/settings`. When several prefixes match, the
+  longest wins.
 - `contents.minHeadings` is how many `h2`s a page needs before it gets an "On
   this page" list.
 - `font` sets the family every page uses, and a stylesheet to link. See

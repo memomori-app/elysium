@@ -1,8 +1,6 @@
 ---
 title: Elysium
 nav: Overview
-template: top
-start: docs/install
 description: Turn a folder of Markdown into a docs site with search.
 ---
 
@@ -19,6 +17,8 @@ npx @memomori-app/elysium build docs -o site
 
 Every `.md` file under `docs/` becomes a page with a sidebar, search, anchor
 links and a Markdown copy. See [Build a docs site](docs/build.md).
+
+To add Elysium to a project, see [Install](docs/install.md).
 
 ## Or inside Vite
 

@@ -8,7 +8,7 @@ Every `.md` file under the folder is a page. `install.md` and
 
 Elysium serves every other file at its own path beside the pages, so
 `guide/shot.png` serves `/guide/shot.png`. Elysium skips folders and files that
-start with `.` or `_`, the assets folder and `elysium.json`.
+start with `.` or `_`, `node_modules`, the assets folder and `elysium.json`.
 
 ## Frontmatter
 
@@ -61,8 +61,8 @@ without the leading `/`, with `""` for the root:
 }
 ```
 
-With `sections`, every page that is not hidden must appear in one, or the
-build fails. The order of the lists sets previous and next.
+With `sections`, every page that is not hidden must appear in exactly one, or
+the build fails. The order of the lists sets previous and next.
 
 ## Links
 

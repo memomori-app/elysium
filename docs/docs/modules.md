@@ -53,13 +53,14 @@ import { writeDocs } from '@memomori-app/elysium/write'
 const docs = createDocs({ dir: 'docs', name: 'Acme Docs' })
 await docs.page('/guide') // the HTML of one page
 await docs.file('/search-index.json') // { type, body }
+docs.at('/guide/?from=home') // { page: '/guide' }, { file } or undefined
 await writeDocs(docs, { out: 'site' })
 ```
 
 `writeDocs` checks the site and writes every page and file, `_assets`
 included, but not the default theme's CSS and script, which `buildDocs` adds.
-`themeFiles(base)` returns those files by path, `_elysium/index.css` and the
-rest, for a server that serves pages from `createDocs` itself.
+`themeFiles(base)` returns those files by path, `_elysium/index.css`, KaTeX's
+stylesheet and the rest, for a server that serves pages from `createDocs` itself.
 A file that copies one on disk, from the docs folder or `_assets`, names it in
 `source`.
 

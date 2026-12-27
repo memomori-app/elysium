@@ -17,7 +17,9 @@ That is a whole site in Elysium's default theme, served at `/docs` from the
 `docs/` folder. It needs no HTML file per page: each page is a Vite entry made
 from its Markdown, so your other plugins' `transformIndexHtml` hooks run on it.
 
-In dev it re-renders when a page, an asset or a template changes.
+In dev, and under `vite build --watch`, it re-renders when a page, an asset or
+a template changes. In dev, a problem in the docs fails only the docs' own URLs,
+so the rest of your app still runs.
 
 ## Options
 
@@ -34,12 +36,14 @@ In dev it re-renders when a page, an asset or a template changes.
 | `diagrams` |                                                  | diagram settings, such as `{ fontFamily }`                                                          |
 | `og`       |                                                  | turns on [social cards](social-cards.md)                                                            |
 | `icon`     |                                                  | URL of the favicon                                                                                  |
+| `font`     | JetBrains Mono                                   | the family every page uses, and its stylesheet; see [Font](labels.md#font)                          |
 | `lang`     | `en`                                             | `{{.lang}}` and the date format                                                                     |
 | `labels`   | English                                          | the words around each page; see [Labels](labels.md)                                                 |
 | `contents` | `{ minHeadings: 3 }`                             | how many `h2`s a page needs for "On this page"                                                      |
 | `fences`   |                                                  | [custom fence renderers](https://charon.zerousers.com/docs/fences)                                  |
 
-These match the keys of `elysium.json`; see [Build a docs site](build.md).
+These match the keys of `elysium.json`; see [Build a docs site](build.md). The
+plugin also takes `updated`, a function that [dates pages](search.md#last-updated).
 
 > [!NOTE]
 > Unlike the CLI, the plugin reads no `elysium.json`. Pass the options to

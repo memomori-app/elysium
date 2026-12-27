@@ -36,6 +36,10 @@ The arrow keys scroll a code block or table that scrolls sideways instead of
 turning the page, and do nothing while you select text. Pass
 `{ arrowKeys: false }` or `{ searchKey: false }` to turn off either key.
 
+`startDocs()` returns a function that removes every listener it added. Call it
+before you run `startDocs()` again, as on a site that swaps pages without a
+reload.
+
 A `button` with a `data-copy` attribute copies that text, so you can place
 copy buttons of your own:
 
@@ -63,6 +67,6 @@ page's file. A page git has not seen gets neither.
 > A build without git history, such as a shallow clone in CI, shows the wrong
 > date or none. Fetch the full history before you build.
 
-`createDocs` takes an `updated` option to date pages another way. It gets each
+`createDocs`, `buildDocs` and the Vite plugin take an `updated` option to date pages another way. It gets each
 page's path inside the folder and returns a `YYYY-MM-DD` date, or `undefined`
 for none. Elysium then never runs git.
