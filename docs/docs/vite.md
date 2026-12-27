@@ -37,7 +37,7 @@ In dev it re-renders when a page, an asset or a template changes.
 | `lang`     | `en`                                             | `{{.lang}}` and the date format                                                                     |
 | `labels`   | English                                          | the words around each page; see [Labels](labels.md)                                                 |
 | `contents` | `{ minHeadings: 3 }`                             | how many `h2`s a page needs for "On this page"                                                      |
-| `fences`   |                                                  | [custom fence renderers](https://charon.memomori.app/docs/fences)                                   |
+| `fences`   |                                                  | [custom fence renderers](https://charon.zerousers.com/docs/fences)                                  |
 
 These match the keys of `elysium.json`; see [Build a docs site](build.md).
 
@@ -85,4 +85,4 @@ docs({
 ```
 
 The plugin renders every page, example and embed with your fences. See
-[Custom fences](https://charon.memomori.app/docs/fences).
+[Custom fences](https://charon.zerousers.com/docs/fences).

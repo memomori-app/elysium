@@ -18,7 +18,7 @@ elysium build docs -o site
 import { docs } from '@memomori-app/elysium/vite'
 ```
 
-**Read the docs at [elysium.memomori.app](https://elysium.memomori.app).**
+**Read the docs at [elysium.zerousers.com](https://elysium.zerousers.com).**
 
 ## Develop
 

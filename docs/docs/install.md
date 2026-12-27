@@ -8,7 +8,7 @@ npm install @memomori-app/elysium
 ```
 
 Elysium needs Node 22.18 or later. It ships as ES modules, and installs
-[Charon](https://charon.memomori.app), which renders every page.
+[Charon](https://charon.zerousers.com), which renders every page.
 
 ## Optional packages
 

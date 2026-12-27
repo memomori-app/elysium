@@ -87,7 +87,7 @@ Read [Install](install.md) first, or [[Install]], or [[Install#Linux]].
 ````
 
 An `example` fence shows the source beside the output, as on
-[Markdown syntax](https://charon.memomori.app/docs/syntax). Links inside an
+[Markdown syntax](https://charon.zerousers.com/docs/syntax). Links inside an
 example stay as written.
 
 ## Images

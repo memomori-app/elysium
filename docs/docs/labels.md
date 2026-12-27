@@ -50,7 +50,7 @@ styles, `docs.css` and `docs-layout.css`.
 
 - `docs.css` styles the title row, the sidebar, "On this page", previous and
   next, and the search dialog, all from the `--charon-*`
-  [tokens](https://charon.memomori.app/docs/styles#colors).
+  [tokens](https://charon.zerousers.com/docs/styles#colors).
 - `docs-layout.css` lays out the three columns and sets the font.
 - `fonts.css` declares JetBrains Mono, which Elysium ships.
 
@@ -72,7 +72,7 @@ own stylesheet after `_elysium/index.css`.
 The default theme ships light and dark colors and shows the one the reader's
 system asks for. `docs-layout.css` sets `color-scheme: light dark` on the root,
 and every color is a
-[`light-dark()` pair](https://charon.memomori.app/docs/styles#dark-mode). Code
+[`light-dark()` pair](https://charon.zerousers.com/docs/styles#dark-mode). Code
 blocks and maps follow it too.
 
 When the system states no preference, or the browser is too old for

@@ -7,7 +7,7 @@ description: Turn a folder of Markdown into a docs site with search.
 ---
 
 Elysium builds a static docs site from a folder of Markdown.
-[Charon](https://charon.memomori.app) renders every page, so Elysium reads
+[Charon](https://charon.zerousers.com) renders every page, so Elysium reads
 everything Charon reads: GFM, math, callouts, wikilinks, embeds, highlighted
 code and Mermaid diagrams.
 
@@ -33,8 +33,8 @@ See [Build with Vite](docs/vite.md).
 ## Related projects
 
 Elysium builds the docs of [MemoMori](https://memomori.app), a Markdown notes
-app, and of [Charon](https://charon.memomori.app) and
-[Obol](https://obol.memomori.app). Charon renders the pages, and Obol fills
+app, and of [Charon](https://charon.zerousers.com) and
+[Obol](https://obol.zerousers.com). Charon renders the pages, and Obol fills
 the page templates.
 
 ## License
