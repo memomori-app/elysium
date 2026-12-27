@@ -113,38 +113,6 @@ This template adds a stylesheet and keeps the rest:
 
 To change more, copy the default and edit it.
 
-## The top page
-
-Elysium ships a second template, `top`, for a site's front page. It shows:
-
-- the title and description, set large
-- a link to start reading
-- the page
-
-It has no search button and no previous and next links. A page picks it in
-frontmatter, with no template folder:
-
-```md
----
-template: top
-start: docs/install
----
-```
-
-`start` is the page the link opens, from the base. A page without it gets no
-link. The link reads `Get started →`, the [`start` label](labels.md).
-
-The package ships the template as `templates/top.html`, and `docs-layout.css`
-styles it:
-
-| Class                  | Does                                 |
-| ---------------------- | ------------------------------------ |
-| `.elysium-top`         | centers the page                     |
-| `.elysium-top-hero`    | sets the title and description large |
-| `.elysium-top-actions` | holds the link                       |
-
-A `top.html` in a [template folder](#a-template-per-page) replaces it.
-
 ## Logic
 
 Every placeholder but `{{.frontmatter}}` and `{{.labels}}` is a string, and an
@@ -171,7 +139,7 @@ docs/
   _templates/
     _base.html   the shell the templates share
     page.html    the docs layout
-    top.html     the top page
+    home.html    the home page
     blog/
       post.html  a blog post
 ```
@@ -180,16 +148,14 @@ A page names its template in frontmatter, by its path in the folder:
 
 ```md
 ---
-template: top
+template: home
 ---
 ```
 
 - `template: blog/post` picks `blog/post.html`; the `.html` is optional.
 - A page that names no template uses `page.html`, or Elysium's own template
-  when the folder has no `page.html`. So a folder with only `top.html` changes
-  the top page alone.
-- A page can still pick Elysium's [`top`](#the-top-page) when the folder has
-  no `top.html`.
+  when the folder has no `page.html`. So a folder with only `home.html`
+  changes the home page alone.
 
 ### Shared files
 
@@ -215,13 +181,13 @@ fill it from each template:
 ```
 
 ```go-template
-{{/* top.html */}}
+{{/* home.html */}}
 {{template "_base.html" .}}
 {{define "body"}}
-<main class="elysium-top">
-  <header class="elysium-top-hero">
+<main class="home">
+  <header>
     <h1>{{.name}}</h1>
-    <div class="elysium-top-actions">{{.search}}</div>
+    {{.search}}
   </header>
   <article class="charon">{{.content}}</article>
 </main>
@@ -229,7 +195,7 @@ fill it from each template:
 ```
 
 Each template gets its own copy of the shared files, so the `body` that
-`top.html` defines never reaches a page on `page.html`.
+`home.html` defines never reaches a page on `page.html`.
 
 A template prints what it holds outside its `{{define}}`s, here the call to
 `_base.html` and the line breaks around it. So a template that calls no shared
@@ -239,7 +205,7 @@ file is a whole page of its own.
 
 The build checks every template and lists every problem at once:
 
-- a page that names a template neither the folder nor Elysium has
+- a page that names a template the folder lacks
 - a page that names a shared template
 - a template that does not parse, even one no page uses yet
 
@@ -251,12 +217,12 @@ The build checks every template and lists every problem at once:
 ## Frontmatter
 
 `{{.frontmatter}}` holds every field of the page's frontmatter, with lists and
-nested fields as they are and every string escaped. A top page can keep its
+nested fields as they are and every string escaped. A home page can keep its
 words in its Markdown:
 
 ```md
 ---
-template: top
+template: home
 start: docs/install
 ---
 ```

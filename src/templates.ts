@@ -71,25 +71,20 @@ export type PageTemplatesOptions = {
 /** The name of Elysium's own page template, which every template can call. */
 const BASE = 'elysium'
 
-/** The page templates Elysium ships, which a page picks by name. */
-const BUILT_IN = ['top']
-
 type TemplateFile = { name: string; text: string; path?: string }
 
-function builtIn(name: string): TemplateFile {
+function ownTemplate(): TemplateFile {
   return {
-    name: `${name}.html`,
-    text: readFileSync(packagePath(`assets/templates/${name}.html`), 'utf8'),
+    name: BASE,
+    text: readFileSync(packagePath(`assets/templates/${BASE}.html`), 'utf8'),
   }
 }
 
 type Loaded = {
   /** Where the templates came from: a file, a folder or neither. */
   from: 'file' | 'folder' | 'elysium'
-  /** Page templates by the name a page gives in frontmatter, Elysium's too. */
+  /** Page templates by the name a page gives in frontmatter. */
   pages: Map<string, TemplateFile>
-  /** The names of the page templates the file or folder holds. */
-  own: string[]
   /** The files every page template can call, Elysium's own first. */
   shared: TemplateFile[]
 }
@@ -114,13 +109,8 @@ function load(
   }
   const loaded: Loaded = {
     from: 'elysium',
-    pages: new Map(BUILT_IN.map((name) => [name, builtIn(name)])),
-    own: [],
-    shared: [{ ...builtIn(BASE), name: BASE }],
-  }
-  const add = (name: string, file: TemplateFile) => {
-    loaded.pages.set(name, file)
-    loaded.own.push(name)
+    pages: new Map(),
+    shared: [ownTemplate()],
   }
   const kind = source.kind(path)
   if (kind === undefined) {
@@ -129,7 +119,11 @@ function load(
   }
   if (kind === 'file') {
     loaded.from = 'file'
-    add('page', { name: basename(path), text: checkedText(path), path })
+    loaded.pages.set('page', {
+      name: basename(path),
+      text: checkedText(path),
+      path,
+    })
     return loaded
   }
   loaded.from = 'folder'
@@ -138,7 +132,7 @@ function load(
     const at = source.join(path, name)
     const file = { name, text: checkedText(at), path: at }
     if (posix.basename(name).startsWith('_')) loaded.shared.push(file)
-    else add(name.slice(0, -'.html'.length), file)
+    else loaded.pages.set(name.slice(0, -'.html'.length), file)
   }
   return loaded
 }
@@ -179,8 +173,7 @@ function fillHint(error: TemplateError, set: Template): string {
 
 /**
  * The page templates of a docs site: Elysium's own, one file, or a folder that
- * pages pick from with `template:` in frontmatter. A page can also pick one
- * Elysium ships, such as `top`, unless the folder has its own by that name. Each page template parses
+ * pages pick from with `template:` in frontmatter. Each page template parses
  * into its own copy of the shared `_` files and Elysium's own `elysium`, so its
  * `{{define}}`s fill their `{{block}}`s without reaching another template.
  */
@@ -248,7 +241,7 @@ export function pageTemplates({
   }
 
   const pick = (page: DocPage) => {
-    const { from, pages, own } = current()
+    const { from, pages } = current()
     const name = page.template?.replace(/\.html$/, '')
     if (name === undefined) return setOf('page')
     if (posix.basename(name).startsWith('_'))
@@ -259,14 +252,14 @@ export function pageTemplates({
     if (!pages.has(name)) {
       const where =
         from === 'folder'
-          ? ` in ${path}` + (own.length ? `, which has ${own.join(', ')}` : '')
+          ? ` in ${path}` +
+            (pages.size ? `, which has ${[...pages.keys()].join(', ')}` : '')
           : from === 'file'
             ? `; ${path} is a file, so make it a folder to hold more`
             : `; add it to ${join(dir, '_templates')}`
-      throw new ElysiumError(
-        `${page.path}: no template ${name}.html${where}; Elysium has ${BUILT_IN.join(', ')}`,
-        { path: page.path },
-      )
+      throw new ElysiumError(`${page.path}: no template ${name}.html${where}`, {
+        path: page.path,
+      })
     }
     return setOf(name)
   }

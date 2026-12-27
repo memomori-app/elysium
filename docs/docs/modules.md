@@ -118,4 +118,3 @@ try {
 | `fonts.css`              | JetBrains Mono, from the shipped `assets/fonts/`      |
 | `scrollbars.css`         | thin scrollbars that show on hover                    |
 | `templates/elysium.html` | the default page template, which other templates call |
-| `templates/top.html`     | the [top page](template.md#the-top-page) template     |

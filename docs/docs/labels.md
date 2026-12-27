@@ -22,26 +22,25 @@ beside it, for the `lang` attribute and the date format:
 
 Elysium fills in `{heading}` and `{count}`:
 
-| Key                         | Default                                                          |
-| --------------------------- | ---------------------------------------------------------------- |
-| `docs`                      | `Docs`, the sidebar's label                                      |
-| `menu`                      | `Docs menu`                                                      |
-| `moreDocs`                  | `More docs`, the previous and next links' label                  |
-| `onThisPage`                | `On this page`                                                   |
-| `previous`, `next`          | `← Previous`, `Next →`                                           |
-| `lastUpdated`               | `Last updated`                                                   |
-| `viewMarkdown`              | `View as Markdown`                                               |
-| `linkTo`                    | `Link to {heading}`                                              |
-| `search`, `searchDocs`      | `Search`, `Search docs`                                          |
-| `recent`                    | `Recent`, empty search's visited pages                           |
-| `navigate`, `open`, `close` | `navigate`, `open`, `close`: the search key hints                |
-| `oneResult`, `results`      | `1 result`, `{count} results`                                    |
-| `noMatches`                 | `No matches found.`                                              |
-| `searchFailed`              | `Search failed. Try again in a moment.`                          |
-| `start`                     | `Get started →`, the [top page](template.md#the-top-page)'s link |
+| Key                         | Default                                           |
+| --------------------------- | ------------------------------------------------- |
+| `docs`                      | `Docs`, the sidebar's label                       |
+| `menu`                      | `Docs menu`                                       |
+| `moreDocs`                  | `More docs`, the previous and next links' label   |
+| `onThisPage`                | `On this page`                                    |
+| `previous`, `next`          | `← Previous`, `Next →`                            |
+| `lastUpdated`               | `Last updated`                                    |
+| `viewMarkdown`              | `View as Markdown`                                |
+| `linkTo`                    | `Link to {heading}`                               |
+| `search`, `searchDocs`      | `Search`, `Search docs`                           |
+| `recent`                    | `Recent`, empty search's visited pages            |
+| `navigate`, `open`, `close` | `navigate`, `open`, `close`: the search key hints |
+| `oneResult`, `results`      | `1 result`, `{count} results`                     |
+| `noMatches`                 | `No matches found.`                               |
+| `searchFailed`              | `Search failed. Try again in a moment.`           |
 
 `DEFAULT_LABELS` from `@memomori-app/elysium/labels` holds them all. A
-template prints one as `{{.labels.start}}`.
+template prints one as `{{.labels.search}}`.
 
 ## Styles
 

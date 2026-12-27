@@ -34,8 +34,7 @@
     "./docs-layout.css": "./assets/css/docs-layout.css",
     "./fonts.css": "./assets/css/fonts.css",
     "./scrollbars.css": "./assets/css/scrollbars.css",
-    "./templates/elysium.html": "./assets/templates/elysium.html",
-    "./templates/top.html": "./assets/templates/top.html"
+    "./templates/elysium.html": "./assets/templates/elysium.html"
   },
   "bin": {
     "elysium": "./src/bin.ts"
@@ -104,8 +103,7 @@
       "./docs-layout.css": "./assets/css/docs-layout.css",
       "./fonts.css": "./assets/css/fonts.css",
       "./scrollbars.css": "./assets/css/scrollbars.css",
-      "./templates/elysium.html": "./assets/templates/elysium.html",
-      "./templates/top.html": "./assets/templates/top.html"
+      "./templates/elysium.html": "./assets/templates/elysium.html"
     },
     "bin": {
       "elysium": "./dist/bin.js"

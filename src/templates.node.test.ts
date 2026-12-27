@@ -46,7 +46,7 @@ test('a page names a template the folder has, and problems lists every one it la
   const templates = pageTemplates({ dir: '/docs', template: dir })
   const pages = [page('index.md', 'landing'), page('base.md', '_base')]
   expect(() => templates.fill(pages[0]!, values('Top'))).toThrow(
-    `index.md: no template landing.html in ${dir}, which has top, unused; Elysium has top`,
+    `index.md: no template landing.html in ${dir}, which has top, unused`,
   )
   expect(() => templates.fill(pages[1]!, values('Base'))).toThrow(
     'base.md: _base.html is shared, so a page cannot pick it',
@@ -55,7 +55,7 @@ test('a page names a template the folder has, and problems lists every one it la
     'elysium-layout',
   )
   expect(templates.problems(pages)).toEqual([
-    `index.md: no template landing.html in ${dir}, which has top, unused; Elysium has top`,
+    `index.md: no template landing.html in ${dir}, which has top, unused`,
     'base.md: _base.html is shared, so a page cannot pick it',
     'template: unused.html:1: unexpected EOF',
   ])
@@ -66,13 +66,11 @@ test('a page names a template the folder has, and problems lists every one it la
       values('Top'),
     ),
   ).toThrow(
-    `index.md: no template landing.html; ${file} is a file, so make it a folder to hold more; Elysium has top`,
+    `index.md: no template landing.html; ${file} is a file, so make it a folder to hold more`,
   )
   expect(() =>
     pageTemplates({ dir: '/docs' }).fill(pages[0]!, values('Top')),
-  ).toThrow(
-    'index.md: no template landing.html; add it to /docs/_templates; Elysium has top',
-  )
+  ).toThrow('index.md: no template landing.html; add it to /docs/_templates')
   expect(() =>
     pageTemplates({ dir: '/docs', template: join(dir, 'none') }).fill(
       page('guide.md'),
@@ -186,45 +184,6 @@ test('a broken shared template fails every page and names its file', () => {
   const fill = () => templates.fill(page('index.md'), values('Home'))
   expect(fill).toThrow(ElysiumError)
   expect(fill).toThrow('template: _parts.html:2: unexpected EOF')
-})
-
-test("a page picks Elysium's top without a folder, beside a file, or the folder's own top over it", () => {
-  const top = (frontmatter: Record<string, unknown>) => ({
-    ...page('index.md', 'top'),
-    frontmatter,
-  })
-  const filled = (frontmatter: Record<string, unknown> = {}) => ({
-    ...values('Charon'),
-    base: '/docs',
-    description: 'Boats',
-    search: '<button>Search</button>',
-    footer: '<nav class="elysium-steps">Next →</nav>',
-    labels: { start: 'Get started →' },
-    frontmatter,
-  })
-
-  const builtIn = pageTemplates({ dir: '/docs' })
-  const html = builtIn.fill(top({}), filled({ start: 'install' }))
-  expect(html).toContain('<main class="elysium-top">')
-  expect(html).toContain('<h1>Charon</h1>')
-  expect(html).toContain('<p>Boats</p>')
-  expect(html).toContain('<a href="/docs/install">Get started →</a>')
-  expect(html).not.toContain('<button>Search</button>')
-  expect(html).not.toContain('elysium-layout')
-  expect(html).not.toContain('elysium-steps')
-  expect(builtIn.fill(top({}), filled())).not.toContain('<a href')
-  expect(builtIn.problems([top({})])).toEqual([])
-
-  const file = join(folder({ 'page.html': '<p>{{.title}}</p>' }), 'page.html')
-  const beside = pageTemplates({ dir: '/docs', template: file })
-  expect(beside.fill(top({}), filled())).toContain('elysium-top')
-  expect(beside.fill(page('guide.md'), values('Guide'))).toBe('<p>Guide</p>')
-
-  const own = pageTemplates({
-    dir: '/docs',
-    template: folder({ 'top.html': '<b>{{.title}}</b>' }),
-  })
-  expect(own.fill(top({}), filled())).toBe('<b>Charon</b>')
 })
 
 test("a template written for Charon's old theme fails and names the new names", () => {
