@@ -214,6 +214,43 @@ The build checks every template and lists every problem at once:
 > nothing from it, even when it sits inside the docs. Put stylesheets and
 > images in the [assets](build.md) folder.
 
+## Make a front page
+
+Elysium has one layout, so a front page needs a template of your own. Create
+`_templates/home.html` in the docs folder:
+
+```go-template
+{{template "elysium" .}}
+{{define "elysium-head"}}
+<style>
+  .home { max-width: 48rem; margin: 0 auto; padding: 6rem 1rem; }
+  .home h1 { font-size: 3rem; }
+</style>
+{{end}}
+{{define "elysium-body"}}
+<main class="home">
+  <h1>{{.title}}</h1>
+  <p>{{.description}}</p>
+  {{with index .frontmatter "start"}}<a href="{{$.base}}/{{.}}">Get started</a>{{end}}
+  <article class="charon">{{.content}}</article>
+</main>
+{{end}}
+```
+
+Then pick it in the frontmatter of `index.md`. `start` is the page the link
+opens:
+
+```md
+---
+template: home
+start: docs/install
+---
+```
+
+`elysium-body` replaces the sidebar and the rest of the layout on that page
+alone. Every other page keeps `page.html`, or Elysium's own template without
+one.
+
 ## Frontmatter
 
 `{{.frontmatter}}` holds every field of the page's frontmatter, with lists and
