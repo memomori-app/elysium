@@ -32,6 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: publish
+    outputs:
+      new: ${{ steps.version.outputs.new }}
+      version: ${{ steps.version.outputs.version }}
     permissions:
       contents: read
       id-token: write
@@ -47,6 +50,7 @@ jobs:
         run: |
           name=$(node -p "require('./package.json').name")
           version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           published=$(npm view "$name" versions --json)
           if jq -e --arg v "$version" '[.] | flatten | index($v) != null' <<< "$published"; then
             echo "$name@$version is already on npm"
@@ -60,3 +64,16 @@ jobs:
         run: pnpm pack --pack-destination "$RUNNER_TEMP/package"
       - if: steps.version.outputs.new
         run: npm publish "$RUNNER_TEMP"/package/*.tgz --access public
+
+  tag:
+    needs: publish
+    if: needs.publish.outputs.new
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.publish.outputs.version }}
