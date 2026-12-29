@@ -168,10 +168,10 @@ importers:
     dependencies:
       '@memomori-app/charon':
         specifier: latest
-        version: 2.5.0(pele@1.13.0)
+        version: 2.8.0(pele@1.13.0)
       '@memomori-app/obol':
         specifier: latest
-        version: 1.1.2
+        version: 1.4.0
       entities:
         specifier: ^4.5.0
         version: 4.5.0
@@ -387,8 +387,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@memomori-app/charon@2.5.0':
-    resolution: {integrity: sha512-uwKzSMRcLn6GNrFZDh/ka/d7UEkcMRXdHo7dcmBk/IaSE4MA1UZitIuN8D/vbhczktq/YdhVqzQ1DnsKFxy5ig==}
+  '@memomori-app/charon@2.8.0':
+    resolution: {integrity: sha512-dKlsa9OG7bqo9O5l8U646pMgQ8AEFrFBCYJqG3y6etUmfhSknUoiravPpeuqSw0Zg0JeDDwUu/lAvjWcivbvqw==}
     engines: {node: '>=22.18'}
     hasBin: true
     peerDependencies:
@@ -400,8 +400,8 @@ packages:
       pele:
         optional: true
 
-  '@memomori-app/obol@1.1.2':
-    resolution: {integrity: sha512-yHMICinz7b2D+zfkssHv3cDZ9ctz5Vty+/06lb21cjqqvYw48uq/5hZYbUHAX/UQwuyORFfvyanbZ1l9Romvug==}
+  '@memomori-app/obol@1.4.0':
+    resolution: {integrity: sha512-KffBBv44EGuv8NXBBhupGPYgnhbbqwM8QmbyV29QEYqYOqKBgY9uNp54hIMv25TKNci7To12x1oQx9K2Tk/kTg==}
     engines: {node: '>=22.18'}
 
   '@oxfmt/binding-android-arm-eabi@0.33.0':
@@ -879,8 +879,8 @@ packages:
     engines: {node: '>= 8.0.0'}
     hasBin: true
 
-  '@tanstack/highlight@0.0.11':
-    resolution: {integrity: sha512-1JJ5KRD+cc2oKyvV4qcQTWocTIoB1+c5jqh0LnVDd400mQHYwgLtUMEJeMDhnl6MswvdNtkwCrdi1Q42Sb0gfg==}
+  '@tanstack/highlight@1.2.12':
+    resolution: {integrity: sha512-5QTL7DhqmzcVFVZhQmdrZyywI2L6hy0MX/lU1BJJarDrs7lARJnmt10MkZ9qHiPri8FSiHOtfjRSGnHOd6xnpw==}
     engines: {node: '>=18'}
 
   '@types/chai@5.2.3':
@@ -1422,10 +1422,10 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@memomori-app/charon@2.5.0(pele@1.13.0)':
+  '@memomori-app/charon@2.8.0(pele@1.13.0)':
     dependencies:
-      '@memomori-app/obol': 1.1.2
-      '@tanstack/highlight': 0.0.11
+      '@memomori-app/obol': 1.4.0
+      '@tanstack/highlight': 1.2.12
       entities: 4.5.0
       katex: 0.16.47
       markdown-it: 14.3.3
@@ -1443,7 +1443,7 @@ snapshots:
     optionalDependencies:
       pele: 1.13.0
 
-  '@memomori-app/obol@1.1.2': {}
+  '@memomori-app/obol@1.4.0': {}
 
   '@oxfmt/binding-android-arm-eabi@0.33.0':
     optional: true
@@ -1695,7 +1695,7 @@ snapshots:
       fflate: 0.7.3
       string.prototype.codepointat: 0.2.1
 
-  '@tanstack/highlight@0.0.11': {}
+  '@tanstack/highlight@1.2.12': {}
 
   '@types/chai@5.2.3':
     dependencies:
