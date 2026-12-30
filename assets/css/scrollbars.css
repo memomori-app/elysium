@@ -4,5 +4,10 @@
 }
 
 :hover {
-  scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent;
+  scrollbar-color: color-mix(
+      in srgb,
+      var(--charon-body, CanvasText) 40%,
+      transparent
+    )
+    transparent;
 }
