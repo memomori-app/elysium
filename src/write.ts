@@ -10,7 +10,7 @@ import {
 } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { ElysiumError } from './errors.ts'
-import type { Docs } from './build.ts'
+import { isMarkdown, type Docs } from './build.ts'
 import { mapLimited } from './outputs.ts'
 import { outputPathOf, themeRouteOf } from './site.ts'
 
@@ -43,7 +43,9 @@ export async function writeDocs(
   const before = writtenBefore(manifest)
   const pages = docs.pageRoutes()
   const copied = docs.copied()
-  const files = docs.fileRoutes().filter((route) => !copied.has(route))
+  const files = docs
+    .fileRoutes()
+    .filter((route) => !copied.has(route) || isMarkdown(route))
   const plan = new Map<string, () => string | Uint8Array>()
   const htmls = await mapLimited(pages, CONCURRENCY, (route) =>
     docs.page(route),
@@ -56,7 +58,7 @@ export async function writeDocs(
     if (found[i]) plan.set(route.slice(1), () => found[i]!.body)
   })
   for (const [route, file] of copied)
-    plan.set(route.slice(1), () => readFileSync(file))
+    if (!isMarkdown(route)) plan.set(route.slice(1), () => readFileSync(file))
   for (const [path, body] of Object.entries(extras)) plan.set(path, () => body)
   const sources = new Set(
     docs.inputs().length

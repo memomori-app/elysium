@@ -55,6 +55,8 @@ copy buttons of your own:
 - Each page has a Markdown copy at its URL plus `.md`, linked from the page as
   `rel="alternate"` and from its "View as Markdown" button. An `example` fence
   there reads as a plain `md` fence.
+- `%% comments %%` and `<!-- comments -->` stay out of the page, search, the
+  Markdown copies and any `.md` file in `_assets`. In code they stay as written.
 - `sitemap.xml` lists every page with its `lastmod`, when you set a site URL.
   Add it to your `robots.txt`.
 

@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { join, posix, relative, resolve, sep } from 'node:path'
 import { CharonError } from '@memomori-app/charon/errors'
+import { withoutMarks } from './comments.ts'
 import { ElysiumError } from './errors.ts'
 import {
   frontmatterFields,
@@ -123,12 +124,14 @@ export function parsePage(source: string, file: string, slug: string): DocPage {
       path: file,
     })
   }
-  let body = frontmatter
-    ? source
-        .split('\n')
-        .slice(frontmatter.endLine + 1)
-        .join('\n')
-    : source
+  let body = withoutMarks(
+    frontmatter
+      ? source
+          .split('\n')
+          .slice(frontmatter.endLine + 1)
+          .join('\n')
+      : source,
+  )
   let title = text(fields.title)
   const opening = openingTitle(body)
   if (opening) {

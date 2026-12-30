@@ -3,6 +3,7 @@ import { findExamples } from '@memomori-app/charon/examples'
 import { HEADING_ANCHOR_CLASS } from '@memomori-app/charon/heading-links'
 import { elements, escapeHtml } from '@memomori-app/charon/html'
 import { decodePath } from '@memomori-app/charon/syntax'
+import { withoutComments } from './comments.ts'
 import type { DocPage } from './site.ts'
 
 export type SearchSection = { anchor: string; heading: string; text: string }
@@ -47,7 +48,7 @@ export function markdownOf(
   page: DocPage,
   links: Record<string, string>,
 ): string {
-  const lines = page.body.split('\n')
+  const lines = withoutComments(page.body).split('\n')
   for (const { start, fence } of findExamples(lines))
     lines[start] = `${fence}md`
   const body = lines.join('\n')

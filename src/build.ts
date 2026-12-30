@@ -3,6 +3,7 @@ import { folderImages } from '@memomori-app/charon/assets'
 import { decodePath } from '@memomori-app/charon/syntax'
 import type { DiagramOptions } from '@memomori-app/charon/diagrams'
 import { contentsHtml } from '@memomori-app/charon/contents'
+import { fileWithoutComments, hidingComments } from './comments.ts'
 import { ElysiumError } from './errors.ts'
 import { escapeHtml } from '@memomori-app/charon/html'
 import type { Heading } from '@memomori-app/charon/heading-links'
@@ -56,6 +57,7 @@ import {
   disk,
   memory,
   memoryPath,
+  readText,
   sourceAssets,
   type DocsFiles,
 } from './source.ts'
@@ -177,7 +179,10 @@ export interface Docs {
   invalidate(): void
   /** The files and folders the site is built from, for a watcher. */
   inputs(): string[]
-  /** The file on disk behind each route a build copies as it is. */
+  /**
+   * The file on disk behind each route a build copies: as it is, or without
+   * its comments when it is Markdown.
+   */
   copied(): Map<string, string>
   /**
    * Drops what `file` changed, keeping the rendered pages when only a
@@ -247,6 +252,11 @@ const TYPES: Record<string, string> = {
   zip: 'application/zip',
 }
 
+/** Whether a copy of file `name` leaves its comments out. */
+export function isMarkdown(name: string): boolean {
+  return /\.md$/i.test(name)
+}
+
 function typeOf(name: string): string {
   return (
     TYPES[name.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream'
@@ -266,7 +276,7 @@ export function createDocs(options: DocsOptions): Docs {
   const links = options.links ?? {}
   const lang = options.lang ?? 'en'
   const labels: Labels = { ...DEFAULT_LABELS, ...options.labels }
-  const renderer = createRenderer({ fences: options.fences })
+  const renderer = hidingComments(createRenderer({ fences: options.fences }))
   const assetsDir = options.assets
     ? fromRoot(options.assets)
     : source.join(dir, '_assets')
@@ -667,6 +677,11 @@ export function createDocs(options: DocsOptions): Docs {
       case 'own':
       case 'asset': {
         const path = diskPathOf(target)
+        if (isMarkdown(path))
+          return text(
+            fileWithoutComments(readText(source, path)!),
+            typeOf(target.path),
+          )
         return {
           type: typeOf(target.path),
           body: source.read(path)!,
