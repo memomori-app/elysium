@@ -38,8 +38,11 @@ import {
   navHtml,
   searchHtml,
   searchRouteOf,
+  sidebarHtml,
   stepsHtml,
+  themeScriptHtml,
   updatedHtml,
+  type Header,
 } from './page.ts'
 import {
   fileRouteOf,
@@ -73,6 +76,7 @@ type Target =
 type Index = {
   site: Site
   nav: string
+  sidebar: string
   pageOfRoute: Map<string, string>
   fileOfRoute: Map<string, Target>
   slugOfPath: Map<string, string>
@@ -84,6 +88,7 @@ type Index = {
 }
 
 export type { DocsFiles } from './source.ts'
+export type { Header, HeaderLink } from './page.ts'
 
 export type DocsFont = { family?: string; stylesheet?: string }
 
@@ -121,6 +126,13 @@ export type DocsOptions = {
   font?: DocsFont
   og?: true | OgOptions
   icon?: string
+  /** The logo, links and theme button beside the site name. */
+  header?: Header
+  /**
+   * The colors a page opens in: the reader's system setting, or always light or
+   * dark. A choice made with the theme button wins; default: `system`.
+   */
+  theme?: Theme
   lang?: string
   labels?: Partial<Labels>
   contents?: { minHeadings?: number }
@@ -204,6 +216,18 @@ function fontHead({ family, stylesheet }: DocsFont = {}): string {
     ? `<style>:root{--elysium-font:${family.replaceAll('<', '\\3c ')}}</style>`
     : ''
   return link + style
+}
+
+const THEMES = ['system', 'light', 'dark'] as const
+export type Theme = (typeof THEMES)[number]
+
+/** Browsers without light-dark() only have the light colors, so they stay light. */
+function themeHead(theme: Theme = 'system'): string {
+  if (!THEMES.includes(theme))
+    throw new ElysiumError(`no theme "${theme}"; use ${THEMES.join(', ')}`)
+  return theme === 'system'
+    ? ''
+    : `<style>@supports (color:light-dark(#000,#fff)){:root{color-scheme:${theme}}}</style>`
 }
 
 function escapedData(value: unknown): unknown {
@@ -355,6 +379,7 @@ export function createDocs(options: DocsOptions): Docs {
     return {
       site,
       nav: navHtml(site, labels),
+      sidebar: sidebarHtml(site, labels, name, options.header),
       pageOfRoute: new Map(
         site.slugs.map((slug) => [routeOf(base, slug), slug]),
       ),
@@ -580,6 +605,8 @@ export function createDocs(options: DocsOptions): Docs {
       image: og ? siteUrl + imageRouteOf(base, slug) : '',
       updated: updatedHtml(updatedOf(now, slug), labels, lang),
       nav: markCurrent(now.nav, route),
+      sidebar: markCurrent(now.sidebar, route),
+      themeScript: themeScriptHtml(base, options.header),
       search: searchHtml(now.site, labels),
       content,
       contentsInline,
@@ -587,6 +614,7 @@ export function createDocs(options: DocsOptions): Docs {
       footer: stepsHtml(now.site, slug, labels),
       head:
         fontHead(options.font) +
+        themeHead(options.theme) +
         math +
         (options.instantPages === false
           ? '<meta name="elysium-instant-pages" content="off">'

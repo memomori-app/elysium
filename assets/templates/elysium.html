@@ -9,19 +9,21 @@
     <link rel="stylesheet" href="{{.base}}/_elysium/index.css" />
     {{.meta}}
     {{.head}}
+    {{.themeScript}}
     {{block "elysium-head" .}}{{end}}
     <script type="module" src="{{.base}}/_elysium/index.js"></script>
   </head>
   <body>
     {{block "elysium-body" .}}
     <main class="elysium-layout">
-      {{.nav}}
+      {{.sidebar}}
       <div class="elysium-main">
         <article class="charon">
           <div class="elysium-title">
             <h1>{{.title}}</h1>
             {{.markdownLink}}
           </div>
+          {{with .description}}<p class="elysium-description">{{.}}</p>{{end}}
           {{.contentsInline}}
           {{.content}}
         </article>

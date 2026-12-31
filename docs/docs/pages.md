@@ -25,15 +25,15 @@ Run the installer.
 
 All of it is optional:
 
-| Key           | Sets                                                                              |
-| ------------- | --------------------------------------------------------------------------------- |
-| `title`       | the page title; falls back to a leading `# Heading`, then the file name           |
-| `nav`         | a shorter label for the sidebar                                                   |
-| `description` | the meta tag, the search entry and the line in `llms.txt`                         |
-| `order`       | the page's place in its section, before titles sort the rest                      |
-| `template`    | the [template](template.md#a-template-per-page) to use, by its path in the folder |
-| `hidden`      | `true` builds the page but lists it nowhere                                       |
-| `draft`       | `true` skips the file: no page, and links to it break                             |
+| Key           | Sets                                                                                |
+| ------------- | ----------------------------------------------------------------------------------- |
+| `title`       | the page title; falls back to a leading `# Heading`, then the file name             |
+| `nav`         | a shorter label for the sidebar                                                     |
+| `description` | the line under the title, the meta tag, the search entry and the line in `llms.txt` |
+| `order`       | the page's place in its section, before titles sort the rest                        |
+| `template`    | the [template](template.md#a-template-per-page) to use, by its path in the folder   |
+| `hidden`      | `true` builds the page but lists it nowhere                                         |
+| `draft`       | `true` skips the file: no page, and links to it break                               |
 
 A leading `# Heading` leaves the body, since the template shows the title. It
 becomes the title unless the frontmatter sets one.

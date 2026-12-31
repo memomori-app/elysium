@@ -37,6 +37,7 @@ not know fails the build, so a typo never reaches readers.
 | `{{.image}}`          | the URL of the page's social card; empty without `og`                                                  |
 | `{{.updated}}`        | a `p.elysium-updated` with the last commit date                                                        |
 | `{{.nav}}`            | a `details` menu for phones and a sticky `nav`, each with the search button                            |
+| `{{.sidebar}}`        | `{{.nav}}` under the [header](build.md#header); on phones a bar whose menu slides in                   |
 | `{{.search}}`         | the search button alone, for a page without `{{.nav}}`                                                 |
 | `{{.content}}`        | the rendered page; wrap it in `.charon`                                                                |
 | `{{.contentsInline}}` | "On this page" above the content; `docs.css` hides it                                                  |
@@ -44,11 +45,12 @@ not know fails the build, so a typo never reaches readers.
 | `{{.footer}}`         | the previous and next links                                                                            |
 | `{{.meta}}`           | the icon, description, Open Graph and Twitter tags, with the card if `og` is set                       |
 | `{{.head}}`           | extra head tags: the KaTeX stylesheet, the `font` stylesheet and family, and the `instantPages` switch |
+| `{{.themeScript}}`    | the script that applies the reader's saved light or dark; empty without the theme button               |
 | `{{.frontmatter}}`    | the page's [frontmatter](#frontmatter), every string escaped                                           |
 | `{{.labels}}`         | the [labels](labels.md), escaped, such as `{{.labels.search}}`                                         |
 
 Search and <kbd>Ctrl</kbd> <kbd>K</kbd> work on a page that has the search
-button, from `{{.nav}}` or `{{.search}}`.
+button, from `{{.sidebar}}`, `{{.nav}}` or `{{.search}}`.
 
 ## The default
 
@@ -66,19 +68,21 @@ Elysium's own template:
     <link rel="stylesheet" href="{{.base}}/_elysium/index.css" />
     {{.meta}}
     {{.head}}
+    {{.themeScript}}
     {{block "elysium-head" .}}{{end}}
     <script type="module" src="{{.base}}/_elysium/index.js"></script>
   </head>
   <body>
     {{block "elysium-body" .}}
     <main class="elysium-layout">
-      {{.nav}}
+      {{.sidebar}}
       <div class="elysium-main">
         <article class="charon">
           <div class="elysium-title">
             <h1>{{.title}}</h1>
             {{.markdownLink}}
           </div>
+          {{with .description}}<p class="elysium-description">{{.}}</p>{{end}}
           {{.contentsInline}}
           {{.content}}
         </article>
@@ -93,9 +97,9 @@ Elysium's own template:
 ```
 
 The package ships it as `templates/elysium.html`, with its layout in
-`docs-layout.css`. It follows the reader's light or dark system theme and has
-no theme button; [Light and dark](labels.md#light-and-dark) shows how to add
-one.
+`docs-layout.css`. Set the logo, links and theme button in the
+[`header`](build.md#header) option, without a template. A template with a header
+of its own uses `{{.nav}}` in place of `{{.sidebar}}`.
 
 ### Change part of it
 
@@ -274,7 +278,7 @@ know. Where a field is optional, read it with `index`:
 
 ## Layout
 
-`{{.nav}}`, the main column and `{{.contents}}` are three siblings, so a
+`{{.sidebar}}`, the main column and `{{.contents}}` are siblings, so a
 three-column grid lays them out. `docs-layout.css` does that, and stacks them
 on narrow screens.
 
@@ -283,8 +287,8 @@ on narrow screens.
 > - Keep `{{.head}}` in the `head`: pages with math put KaTeX's stylesheet
 >   there, and `font` puts its stylesheet and family there. Turning off
 >   `instantPages` works through it too.
-> - Keep what differs from page to page in `.elysium-main`, apart from `{{.nav}}`
->   and `{{.contents}}`. Otherwise [every page loads in full](search.md#instant-pages).
+> - Keep what differs from page to page in `.elysium-main`, apart from
+>   `{{.sidebar}}`, `{{.nav}}` and `{{.contents}}`. Otherwise [every page loads in full](search.md#instant-pages).
 > - With the CLI, keep the `_elysium/index.css` and `_elysium/index.js` tags
 >   too, or add your own.
 

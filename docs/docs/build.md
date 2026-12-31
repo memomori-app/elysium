@@ -1,7 +1,7 @@
 ---
 title: Build a docs site
 nav: Build a site
-description: Turn a folder of Markdown into a static docs site with `elysium build`.
+description: Turn a folder of Markdown into a static docs site from the command line.
 ---
 
 ```sh
@@ -11,6 +11,8 @@ elysium build docs -o site
 That reads every `.md` file under `docs/` and writes a finished site to
 `site/`. Every page gets:
 
+- a header with the site name, your [logo and links](#header), and a light and
+  dark button
 - a sidebar, previous and next links, and an "On this page" list
 - an anchor link on every `h2` and `h3`
 - links between pages by file path, `[Install](install.md)`, or by wikilink,
@@ -18,7 +20,7 @@ That reads every `.md` file under `docs/` and writes a finished site to
 - a Markdown copy at its URL plus `.md`, behind a "View as Markdown" button
 - search over every section, run in the browser
 - a "Last updated" date from git
-- light and dark colors that follow the reader's system; see
+- light and dark colors that follow the reader's system or their choice; see
   [Light and dark](labels.md#light-and-dark)
 - a social card image, if you [ask for one](social-cards.md)
 
@@ -83,6 +85,8 @@ the file:
 |                  | `sections`     | one per folder                                   |
 |                  | `links`        | `{}`                                             |
 |                  | `icon`         | none                                             |
+|                  | `header`       | the name and a theme button                      |
+|                  | `theme`        | `system`                                         |
 |                  | `font`         | JetBrains Mono                                   |
 |                  | `lang`         | `en`                                             |
 |                  | `labels`       | English                                          |
@@ -100,10 +104,40 @@ the file:
   this page" list.
 - `instantPages` opens a link to another page of the site without a page load.
   Set it to `false` to turn that off. See [Instant pages](search.md#instant-pages).
+- `theme` is `system`, `light` or `dark`. See
+  [Light and dark](labels.md#light-and-dark).
 - `font` sets the family every page uses, and a stylesheet to link. See
   [Font](labels.md#font).
 - `icon` is the URL of the favicon, such as `/favicon.svg` or a `data:` URL.
 - `lang` and `labels` set the language; see [Labels and styles](labels.md).
+
+## Header
+
+The site name sits above the sidebar, and in a bar at the top on phones. Add a
+logo and links beside it:
+
+```json
+{
+  "name": "Acme",
+  "header": {
+    "logo": "/logo.svg",
+    "links": [{ "icon": "github", "href": "https://github.com/acme/docs" }]
+  }
+}
+```
+
+| Key           | Means                                                      |
+| ------------- | ---------------------------------------------------------- |
+| `logo`        | the URL of a picture, or `<svg>` markup                    |
+| `links`       | icon links, each with an `icon`, an `href` and a `label`   |
+| `themeButton` | `false` removes the light and dark button; default: `true` |
+
+- A logo given as `<svg>` markup can use `currentColor`, so it is black in light
+  and white in dark. It goes into the page twice, so leave out `id`s. A picture
+  keeps its own colors.
+- `icon` is `github` or `<svg>` markup of your own. Your own needs a `label`,
+  which screen readers say.
+- Links open in a new tab.
 
 ## What it writes
 

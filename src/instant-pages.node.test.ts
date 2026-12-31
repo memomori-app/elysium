@@ -165,3 +165,52 @@ test('a link to a file is left to the browser', async () => {
   await page.getByRole('link', { name: 'File' }).click()
   await page.waitForURL(/notes\.txt$/)
 })
+
+test('on a phone the menu opens the nav, and a link in it closes it again', async () => {
+  await open()
+  await page.setViewportSize({ width: 390, height: 700 })
+  const sheet = page.locator('#elysium-sheet')
+  expect(await sheet.isVisible()).toBe(false)
+  await page.getByRole('button', { name: 'Docs menu' }).click()
+  await sheet.getByRole('link', { name: 'Page A' }).click()
+  await title('Page A')
+  await sheet.waitFor({ state: 'hidden' })
+  expect(await stayed()).toBe(true)
+})
+
+test('the theme button switches the colors and a full load keeps the choice', async () => {
+  await open()
+  const scheme = () =>
+    page.evaluate(() => document.documentElement.style.colorScheme)
+  const button = page.getByRole('button', { name: 'light and dark' })
+  expect(await scheme()).toBe('')
+  await button.click()
+  expect(await scheme()).toBe('dark')
+  await page.goto(new URL('/a', page.url()).href)
+  expect(await scheme()).toBe('dark')
+  await button.click()
+  expect(await scheme()).toBe('light')
+})
+
+test('a dark site opens dark on a light system, and its button turns it light first', async () => {
+  await open({ theme: 'dark' })
+  const background = () =>
+    page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const dark = await background()
+  await page.getByRole('button', { name: 'light and dark' }).click()
+  const light = await background()
+  expect(light).not.toBe(dark)
+  await page.goto(new URL('/a', page.url()).href)
+  expect(await background()).toBe(light)
+})
+
+test('without the theme button every reader gets the theme of the site, also one who picked another before', async () => {
+  await open({ theme: 'light', header: { themeButton: false } })
+  await page.evaluate(() => localStorage.setItem('elysium-theme', 'dark'))
+  await page.reload()
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.documentElement).colorScheme,
+    ),
+  ).toBe('light')
+})

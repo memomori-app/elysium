@@ -238,6 +238,7 @@ export function startInstantPages(base: string, signal: AbortSignal) {
     )
     for (const menu of document.querySelectorAll('.elysium-menu[open]'))
       menu.removeAttribute('open')
+    document.querySelector<HTMLElement>('.elysium-sheet')?.hidePopover?.()
     shown = pathOf(to.url)
     announcer.textContent = document.title
     return true

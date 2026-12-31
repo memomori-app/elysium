@@ -68,6 +68,7 @@ test('with no template the plugin builds the default theme, at any route', async
   const html = readFileSync(join(out, 'index.html'), 'utf8')
   expect(html).toContain('href="/next" data-elysium-step="next"')
   expect(html).not.toContain('_elysium')
+  expect(html).toContain("localStorage.getItem('elysium-theme')")
   const assets = readdirSync(join(out, 'assets'))
   expect(assets.some((name) => name.endsWith('.css'))).toBe(true)
   expect(assets.some((name) => name.endsWith('.js'))).toBe(true)

@@ -41,6 +41,10 @@ body {
   padding-top: 0.75rem;
 }
 
+.elysium-bar ~ .elysium-main {
+  padding-top: 1.5rem;
+}
+
 @media (width >= 64rem) {
   .elysium-layout {
     display: grid;
@@ -51,6 +55,10 @@ body {
   .elysium-main {
     max-width: 52rem;
     padding: 1.5rem 2rem 0;
+  }
+
+  .elysium-bar ~ .elysium-main {
+    padding-top: 4rem;
   }
 }
 

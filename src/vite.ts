@@ -4,7 +4,9 @@ import type { Plugin, ViteDevServer } from 'vite'
 import { replaceOpeningTags } from '@memomori-app/charon/html'
 import { createDocs, type Docs, type DocsOptions } from './build.ts'
 import { mapLimited } from './outputs.ts'
+import { themeScriptHtml } from './page.ts'
 import { outputPathOf, siteBase } from './site.ts'
+import { THEME_SCRIPT } from './theme-script.ts'
 import { themeSources } from './theme.ts'
 
 export type DocsPluginOptions = Omit<
@@ -77,8 +79,12 @@ export function docs(options: DocsPluginOptions = {}): Plugin {
     id.endsWith('index.html')
       ? routesOf().get(id)
       : undefined
+  // Vite can't bundle a script that must run before the page paints.
   const pageHtml = async (page: string) =>
-    leftToElysium((await docsOf().page(page))!, docsOf())
+    leftToElysium((await docsOf().page(page))!, docsOf()).replace(
+      themeScriptHtml(route),
+      `<script>${THEME_SCRIPT}</script>`,
+    )
 
   return {
     name: 'elysium',

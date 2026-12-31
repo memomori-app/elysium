@@ -1,6 +1,7 @@
 export type Labels = {
   docs: string
   menu: string
+  theme: string
   moreDocs: string
   onThisPage: string
   previous: string
@@ -23,6 +24,7 @@ export type Labels = {
 export const DEFAULT_LABELS: Labels = {
   docs: 'Docs',
   menu: 'Docs menu',
+  theme: 'Switch between light and dark',
   moreDocs: 'More docs',
   onThisPage: 'On this page',
   previous: '← Previous',
