@@ -1,7 +1,8 @@
 # Elysium
 
 Turn a folder of Markdown into a docs site with search. Pages are rendered by
-[Charon](https://github.com/memomori-app/charon).
+[Charon](https://github.com/memomori-app/charon), and look like
+[Shade](https://shade.zerousers.com), the design system of MemoMori.
 
 [![npm](https://img.shields.io/npm/v/@memomori-app/elysium)](https://www.npmjs.com/package/@memomori-app/elysium)
 [![license](https://img.shields.io/npm/l/@memomori-app/elysium)](LICENSE)
