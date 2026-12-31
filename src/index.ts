@@ -5,6 +5,8 @@ export {
   type DocsFiles,
   type DocsFont,
   type DocsOptions,
+  type Header,
+  type HeaderLink,
   type Served,
 } from './build.ts'
 export {

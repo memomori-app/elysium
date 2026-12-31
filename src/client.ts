@@ -2,6 +2,7 @@ import { copyButtons } from '@memomori-app/charon/copy-buttons'
 import { PAGE_EVENT, startInstantPages } from './instant-pages.ts'
 import type { SearchLabels } from './labels.ts'
 import { rememberVisit } from './recent.ts'
+import { THEME_KEY } from './theme-script.ts'
 
 export type DocsClientOptions = {
   arrowKeys?: boolean
@@ -76,12 +77,12 @@ export function startDocs({
         document.documentElement.scrollHeight - 2
     const current = atEnd
       ? spies.at(-1)
-      : spies
+      : (spies
           .filter(
             ({ heading }) =>
               heading && heading.getBoundingClientRect().top <= 96,
           )
-          .at(-1)
+          .at(-1) ?? spies[0])
     if (current === marked) return
     marked = current
     for (const spy of spies) {
@@ -196,6 +197,29 @@ export function startDocs({
         keyEvent.preventDefault()
         search()
       })
+  }
+
+  if (document.querySelector('[data-elysium-theme]')) {
+    const root = document.documentElement
+    on(document, 'click', ({ target }) => {
+      if (
+        !(target instanceof Element) ||
+        !target.closest('[data-elysium-theme]')
+      )
+        return
+      const shown =
+        root.style.colorScheme ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      const theme = shown === 'dark' ? 'light' : 'dark'
+      root.style.colorScheme = theme
+      try {
+        localStorage.setItem(THEME_KEY, theme)
+      } catch {}
+    })
+    on(window, 'storage', (event) => {
+      const { key, newValue } = event as StorageEvent
+      if (key === THEME_KEY) root.style.colorScheme = newValue ?? ''
+    })
   }
 
   signal.addEventListener('abort', copyButtons(document))

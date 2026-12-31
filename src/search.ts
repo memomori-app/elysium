@@ -4,6 +4,7 @@ import {
   LINKED_HEADING_CLASS,
   HEADING_ANCHOR_CLASS,
 } from '@memomori-app/charon/heading-links'
+import { SEARCH_SHAPES, strokeIcon } from './icons.ts'
 import { fillLabel, type SearchLabels } from './labels.ts'
 import { recentVisits } from './recent.ts'
 
@@ -14,16 +15,14 @@ const recents = 5
 const before = 24
 const length = 200
 
-const icon = (size: number, shapes: string) =>
-  `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes}</svg>`
 const icons = {
-  search: icon(16, '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
-  loading: icon(16, '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>'),
-  page: icon(
+  search: strokeIcon(16, SEARCH_SHAPES),
+  loading: strokeIcon(16, '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>'),
+  page: strokeIcon(
     14,
     '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
   ),
-  section: icon(
+  section: strokeIcon(
     14,
     '<path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3 8 21"/><path d="M16 3l-2 18"/>',
   ),

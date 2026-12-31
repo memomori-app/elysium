@@ -10,13 +10,20 @@
 
 /* Lists of links: the menu, the nav and "On this page". */
 
-:is(.elysium-menu, .elysium-nav, .elysium-contents) :is(ul, li) {
+:is(.elysium-menu, .elysium-sheet, .elysium-nav, .elysium-contents)
+  :is(ul, li) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-:is(.elysium-main, .elysium-menu, .elysium-nav, .elysium-contents) {
+:is(
+  .elysium-main,
+  .elysium-menu,
+  .elysium-sheet,
+  .elysium-nav,
+  .elysium-contents
+) {
   --_text: var(
     --elysium-text,
     color-mix(in srgb, var(--charon-body) 90%, var(--charon-background))
@@ -24,6 +31,7 @@
 }
 
 .elysium-menu,
+.elysium-sheet,
 .elysium-nav,
 .elysium-contents {
   --_active: var(
@@ -35,17 +43,20 @@
   );
 }
 
-:is(.elysium-menu, .elysium-nav, .elysium-contents) .elysium-label {
+:is(.elysium-menu, .elysium-sheet, .elysium-nav, .elysium-contents)
+  .elysium-label {
   padding: 0 0.75rem 0.5rem;
   font-weight: 600;
 }
 
-:is(.elysium-menu, .elysium-nav, .elysium-contents) ul {
+:is(.elysium-menu, .elysium-sheet, .elysium-nav, .elysium-contents) ul {
   display: grid;
   gap: 0.125rem;
 }
 
-:is(.elysium-menu, .elysium-nav, .elysium-contents) a {
+:is(.elysium-menu, .elysium-sheet, .elysium-nav, .elysium-contents)
+  :where(li)
+  a {
   display: block;
   border-radius: 0.5rem;
   padding: 0.375rem 0.75rem;
@@ -56,12 +67,140 @@
   outline-offset: -2px;
 }
 
-:is(.elysium-menu, .elysium-nav, .elysium-contents) a[aria-current] {
+:is(.elysium-menu, .elysium-sheet, .elysium-nav, .elysium-contents)
+  :where(li)
+  a[aria-current] {
   color: var(--charon-headings);
   background: color-mix(in srgb, var(--_active) 80%, transparent);
 }
 
-/* Narrow screens: search and a menu above the page. */
+/* The header: logo, site name, links and theme button. */
+
+.elysium-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-left: 0.75rem;
+}
+
+.elysium-home {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  border-radius: 0.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  color: var(--charon-headings);
+  text-decoration: none;
+}
+
+.elysium-home > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.elysium-logo,
+.elysium-logo svg {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 1rem;
+}
+
+.elysium-tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.elysium-icon-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 0.25rem;
+  padding: 0;
+  color: var(--charon-headings);
+  background: none;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+
+.elysium-icon-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (scripting: none) {
+  [data-elysium-theme] {
+    display: none;
+  }
+}
+
+/* Narrow screens: the header as a bar, and the nav in a sheet from the left. */
+
+.elysium-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 3.5rem;
+  margin-inline: -1rem;
+  padding-inline: 0.75rem;
+  background: var(--charon-background);
+}
+
+.elysium-bar .elysium-home {
+  margin-right: auto;
+}
+
+.elysium-sheet {
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: none;
+  align-content: start;
+  gap: 1.5rem;
+  box-sizing: border-box;
+  width: 18rem;
+  max-width: 85vw;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--charon-hr);
+  padding: 0.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--charon-captions);
+  background: var(--elysium-surface, var(--charon-background));
+  outline: none;
+}
+
+.elysium-sheet:popover-open {
+  display: grid;
+}
+
+.elysium-sheet::backdrop {
+  background: rgb(23 23 23 / 0.25);
+  backdrop-filter: blur(2px);
+}
+
+:root:has(.elysium-sheet:popover-open) {
+  overflow: hidden;
+}
+
+/* Narrow screens, in a template with {{.nav}}: search and a menu. */
 
 .elysium-phone {
   position: sticky;
@@ -205,6 +344,16 @@
   margin-bottom: 0;
 }
 
+.elysium-title:has(+ .elysium-description) {
+  margin-bottom: 0.5rem;
+}
+
+.charon .elysium-description {
+  margin: 0 0 2rem;
+  font-size: 1rem;
+  color: var(--charon-captions);
+}
+
 .charon
   :where(
     .elysium-main
@@ -294,7 +443,6 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 0.375rem;
   box-sizing: border-box;
   width: 2.25rem;
   height: 2.25rem;
@@ -309,6 +457,11 @@
     0 1px 2px -1px rgb(0 0 0 / 0.1);
   text-decoration: none;
   transition: background-color 150ms;
+}
+
+.elysium-markdown svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .elysium-updated {
@@ -364,7 +517,7 @@
   box-sizing: border-box;
   border: 1px solid var(--charon-hr);
   border-radius: 0.5rem;
-  padding-inline: 0.75rem 0.4375rem;
+  padding-inline: 0.75rem 0.375rem;
   font: inherit;
   font-size: 0.875rem;
   color: var(--elysium-faint, var(--charon-captions));
@@ -388,13 +541,6 @@
   text-align: center;
   color: var(--charon-captions);
   background: var(--charon-code-inline-background);
-}
-
-.elysium-search-button kbd {
-  min-width: 0;
-  padding-block: 0;
-  padding-inline: 0.3125rem;
-  font-size: 0.6875rem;
 }
 
 /* The search dialog. */
@@ -638,9 +784,14 @@
 /* Hover, where the pointer can. */
 
 @media (hover: hover) {
-  :is(.elysium-menu, .elysium-nav, .elysium-contents)
+  :is(.elysium-menu, .elysium-sheet, .elysium-nav, .elysium-contents)
+    :where(li)
     a:not([aria-current]):hover {
     background: color-mix(in srgb, var(--_active) 60%, transparent);
+  }
+
+  .elysium-icon-button:hover {
+    background: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08));
   }
 
   .elysium-step:hover {
@@ -659,6 +810,12 @@
 /* Samsung touchscreens pass for touchpads, so hover: none misses them; Android
    browsers still call the primary pointer coarse when a touchscreen is there. */
 @media (pointer: coarse), (hover: none) {
+  .elysium-icon-button::after {
+    content: '';
+    position: absolute;
+    inset: -0.25rem;
+  }
+
   .elysium-search-button kbd {
     display: none;
   }
@@ -675,13 +832,15 @@
 }
 
 @media (width < 64rem) {
-  :root:has(.elysium-phone) {
+  :root:has(.elysium-phone, .elysium-bar) {
     scroll-padding-top: 4.5rem;
   }
 }
 
 @media (width >= 64rem) {
-  .elysium-phone {
+  .elysium-phone,
+  .elysium-bar,
+  .elysium-sheet:popover-open {
     display: none;
   }
 
@@ -689,7 +848,13 @@
     display: flex;
   }
 
+  .elysium-markdown svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
   .elysium-markdown {
+    gap: 0.5rem;
     width: auto;
     height: 2rem;
     padding-inline: 0.75rem;
@@ -701,6 +866,13 @@
   .elysium-contents,
   .elysium-contents-empty {
     display: block;
+  }
+
+  .elysium-bar ~ .elysium-contents {
+    top: 4rem;
+    max-height: calc(100dvh - 5rem);
+    margin-top: 4rem;
+    padding-block: 0;
   }
 }
 
@@ -726,6 +898,32 @@
     }
     to {
       transform: scaleX(0.95);
+    }
+  }
+
+  .elysium-sheet,
+  .elysium-sheet::backdrop {
+    transition-property: opacity, translate, overlay, display;
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  .elysium-sheet:not(:popover-open) {
+    translate: -100%;
+  }
+
+  .elysium-sheet:not(:popover-open)::backdrop {
+    opacity: 0;
+  }
+
+  @starting-style {
+    .elysium-sheet:popover-open {
+      translate: -100%;
+    }
+
+    .elysium-sheet:popover-open::backdrop {
+      opacity: 0;
     }
   }
 

@@ -1,6 +1,6 @@
 ---
 title: Labels and styles
-description: Translate the words Elysium writes around a page, restyle the docs theme, add a theme button and change its font.
+description: Translate the words Elysium writes around a page, restyle the docs theme and change its font.
 ---
 
 ## Labels
@@ -26,6 +26,7 @@ Elysium fills in `{heading}` and `{count}`:
 | --------------------------- | ------------------------------------------------- |
 | `docs`                      | `Docs`, the sidebar's label                       |
 | `menu`                      | `Docs menu`                                       |
+| `theme`                     | `Switch between light and dark`                   |
 | `moreDocs`                  | `More docs`, the previous and next links' label   |
 | `onThisPage`                | `On this page`                                    |
 | `previous`, `next`          | `← Previous`, `Next →`                            |
@@ -82,40 +83,15 @@ blocks and maps follow it too.
 When the system states no preference, or the browser is too old for
 `light-dark()`, the page is light.
 
-The default template has no theme button. To add one, put it in your own
-[template](template.md) and have it set `color-scheme` on the root. A head
-script applies the saved choice before the page paints:
+The button in the [header](build.md#header) switches between the two and
+remembers the choice in the browser, under `elysium-theme` in `localStorage`. To
+keep every reader on their system's setting, set `header.theme` to `false`.
 
-```html
-<head>
-  <script>
-    try {
-      const theme = localStorage.getItem('theme')
-      if (theme) document.documentElement.style.colorScheme = theme
-    } catch {}
-  </script>
-  ...
-</head>
-<body>
-  <button type="button" id="theme-button">Toggle theme</button>
-  <script>
-    document.getElementById('theme-button').addEventListener('click', () => {
-      const root = document.documentElement
-      const dark = root.style.colorScheme
-        ? root.style.colorScheme === 'dark'
-        : matchMedia('(prefers-color-scheme: dark)').matches
-      const theme = dark ? 'light' : 'dark'
-      root.style.colorScheme = theme
-      try {
-        localStorage.setItem('theme', theme)
-      } catch {}
-    })
-  </script>
-  ...
-</body>
-```
+In a [template](template.md) of your own, give a button the attribute
+`data-elysium-theme` and Elysium's script does the same. Put `{{.themeScript}}`
+in the `head`, so the saved choice applies before the page paints.
 
-The [MemoMori docs](https://memomori.app/docs) keep theirs in the header
+The [MemoMori docs](https://memomori.app/docs) use their own button in a header
 above the sidebar.
 
 ## Font

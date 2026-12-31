@@ -1,8 +1,10 @@
 import { contentsGroups } from '@memomori-app/charon/contents'
 import type { Heading } from '@memomori-app/charon/heading-links'
 import { escapeHtml } from '@memomori-app/charon/html'
+import { ElysiumError } from './errors.ts'
+import { SEARCH_SHAPES, strokeIcon } from './icons.ts'
 import { searchLabels, type Labels } from './labels.ts'
-import { fileRouteOf, routeOf, type Site } from './site.ts'
+import { fileRouteOf, routeOf, themeRouteOf, type Site } from './site.ts'
 
 function labelOf(site: Site, slug: string): string {
   const page = site.pages.get(slug)!
@@ -13,13 +15,53 @@ export function searchRouteOf(base: string): string {
   return fileRouteOf(base, 'search-index.json')
 }
 
-/** The search button that opens search and ⌘K, apart from the nav. */
-export function searchHtml(site: Site, labels: Labels): string {
-  return `<button type="button" data-elysium-search="${searchRouteOf(site.base)}" data-elysium-labels="${escapeHtml(JSON.stringify(searchLabels(labels)))}" class="elysium-search-button"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>${escapeHtml(labels.search)}</span><kbd>⌘K</kbd></button>`
+const MENU_ICON = strokeIcon(
+  16,
+  '<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
+)
+const THEME_ICON = strokeIcon(
+  16,
+  '<path d="M12 2v2"/><path d="M14.837 16.385a6 6 0 1 1-7.223-7.222c.624-.147.97.66.715 1.248a4 4 0 0 0 5.26 5.259c.589-.255 1.396.09 1.248.715"/><path d="M16 12a4 4 0 0 0-4-4"/><path d="m19 5-1.256 1.256"/><path d="M20 12h2"/>',
+)
+
+/** The icons a header link can name, with the label each has by default. */
+const LINK_ICONS: Record<string, { label: string; svg: string }> = {
+  github: {
+    label: 'GitHub',
+    svg: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
+  },
 }
 
-export function navHtml(site: Site, labels: Labels): string {
-  const groups = site.sections
+export type HeaderLink = {
+  href: string
+  /** `github`, or `<svg>` markup of your own. */
+  icon: string
+  /** What the link opens, for screen readers; required for your own icon. */
+  label?: string
+}
+
+export type Header = {
+  /** The URL of a picture, or `<svg>` markup, beside the site name. */
+  logo?: string
+  /** Icon links beside the theme button, such as to the repository. */
+  links?: HeaderLink[]
+  /** Whether to show the light and dark button; default: true. */
+  theme?: boolean
+}
+
+const isSvg = (text: string) => /^\s*<svg[\s/>]/i.test(text)
+
+function searchAttributes(site: Site, labels: Labels): string {
+  return `type="button" data-elysium-search="${searchRouteOf(site.base)}" data-elysium-labels="${escapeHtml(JSON.stringify(searchLabels(labels)))}"`
+}
+
+/** The search button that opens search and ⌘K, apart from the nav. */
+export function searchHtml(site: Site, labels: Labels): string {
+  return `<button ${searchAttributes(site, labels)} class="elysium-search-button">${strokeIcon(14, SEARCH_SHAPES)}<span>${escapeHtml(labels.search)}</span><kbd>⌘K</kbd></button>`
+}
+
+function groupsHtml(site: Site): string {
+  return site.sections
     .map(({ title, pages }) =>
       [
         '<div class="elysium-nav-group">',
@@ -34,6 +76,10 @@ export function navHtml(site: Site, labels: Labels): string {
       ].join(''),
     )
     .join('')
+}
+
+export function navHtml(site: Site, labels: Labels): string {
+  const groups = groupsHtml(site)
   const search = searchHtml(site, labels)
   const docs = escapeHtml(labels.docs)
   return [
@@ -46,6 +92,67 @@ export function navHtml(site: Site, labels: Labels): string {
     '</div>',
     `<div class="elysium-nav">${search}<nav aria-label="${docs}" class="elysium-nav-pages">${groups}</nav></div>`,
   ].join('')
+}
+
+function linkHtml({ href, icon, label }: HeaderLink): string {
+  const known = Object.hasOwn(LINK_ICONS, icon) ? LINK_ICONS[icon] : undefined
+  if (!known && !isSvg(icon ?? ''))
+    throw new ElysiumError(
+      `header link ${href}: no icon "${icon}"; use ${Object.keys(LINK_ICONS).join(', ')} or <svg> markup`,
+    )
+  const name = label ?? known?.label
+  if (!name) throw new ElysiumError(`header link ${href} needs a label`)
+  return `<a href="${escapeHtml(href)}" aria-label="${escapeHtml(name)}" class="elysium-icon-button" target="_blank" rel="noopener">${known?.svg ?? icon}</a>`
+}
+
+/**
+ * The nav under a header with the logo, site name, links and theme button. On
+ * narrow screens the header is a bar, and its menu button slides the nav in.
+ */
+export function sidebarHtml(
+  site: Site,
+  labels: Labels,
+  name: string,
+  { logo, links = [], theme = true }: Header = {},
+): string {
+  const groups = groupsHtml(site)
+  const docs = escapeHtml(labels.docs)
+  const mark =
+    logo === undefined
+      ? ''
+      : isSvg(logo)
+        ? `<span aria-hidden="true" class="elysium-logo">${logo}</span>`
+        : `<img src="${escapeHtml(logo)}" alt="" class="elysium-logo">`
+  const home = `<a class="elysium-home" href="${routeOf(site.base, '')}">${mark}<span>${escapeHtml(name)}</span></a>`
+  const tools = [
+    '<div class="elysium-tools">',
+    ...links.map(linkHtml),
+    theme
+      ? `<button type="button" data-elysium-theme aria-label="${escapeHtml(labels.theme)}" class="elysium-icon-button">${THEME_ICON}</button>`
+      : '',
+    '</div>',
+  ].join('')
+  return [
+    '<div class="elysium-bar">',
+    `<button type="button" popovertarget="elysium-sheet" aria-label="${escapeHtml(labels.menu)}" class="elysium-icon-button">${MENU_ICON}</button>`,
+    home,
+    `<button ${searchAttributes(site, labels)} aria-label="${escapeHtml(labels.search)}" class="elysium-icon-button">${strokeIcon(16, SEARCH_SHAPES)}</button>`,
+    tools,
+    '</div>',
+    `<nav popover id="elysium-sheet" aria-label="${docs}" class="elysium-sheet">${groups}</nav>`,
+    '<div class="elysium-nav">',
+    `<div class="elysium-header">${home}${tools}</div>`,
+    searchHtml(site, labels),
+    `<nav aria-label="${docs}" class="elysium-nav-pages">${groups}</nav>`,
+    '</div>',
+  ].join('')
+}
+
+/** The tag that applies the reader's saved theme before the page paints. */
+export function themeScriptHtml(base: string, { theme = true }: Header = {}) {
+  return theme
+    ? `<script src="${themeRouteOf(base, 'theme.js')}"></script>`
+    : ''
 }
 
 export function markCurrent(nav: string, route: string): string {

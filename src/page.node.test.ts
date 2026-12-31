@@ -5,6 +5,7 @@ import {
   markCurrent,
   markdownLinkHtml,
   navHtml,
+  sidebarHtml,
   stepsHtml,
   updatedHtml,
 } from './page.ts'
@@ -89,4 +90,24 @@ test('the Markdown link opens the copy in a new tab and keeps the prose styles o
     /^<a href="\/docs\/install\.md" class="elysium-markdown not-prose" target="_blank" rel="noopener">/,
   )
   expect(link).toContain('Markdown で見る</a>')
+})
+
+test('the header shows the logo as a picture or as markup, and the name escaped', () => {
+  const picture = sidebarHtml(site, labels, 'A & B', { logo: '/a"b.svg' })
+  expect(picture).toContain('<img src="/a&quot;b.svg" alt=""')
+  expect(picture).toContain('<span>A &amp; B</span>')
+  const markup = sidebarHtml(site, labels, 'Acme', { logo: '<svg id="logo"/>' })
+  expect(markup).toContain('<svg id="logo"/>')
+  expect(markup).not.toContain('<img')
+})
+
+test('a header link takes a known icon or markup of its own with a label', () => {
+  const header = (icon: string, label?: string) =>
+    sidebarHtml(site, labels, 'Acme', {
+      links: [{ href: 'https://acme.dev', icon, label }],
+    })
+  expect(header('github')).toContain('aria-label="GitHub"')
+  expect(header('<svg id="chat"/>', 'Chat')).toContain('<svg id="chat"/>')
+  expect(() => header('<svg/>')).toThrow('needs a label')
+  expect(() => header('gitlab')).toThrow('no icon "gitlab"; use github')
 })

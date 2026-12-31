@@ -6,10 +6,11 @@ import {
   themeFonts,
 } from './package-files.ts'
 import { themeRouteOf } from './site.ts'
+import { THEME_SCRIPT } from './theme-script.ts'
 
 /**
  * The default theme as built files, by path under the output folder: the
- * stylesheet with its imports inlined, the browser script, KaTeX's stylesheet
+ * stylesheet with its imports inlined, the browser scripts, KaTeX's stylesheet
  * and the fonts of both. The fonts sit beside the stylesheets, so the theme's
  * font URLs are rebased to them.
  */
@@ -24,6 +25,7 @@ export function builtTheme(
       "url('./fonts/",
     ),
     [at('index.js')]: client,
+    [at('theme.js')]: THEME_SCRIPT,
     [at('katex.css')]: mathStylesheet(),
     ...Object.fromEntries(
       themeFonts().map((name) => [at(`fonts/${name}`), themeFont(name)]),

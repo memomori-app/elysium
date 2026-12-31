@@ -38,8 +38,11 @@ import {
   navHtml,
   searchHtml,
   searchRouteOf,
+  sidebarHtml,
   stepsHtml,
+  themeScriptHtml,
   updatedHtml,
+  type Header,
 } from './page.ts'
 import {
   fileRouteOf,
@@ -73,6 +76,7 @@ type Target =
 type Index = {
   site: Site
   nav: string
+  sidebar: string
   pageOfRoute: Map<string, string>
   fileOfRoute: Map<string, Target>
   slugOfPath: Map<string, string>
@@ -84,6 +88,7 @@ type Index = {
 }
 
 export type { DocsFiles } from './source.ts'
+export type { Header, HeaderLink } from './page.ts'
 
 export type DocsFont = { family?: string; stylesheet?: string }
 
@@ -121,6 +126,8 @@ export type DocsOptions = {
   font?: DocsFont
   og?: true | OgOptions
   icon?: string
+  /** The logo, links and theme button beside the site name. */
+  header?: Header
   lang?: string
   labels?: Partial<Labels>
   contents?: { minHeadings?: number }
@@ -355,6 +362,7 @@ export function createDocs(options: DocsOptions): Docs {
     return {
       site,
       nav: navHtml(site, labels),
+      sidebar: sidebarHtml(site, labels, name, options.header),
       pageOfRoute: new Map(
         site.slugs.map((slug) => [routeOf(base, slug), slug]),
       ),
@@ -580,6 +588,8 @@ export function createDocs(options: DocsOptions): Docs {
       image: og ? siteUrl + imageRouteOf(base, slug) : '',
       updated: updatedHtml(updatedOf(now, slug), labels, lang),
       nav: markCurrent(now.nav, route),
+      sidebar: markCurrent(now.sidebar, route),
+      themeScript: themeScriptHtml(base, options.header),
       search: searchHtml(now.site, labels),
       content,
       contentsInline,
