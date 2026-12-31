@@ -124,6 +124,11 @@ export type DocsOptions = {
   lang?: string
   labels?: Partial<Labels>
   contents?: { minHeadings?: number }
+  /**
+   * Whether a link to another page of the site opens it without a page load;
+   * default: true.
+   */
+  instantPages?: boolean
   fences?: Fences
   exclude?: string[]
   updated?: (path: string) => string | undefined
@@ -580,7 +585,12 @@ export function createDocs(options: DocsOptions): Docs {
       contentsInline,
       contents,
       footer: stepsHtml(now.site, slug, labels),
-      head: fontHead(options.font) + math,
+      head:
+        fontHead(options.font) +
+        math +
+        (options.instantPages === false
+          ? '<meta name="elysium-instant-pages" content="off">'
+          : ''),
       meta: metaTags(doc.title, doc.description, route, slug),
       frontmatter: escapedData(doc.frontmatter),
       labels: escapedData(labels),

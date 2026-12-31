@@ -1,10 +1,13 @@
 import { copyButtons } from '@memomori-app/charon/copy-buttons'
+import { PAGE_EVENT, startInstantPages } from './instant-pages.ts'
 import type { SearchLabels } from './labels.ts'
 import { rememberVisit } from './recent.ts'
 
 export type DocsClientOptions = {
   arrowKeys?: boolean
   searchKey?: boolean
+  /** Opens the site's pages without a page load; default: true. */
+  instantPages?: boolean
 }
 
 function scrollsSideways(target: EventTarget | null): boolean {
@@ -24,6 +27,7 @@ function scrollsSideways(target: EventTarget | null): boolean {
 export function startDocs({
   arrowKeys = true,
   searchKey = true,
+  instantPages = true,
 }: DocsClientOptions = {}): () => void {
   const controller = new AbortController()
   const { signal } = controller
@@ -50,14 +54,20 @@ export function startDocs({
     )
   }
 
-  const spies = [
-    ...document.querySelectorAll<HTMLAnchorElement>('a[data-elysium-spy]'),
-  ].map((link) => ({
-    link,
-    heading: document.getElementById(link.getAttribute('href')!.slice(1)),
-  }))
+  type Spy = { link: HTMLAnchorElement; heading: HTMLElement | null }
+  let spies: Spy[] = []
+  let marked: Spy | undefined
 
-  let marked: (typeof spies)[number] | undefined
+  function findSections() {
+    spies = [
+      ...document.querySelectorAll<HTMLAnchorElement>('a[data-elysium-spy]'),
+    ].map((link) => ({
+      link,
+      heading: document.getElementById(link.getAttribute('href')!.slice(1)),
+    }))
+    marked = undefined
+    markSection()
+  }
 
   function markSection() {
     const atEnd =
@@ -91,23 +101,20 @@ export function startDocs({
       list.scrollTop += item.bottom - box.bottom
   }
 
-  if (spies.length) {
-    let queued = false
-    on(
-      window,
-      'scroll',
-      () => {
-        if (queued) return
-        queued = true
-        requestAnimationFrame(() => {
-          queued = false
-          if (!signal.aborted) markSection()
-        })
-      },
-      { passive: true },
-    )
-    markSection()
-  }
+  let queued = false
+  on(
+    window,
+    'scroll',
+    () => {
+      if (queued || !spies.length) return
+      queued = true
+      requestAnimationFrame(() => {
+        queued = false
+        if (!signal.aborted) markSection()
+      })
+    },
+    { passive: true },
+  )
 
   if (arrowKeys)
     on(window, 'keydown', (event) => {
@@ -142,31 +149,40 @@ export function startDocs({
   const searchButton = document.querySelector<HTMLElement>(
     '[data-elysium-search]',
   )
+  const index = searchButton?.dataset.elysiumSearch ?? ''
+  const mac = /mac|iphone|ipad/i.test(
+    (navigator as { userAgentData?: { platform: string } }).userAgentData
+      ?.platform ?? navigator.userAgent,
+  )
 
-  if (searchButton) {
-    rememberVisit(searchButton.dataset.elysiumSearch ?? '', {
+  function labelSearchKeys() {
+    for (const key of document.querySelectorAll('[data-elysium-search] kbd')) {
+      if (!searchKey) key.remove()
+      else if (!mac) key.textContent = 'Ctrl K'
+    }
+  }
+
+  function remember() {
+    rememberVisit(index, {
       route: location.pathname,
       title:
         document.querySelector('h1')?.textContent?.trim() || document.title,
     })
+  }
+
+  if (searchButton) {
     const search = async () => {
       const { openSearch } = await import('./search.ts')
       if (signal.aborted) return
       openSearch(
-        searchButton.dataset.elysiumSearch ?? '',
+        index,
         JSON.parse(searchButton.dataset.elysiumLabels ?? '{}') as SearchLabels,
       )
     }
-    const mac = /mac|iphone|ipad/i.test(
-      (navigator as { userAgentData?: { platform: string } }).userAgentData
-        ?.platform ?? navigator.userAgent,
-    )
-    for (const button of document.querySelectorAll('[data-elysium-search]')) {
-      on(button, 'click', search)
-      const key = button.querySelector('kbd')
-      if (key && !searchKey) key.remove()
-      else if (key && !mac) key.textContent = 'Ctrl K'
-    }
+    on(document, 'click', ({ target }) => {
+      if (target instanceof Element && target.closest('[data-elysium-search]'))
+        search()
+    })
     if (searchKey)
       on(window, 'keydown', (event) => {
         const keyEvent = event as KeyboardEvent
@@ -183,5 +199,21 @@ export function startDocs({
   }
 
   signal.addEventListener('abort', copyButtons(document))
+
+  /** What each page needs, the first one and those swapped in. */
+  function startPage() {
+    findSections()
+    if (!searchButton) return
+    labelSearchKeys()
+    remember()
+  }
+  startPage()
+  on(document, PAGE_EVENT, startPage)
+
+  const off = document.querySelector(
+    'meta[name="elysium-instant-pages"][content="off"]',
+  )
+  if (instantPages && index && !off)
+    startInstantPages(index.replace(/\/[^/]*$/, ''), signal)
   return () => controller.abort()
 }
