@@ -27,24 +27,42 @@ body {
 }
 
 .elysium-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
-  max-width: 104rem;
+  max-width: 90rem;
   margin: 0 auto;
-  padding: 2rem 1rem 5rem;
+  padding: 0 1rem 6rem;
 }
 
-@media (width >= 48rem) {
+.elysium-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 48rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding-top: 0.75rem;
+}
+
+@media (width >= 64rem) {
   .elysium-layout {
-    grid-template-columns: 20rem minmax(0, 1fr);
-    gap: 3rem;
-    padding-top: 3rem;
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    padding-inline: 0;
+  }
+
+  .elysium-main {
+    max-width: 52rem;
+    padding: 1.5rem 2rem 0;
   }
 }
 
-@media (width >= 96rem) {
+@media (width >= 80rem) {
   .elysium-layout {
-    grid-template-columns: 20rem minmax(0, 1fr) 20rem;
+    grid-template-columns: 17rem minmax(0, 1fr) 14rem;
+    padding-right: clamp(2rem, 50vw - 41rem, 4rem);
+  }
+
+  .elysium-main {
+    max-width: 53rem;
+    padding-right: 3rem;
+    margin-right: 0;
   }
 }

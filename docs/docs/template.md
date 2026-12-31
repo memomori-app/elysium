@@ -39,7 +39,7 @@ not know fails the build, so a typo never reaches readers.
 | `{{.nav}}`            | a `details` menu for phones and a sticky `nav`, each with the search button      |
 | `{{.search}}`         | the search button alone, for a page without `{{.nav}}`                           |
 | `{{.content}}`        | the rendered page; wrap it in `.charon`                                          |
-| `{{.contentsInline}}` | "On this page" for narrow screens, to put above the content                      |
+| `{{.contentsInline}}` | "On this page" above the content; `docs.css` hides it                            |
 | `{{.contents}}`       | the "On this page" column                                                        |
 | `{{.footer}}`         | the previous and next links                                                      |
 | `{{.meta}}`           | the icon, description, Open Graph and Twitter tags, with the card if `og` is set |
