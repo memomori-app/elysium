@@ -1,5 +1,11 @@
+/* Shade's grays. A site's own values on :root win over these. */
 :where(:root) {
   --elysium-font: 'JetBrains Mono', ui-monospace, monospace;
+  --charon-captions: light-dark(#595959, #adadad);
+  --charon-counters: light-dark(#595959, #adadad);
+  --charon-hr: light-dark(#e9e9e9, #303030);
+  --charon-td-borders: light-dark(#e9e9e9, #303030);
+  --charon-th-borders: light-dark(#d4d4d4, #484848);
 }
 
 /* The reader's system theme, or light when it does not say. */
@@ -21,15 +27,21 @@ body {
   background: var(--charon-background);
 }
 
+:where(:focus-visible) {
+  outline: 2px solid var(--charon-headings);
+  outline-offset: 2px;
+}
+
 :is(code, kbd, pre, samp) {
   font-family: inherit;
   font-variant-ligatures: none;
 }
 
 .elysium-layout {
+  --_gutter: 1rem;
   max-width: 90rem;
   margin: 0 auto;
-  padding: 0 1rem 6rem;
+  padding: 0 var(--_gutter) 6rem;
 }
 
 .elysium-main {
@@ -45,7 +57,13 @@ body {
   padding-top: 1.5rem;
 }
 
-@media (width >= 64rem) {
+@media (width >= 40rem) {
+  .elysium-layout {
+    --_gutter: 2rem;
+  }
+}
+
+@media (width >= 64rem), (width >= 46.5rem) and (height >= 37.5rem) {
   .elysium-layout {
     display: grid;
     grid-template-columns: 17rem minmax(0, 1fr);

@@ -54,20 +54,23 @@ styles, `docs.css` and `docs-layout.css`.
 - `docs.css` styles the title row, the sidebar, "On this page", previous and
   next, and the search dialog, all from the `--charon-*`
   [tokens](https://charon.zerousers.com/docs/styles#colors).
-- `docs-layout.css` lays out the three columns and sets the font.
+- `docs-layout.css` lays out the three columns, and sets the font and Shade's grays.
 - `fonts.css` declares JetBrains Mono, which Elysium ships.
+
+The sidebar shows from 64rem, and from 46.5rem on a screen at least 37.5rem
+high, such as a tablet. A layout of your own needs the same breakpoint.
 
 Change colors through the tokens, as on any Charon page. The sidebar and the
 search dialog take tokens of their own, each with a fallback:
 
-| Token                      | Used for                                       | Fallback                        |
-| -------------------------- | ---------------------------------------------- | ------------------------------- |
-| `--elysium-text`           | page text and links in the sidebar             | `--charon-body`, a little paler |
-| `--elysium-active`         | background of the current link, paler on hover | a gray from `--charon-body`     |
-| `--elysium-surface`        | dialog background                              | `--charon-background`           |
-| `--elysium-surface-subtle` | dialog footer                                  | none                            |
-| `--elysium-faint`          | icons and secondary text                       | `--charon-captions`             |
-| `--elysium-highlight`      | matched words                                  | a pale yellow                   |
+| Token                      | Used for                                       | Fallback                         |
+| -------------------------- | ---------------------------------------------- | -------------------------------- |
+| `--elysium-text`           | page text and links in the sidebar             | `--charon-body`, a little paler  |
+| `--elysium-active`         | background of the current link, paler on hover | a gray from `--charon-body`      |
+| `--elysium-surface`        | dialog, sheet and button background            | white, or a lighter background   |
+| `--elysium-surface-subtle` | dialog footer                                  | none                             |
+| `--elysium-faint`          | icons and secondary text                       | `--charon-captions`, close to it |
+| `--elysium-highlight`      | matched words                                  | a pale yellow                    |
 
 To restyle the CLI's site, give it a [template](template.md) that links your
 own stylesheet after `_elysium/index.css`.
