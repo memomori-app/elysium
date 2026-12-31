@@ -140,6 +140,16 @@
   height: 1rem;
 }
 
+/* The moon shows on a light page and the sun on a dark one. */
+.elysium-sun {
+  stroke: transparent;
+  stroke: light-dark(transparent, currentColor);
+}
+
+.elysium-moon {
+  stroke: light-dark(currentColor, transparent);
+}
+
 @media (scripting: none) {
   [data-elysium-theme] {
     display: none;
