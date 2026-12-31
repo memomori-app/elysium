@@ -44,6 +44,9 @@ template prints one as `{{.labels.search}}`.
 
 ## Styles
 
+The default theme follows [Shade](https://shade.zerousers.com), the design system
+of MemoMori, in plain CSS.
+
 `docs-site.css` is the whole default theme: Charon's page styles, the module
 styles, `docs.css` and `docs-layout.css`.
 

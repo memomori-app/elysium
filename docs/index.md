@@ -30,6 +30,12 @@ export default { plugins: [docs()] }
 
 See [Build with Vite](docs/vite.md).
 
+## The look
+
+Elysium follows [Shade](https://shade.zerousers.com), the design system of
+MemoMori, but uses no React. To change the look, see
+[Labels and styles](docs/labels.md).
+
 ## Related projects
 
 Elysium builds the docs of [MemoMori](https://memomori.app), a Markdown notes
