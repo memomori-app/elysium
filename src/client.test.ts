@@ -53,3 +53,19 @@ test('startDocs returns a cleanup function that removes its listeners', () => {
   )
   expect(click).not.toHaveBeenCalled()
 })
+
+test('a link to a heading in a closed tab opens that tab', async () => {
+  document.body.innerHTML = `
+    <a href="#baths">Baths</a>
+    <div class="layout layout-tabs">
+      <section class="layout-tab" data-title="Food"><p>Noodles</p></section>
+      <section class="layout-tab" data-title="Baths"><h2 id="baths">Baths</h2></section>
+    </div>`
+  const stop = startDocs()
+  const heading = document.getElementById('baths')!
+  expect(heading.checkVisibility()).toBe(false)
+  document.querySelector('a')!.click()
+  await vi.waitFor(() => expect(heading.checkVisibility()).toBe(true))
+  stop()
+  history.replaceState(null, '', location.pathname + location.search)
+})

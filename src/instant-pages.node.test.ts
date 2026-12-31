@@ -31,9 +31,12 @@ afterEach(async () => {
 afterAll(() => browser.close())
 
 const long = Array.from({ length: 80 }, (_, i) => `Line ${i}`).join('\n\n')
+const tabs = (last: string) =>
+  `::: tabs\n::: tab {title="First"}\nText\n:::\n::: tab {title="Second"}\n${last}\n:::\n:::`
 const files = {
-  'index.md': `# Home\n\n[Down](a.md#deep) [File](notes.txt)\n\n${long}`,
+  'index.md': `# Home\n\n[Down](a.md#deep) [File](notes.txt) [Tab](tabs.md#closed)\n\n${tabs('Home text')}\n\n${long}`,
   'a.md': `# Page A\n\n## One\n\n$x^2$\n\n## Two\n\n${long}\n\n## Deep\n\n${long}`,
+  'tabs.md': `# Page Tabs\n\n${long}\n\n${tabs('## Closed')}\n\n${long}`,
   'b.md': `---\ntemplate: other\n---\n# Page B\n\nText`,
   'notes.txt': 'plain',
   '_templates/other.html': `{{template "elysium" .}}{{define "elysium-body"}}<div>{{.nav}}<div class="elysium-main">{{.content}}</div></div>{{end}}`,
@@ -136,6 +139,28 @@ test('elysium:page comes once the page is in place and scrolled', async () => {
   await expect
     .poll(() => page.evaluate(() => (window as { seen?: string }).seen))
     .toBe('#deeptrue')
+})
+
+test('tabs work on a swapped page, and a link opens the tab it points into', async () => {
+  await open()
+  await page.getByRole('tab', { name: 'Second' }).click()
+  await nav('Page Tabs').click()
+  await title('Page Tabs')
+  expect(await page.locator('#closed').isVisible()).toBe(false)
+  await page.getByRole('tab', { name: 'Second' }).click()
+  expect(await page.locator('#closed').isVisible()).toBe(true)
+
+  await nav('Home').click()
+  await title('Home')
+  await page.getByRole('link', { name: 'Tab', exact: true }).click()
+  await title('Page Tabs')
+  await expect
+    .poll(() =>
+      page.locator('#closed').evaluate((it) => it.getBoundingClientRect().top),
+    )
+    .toBeLessThan(200)
+  expect(await page.locator('#closed').isVisible()).toBe(true)
+  expect(await stayed()).toBe(true)
 })
 
 test('the last link clicked wins over a slower one', async () => {

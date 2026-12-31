@@ -1,5 +1,9 @@
 import { copyButtons } from '@memomori-app/charon/copy-buttons'
 import { pageColorScheme } from '@memomori-app/charon/map-style'
+import {
+  layoutControls,
+  revealInLayouts,
+} from '@memomori-app/charon/layout-controls'
 import { PAGE_EVENT, startInstantPages } from './instant-pages.ts'
 import type { SearchLabels } from './labels.ts'
 import { rememberVisit } from './recent.ts'
@@ -55,6 +59,25 @@ export function startDocs({
       { passive: true },
     )
   }
+
+  const layouts = layoutControls()
+  signal.addEventListener('abort', () => layouts.stop())
+
+  function revealHash() {
+    const id = decodeURIComponent(location.hash.slice(1))
+    const target = id && document.getElementById(id)
+    if (!target || !target.closest('.layout')) return
+    revealInLayouts(target)
+    target.scrollIntoView()
+  }
+
+  on(window, 'hashchange', revealHash)
+  on(document, 'click', (event) => {
+    const link =
+      event.target instanceof Element && event.target.closest('a[href]')
+    if (link && (link as HTMLAnchorElement).hash === location.hash)
+      setTimeout(revealHash)
+  })
 
   type Spy = { link: HTMLAnchorElement; heading: HTMLElement | null }
   let spies: Spy[] = []
@@ -224,6 +247,9 @@ export function startDocs({
 
   /** What each page needs, the first one and those swapped in. */
   function startPage() {
+    layouts.reset()
+    layouts.take()
+    revealHash()
     findSections()
     if (!searchButton) return
     labelSearchKeys()

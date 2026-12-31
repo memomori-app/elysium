@@ -31,6 +31,7 @@ CLI's theme runs it for you. It:
 - turns to the previous or next page on <kbd>←</kbd> and <kbd>→</kbd>
 - opens search on <kbd>Ctrl</kbd> <kbd>K</kbd>
 - runs the copy button on each code block
+- runs tabs and sliders, and opens the tab, item or slide a link points into
 - opens pages without a page load
 
 The arrow keys scroll a code block or table that scrolls sideways instead of
