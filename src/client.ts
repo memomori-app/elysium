@@ -1,10 +1,13 @@
 import { copyButtons } from '@memomori-app/charon/copy-buttons'
+import { startInstantPages } from './instant-pages.ts'
 import type { SearchLabels } from './labels.ts'
 import { rememberVisit } from './recent.ts'
 
 export type DocsClientOptions = {
   arrowKeys?: boolean
   searchKey?: boolean
+  /** Opens the site's pages without a page load; default: true. */
+  instantPages?: boolean
 }
 
 function scrollsSideways(target: EventTarget | null): boolean {
@@ -24,6 +27,7 @@ function scrollsSideways(target: EventTarget | null): boolean {
 export function startDocs({
   arrowKeys = true,
   searchKey = true,
+  instantPages = true,
 }: DocsClientOptions = {}): () => void {
   const controller = new AbortController()
   const { signal } = controller
@@ -50,14 +54,20 @@ export function startDocs({
     )
   }
 
-  const spies = [
-    ...document.querySelectorAll<HTMLAnchorElement>('a[data-elysium-spy]'),
-  ].map((link) => ({
-    link,
-    heading: document.getElementById(link.getAttribute('href')!.slice(1)),
-  }))
+  type Spy = { link: HTMLAnchorElement; heading: HTMLElement | null }
+  let spies: Spy[] = []
+  let marked: Spy | undefined
 
-  let marked: (typeof spies)[number] | undefined
+  function findSections() {
+    spies = [
+      ...document.querySelectorAll<HTMLAnchorElement>('a[data-elysium-spy]'),
+    ].map((link) => ({
+      link,
+      heading: document.getElementById(link.getAttribute('href')!.slice(1)),
+    }))
+    marked = undefined
+    markSection()
+  }
 
   function markSection() {
     const atEnd =
@@ -91,23 +101,21 @@ export function startDocs({
       list.scrollTop += item.bottom - box.bottom
   }
 
-  if (spies.length) {
-    let queued = false
-    on(
-      window,
-      'scroll',
-      () => {
-        if (queued) return
-        queued = true
-        requestAnimationFrame(() => {
-          queued = false
-          if (!signal.aborted) markSection()
-        })
-      },
-      { passive: true },
-    )
-    markSection()
-  }
+  let queued = false
+  on(
+    window,
+    'scroll',
+    () => {
+      if (queued || !spies.length) return
+      queued = true
+      requestAnimationFrame(() => {
+        queued = false
+        if (!signal.aborted) markSection()
+      })
+    },
+    { passive: true },
+  )
+  findSections()
 
   if (arrowKeys)
     on(window, 'keydown', (event) => {
@@ -143,12 +151,16 @@ export function startDocs({
     '[data-elysium-search]',
   )
 
-  if (searchButton) {
-    rememberVisit(searchButton.dataset.elysiumSearch ?? '', {
+  function remember() {
+    rememberVisit(searchButton?.dataset.elysiumSearch ?? '', {
       route: location.pathname,
       title:
         document.querySelector('h1')?.textContent?.trim() || document.title,
     })
+  }
+
+  if (searchButton) {
+    remember()
     const search = async () => {
       const { openSearch } = await import('./search.ts')
       if (signal.aborted) return
@@ -183,5 +195,15 @@ export function startDocs({
   }
 
   signal.addEventListener('abort', copyButtons(document))
+
+  const index = searchButton?.dataset.elysiumSearch
+  const off = document.querySelector(
+    'meta[name="elysium-instant-pages"][content="off"]',
+  )
+  if (instantPages && index && !off)
+    startInstantPages(index.replace(/\/[^/]*$/, ''), signal, () => {
+      findSections()
+      remember()
+    })
   return () => controller.abort()
 }

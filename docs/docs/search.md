@@ -31,10 +31,12 @@ CLI's theme runs it for you. It:
 - turns to the previous or next page on <kbd>←</kbd> and <kbd>→</kbd>
 - opens search on <kbd>Ctrl</kbd> <kbd>K</kbd>
 - runs the copy button on each code block
+- opens pages without a page load
 
 The arrow keys scroll a code block or table that scrolls sideways instead of
 turning the page, and do nothing while you select text. Pass
-`{ arrowKeys: false }` or `{ searchKey: false }` to turn off either key.
+`{ arrowKeys: false }` or `{ searchKey: false }` to turn off either key, and
+`{ instantPages: false }` to load every page in full.
 
 `startDocs()` returns a function that removes every listener it added. Call it
 before you run `startDocs()` again, as on a site that swaps pages without a
@@ -46,6 +48,36 @@ copy buttons of your own:
 ```html
 <button data-copy="npm install @memomori-app/elysium">Copy</button>
 ```
+
+## Instant pages
+
+A link to another page of the site swaps in that page's content without a page
+load. The sidebar, its scroll position and the theme stay as they are. The
+script fetches the page when the reader points at the link, so it is often
+there before the click.
+
+- Only `.elysium-main` and "On this page" change, along with the page's title
+  and the rest of its `head`. When anything else differs, as with another
+  [template](template.md), the page loads in full.
+- Every page is still a file of its own. It loads as usual without JavaScript,
+  and in browsers without the
+  [Navigation API](https://developer.mozilla.org/en-US/docs/Web/API/Navigation_API),
+  such as Firefox before 147 and Safari before 26.2.
+
+It is on by default. To turn it off, set `instantPages` in `elysium.json`, or
+in the options of the Vite plugin, `createDocs` or `buildDocs`:
+
+```json
+{ "instantPages": false }
+```
+
+> [!WARNING] Scripts of your own
+> A script in your template runs once, not on every page. If it changes the
+> content, such as one that draws charts, run it again after each swap:
+>
+> ```js
+> document.addEventListener('elysium:page', drawCharts)
+> ```
 
 ## For agents and crawlers
 

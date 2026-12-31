@@ -704,7 +704,31 @@
   }
 }
 
+/* A page that takes a while to open without a page load. */
+[data-elysium-loading]::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: 2px;
+  background: var(--charon-headings);
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  [data-elysium-loading]::before {
+    transform-origin: left;
+    animation: elysium-loading 8s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+  }
+
+  @keyframes elysium-loading {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(0.95);
+    }
+  }
+
   :root:has(.elysium-nav),
   .elysium-contents,
   .elysium-nav-pages,

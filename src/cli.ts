@@ -30,7 +30,8 @@ Build a docs site from every Markdown file under <dir>.
       --og-font <file>    draw the cards in this TTF, OTF or WOFF font
                           instead; give it twice for a bold title
       --config <file>     JSON with any of the above, plus sections, links,
-                          icon, font, lang, labels and contents;
+                          icon, font, lang, labels, contents and
+                          instantPages;
                           default: <dir>/elysium.json
   -h, --help              show this help
 `
