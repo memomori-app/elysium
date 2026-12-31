@@ -45,7 +45,7 @@ not know fails the build, so a typo never reaches readers.
 | `{{.footer}}`         | the previous and next links                                                                            |
 | `{{.meta}}`           | the icon, description, Open Graph and Twitter tags, with the card if `og` is set                       |
 | `{{.head}}`           | extra head tags: the KaTeX stylesheet, the `font` stylesheet and family, and the `instantPages` switch |
-| `{{.themeScript}}`    | the script that applies the reader's saved light or dark; empty with `header.theme` off                |
+| `{{.themeScript}}`    | the script that applies the reader's saved light or dark; empty without the theme button               |
 | `{{.frontmatter}}`    | the page's [frontmatter](#frontmatter), every string escaped                                           |
 | `{{.labels}}`         | the [labels](labels.md), escaped, such as `{{.labels.search}}`                                         |
 

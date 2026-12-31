@@ -46,7 +46,7 @@ export type Header = {
   /** Icon links beside the theme button, such as to the repository. */
   links?: HeaderLink[]
   /** Whether to show the light and dark button; default: true. */
-  theme?: boolean
+  themeButton?: boolean
 }
 
 const isSvg = (text: string) => /^\s*<svg[\s/>]/i.test(text)
@@ -113,7 +113,7 @@ export function sidebarHtml(
   site: Site,
   labels: Labels,
   name: string,
-  { logo, links = [], theme = true }: Header = {},
+  { logo, links = [], themeButton = true }: Header = {},
 ): string {
   const groups = groupsHtml(site)
   const docs = escapeHtml(labels.docs)
@@ -127,7 +127,7 @@ export function sidebarHtml(
   const tools = [
     '<div class="elysium-tools">',
     ...links.map(linkHtml),
-    theme
+    themeButton
       ? `<button type="button" data-elysium-theme aria-label="${escapeHtml(labels.theme)}" class="elysium-icon-button">${THEME_ICON}</button>`
       : '',
     '</div>',
@@ -149,8 +149,11 @@ export function sidebarHtml(
 }
 
 /** The tag that applies the reader's saved theme before the page paints. */
-export function themeScriptHtml(base: string, { theme = true }: Header = {}) {
-  return theme
+export function themeScriptHtml(
+  base: string,
+  { themeButton = true }: Header = {},
+) {
+  return themeButton
     ? `<script src="${themeRouteOf(base, 'theme.js')}"></script>`
     : ''
 }

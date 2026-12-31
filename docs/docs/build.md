@@ -86,6 +86,7 @@ the file:
 |                  | `links`        | `{}`                                             |
 |                  | `icon`         | none                                             |
 |                  | `header`       | the name and a theme button                      |
+|                  | `theme`        | `system`                                         |
 |                  | `font`         | JetBrains Mono                                   |
 |                  | `lang`         | `en`                                             |
 |                  | `labels`       | English                                          |
@@ -103,6 +104,8 @@ the file:
   this page" list.
 - `instantPages` opens a link to another page of the site without a page load.
   Set it to `false` to turn that off. See [Instant pages](search.md#instant-pages).
+- `theme` is `system`, `light` or `dark`. See
+  [Light and dark](labels.md#light-and-dark).
 - `font` sets the family every page uses, and a stylesheet to link. See
   [Font](labels.md#font).
 - `icon` is the URL of the favicon, such as `/favicon.svg` or a `data:` URL.
@@ -123,11 +126,11 @@ logo and links beside it:
 }
 ```
 
-| Key     | Means                                                      |
-| ------- | ---------------------------------------------------------- |
-| `logo`  | the URL of a picture, or `<svg>` markup                    |
-| `links` | icon links, each with an `icon`, an `href` and a `label`   |
-| `theme` | `false` removes the light and dark button; default: `true` |
+| Key           | Means                                                      |
+| ------------- | ---------------------------------------------------------- |
+| `logo`        | the URL of a picture, or `<svg>` markup                    |
+| `links`       | icon links, each with an `icon`, an `href` and a `label`   |
+| `themeButton` | `false` removes the light and dark button; default: `true` |
 
 - A logo given as `<svg>` markup can use `currentColor`, so it is black in light
   and white in dark. It goes into the page twice, so leave out `id`s. A picture

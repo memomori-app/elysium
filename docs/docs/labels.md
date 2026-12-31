@@ -84,8 +84,19 @@ When the system states no preference, or the browser is too old for
 `light-dark()`, the page is light.
 
 The button in the [header](build.md#header) switches between the two and
-remembers the choice in the browser, under `elysium-theme` in `localStorage`. To
-keep every reader on their system's setting, set `header.theme` to `false`.
+remembers the choice in the browser, under `elysium-theme` in `localStorage`.
+
+Set `theme` to pick the colors a page opens in:
+
+- `system` follows the reader's system. This is the default.
+- `light` and `dark` open every page in that one, until the reader clicks the
+  button.
+
+To keep every reader on your choice, remove the button too:
+
+```json
+{ "theme": "dark", "header": { "themeButton": false } }
+```
 
 In a [template](template.md) of your own, give a button the attribute
 `data-elysium-theme` and Elysium's script does the same. Put `{{.themeScript}}`

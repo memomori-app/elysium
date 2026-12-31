@@ -128,6 +128,11 @@ export type DocsOptions = {
   icon?: string
   /** The logo, links and theme button beside the site name. */
   header?: Header
+  /**
+   * The colors a page opens in: the reader's system setting, or always light or
+   * dark. A choice made with the theme button wins; default: `system`.
+   */
+  theme?: Theme
   lang?: string
   labels?: Partial<Labels>
   contents?: { minHeadings?: number }
@@ -211,6 +216,18 @@ function fontHead({ family, stylesheet }: DocsFont = {}): string {
     ? `<style>:root{--elysium-font:${family.replaceAll('<', '\\3c ')}}</style>`
     : ''
   return link + style
+}
+
+const THEMES = ['system', 'light', 'dark'] as const
+export type Theme = (typeof THEMES)[number]
+
+/** Browsers without light-dark() only have the light colors, so they stay light. */
+function themeHead(theme: Theme = 'system'): string {
+  if (!THEMES.includes(theme))
+    throw new ElysiumError(`no theme "${theme}"; use ${THEMES.join(', ')}`)
+  return theme === 'system'
+    ? ''
+    : `<style>@supports (color:light-dark(#000,#fff)){:root{color-scheme:${theme}}}</style>`
 }
 
 function escapedData(value: unknown): unknown {
@@ -597,6 +614,7 @@ export function createDocs(options: DocsOptions): Docs {
       footer: stepsHtml(now.site, slug, labels),
       head:
         fontHead(options.font) +
+        themeHead(options.theme) +
         math +
         (options.instantPages === false
           ? '<meta name="elysium-instant-pages" content="off">'

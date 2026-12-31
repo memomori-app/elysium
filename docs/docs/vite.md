@@ -37,6 +37,7 @@ so the rest of your app still runs.
 | `og`       |                                                  | turns on [social cards](social-cards.md)                                                            |
 | `icon`     |                                                  | URL of the favicon                                                                                  |
 | `header`   | the name and a theme button                      | the logo, links and theme button; see [Header](build.md#header)                                     |
+| `theme`    | `system`                                         | the colors a page opens in: `system`, `light` or `dark`                                             |
 | `font`     | JetBrains Mono                                   | the family every page uses, and its stylesheet; see [Font](labels.md#font)                          |
 | `lang`     | `en`                                             | `{{.lang}}` and the date format                                                                     |
 | `labels`   | English                                          | the words around each page; see [Labels](labels.md)                                                 |

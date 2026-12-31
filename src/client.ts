@@ -1,4 +1,5 @@
 import { copyButtons } from '@memomori-app/charon/copy-buttons'
+import { pageColorScheme } from '@memomori-app/charon/map-style'
 import { PAGE_EVENT, startInstantPages } from './instant-pages.ts'
 import type { SearchLabels } from './labels.ts'
 import { rememberVisit } from './recent.ts'
@@ -207,10 +208,7 @@ export function startDocs({
         !target.closest('[data-elysium-theme]')
       )
         return
-      const shown =
-        root.style.colorScheme ||
-        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-      const theme = shown === 'dark' ? 'light' : 'dark'
+      const theme = pageColorScheme(root) === 'dark' ? 'light' : 'dark'
       root.style.colorScheme = theme
       try {
         localStorage.setItem(THEME_KEY, theme)

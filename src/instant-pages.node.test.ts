@@ -191,3 +191,26 @@ test('the theme button switches the colors and a full load keeps the choice', as
   await button.click()
   expect(await scheme()).toBe('light')
 })
+
+test('a dark site opens dark on a light system, and its button turns it light first', async () => {
+  await open({ theme: 'dark' })
+  const background = () =>
+    page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const dark = await background()
+  await page.getByRole('button', { name: 'light and dark' }).click()
+  const light = await background()
+  expect(light).not.toBe(dark)
+  await page.goto(new URL('/a', page.url()).href)
+  expect(await background()).toBe(light)
+})
+
+test('without the theme button every reader gets the theme of the site, also one who picked another before', async () => {
+  await open({ theme: 'light', header: { themeButton: false } })
+  await page.evaluate(() => localStorage.setItem('elysium-theme', 'dark'))
+  await page.reload()
+  expect(
+    await page.evaluate(
+      () => getComputedStyle(document.documentElement).colorScheme,
+    ),
+  ).toBe('light')
+})

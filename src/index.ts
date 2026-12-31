@@ -7,6 +7,7 @@ export {
   type DocsOptions,
   type Header,
   type HeaderLink,
+  type Theme,
   type Served,
 } from './build.ts'
 export {
