@@ -53,15 +53,17 @@ styles, `docs.css` and `docs-layout.css`.
 - `docs-layout.css` lays out the three columns and sets the font.
 - `fonts.css` declares JetBrains Mono, which Elysium ships.
 
-Change colors through the tokens, as on any Charon page. The search dialog
-takes four tokens of its own, each with a fallback:
+Change colors through the tokens, as on any Charon page. The sidebar and the
+search dialog take tokens of their own, each with a fallback:
 
-| Token                      | Used for                 | Fallback                          |
-| -------------------------- | ------------------------ | --------------------------------- |
-| `--elysium-surface`        | dialog background        | `--charon-background`             |
-| `--elysium-surface-subtle` | dialog footer            | `--charon-code-inline-background` |
-| `--elysium-faint`          | icons and secondary text | `--charon-captions`               |
-| `--elysium-highlight`      | matched words            | a pale yellow                     |
+| Token                      | Used for                                       | Fallback                        |
+| -------------------------- | ---------------------------------------------- | ------------------------------- |
+| `--elysium-text`           | page text and links in the sidebar             | `--charon-body`, a little paler |
+| `--elysium-active`         | background of the current link, paler on hover | a gray from `--charon-body`     |
+| `--elysium-surface`        | dialog background                              | `--charon-background`           |
+| `--elysium-surface-subtle` | dialog footer                                  | none                            |
+| `--elysium-faint`          | icons and secondary text                       | `--charon-captions`             |
+| `--elysium-highlight`      | matched words                                  | a pale yellow                   |
 
 To restyle the CLI's site, give it a [template](template.md) that links your
 own stylesheet after `_elysium/index.css`.

@@ -38,11 +38,11 @@ export function navHtml(site: Site, labels: Labels): string {
   const docs = escapeHtml(labels.docs)
   return [
     '<div class="elysium-phone">',
-    search,
     '<details class="elysium-menu">',
     `<summary>${escapeHtml(labels.menu)}</summary>`,
     `<nav aria-label="${docs}">${groups}</nav>`,
     '</details>',
+    search,
     '</div>',
     `<div class="elysium-nav">${search}<nav aria-label="${docs}" class="elysium-nav-pages">${groups}</nav></div>`,
   ].join('')

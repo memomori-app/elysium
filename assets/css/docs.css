@@ -16,134 +16,297 @@
   list-style: none;
 }
 
-:is(.elysium-menu, .elysium-nav, .elysium-contents) a,
-.elysium-step {
-  color: inherit;
-  text-decoration: none;
-  transition: color 150ms;
+:is(.elysium-main, .elysium-menu, .elysium-nav, .elysium-contents) {
+  --_text: var(
+    --elysium-text,
+    color-mix(in srgb, var(--charon-body) 90%, var(--charon-background))
+  );
 }
 
-:is(.elysium-menu, .elysium-nav) a[aria-current='page'],
-.elysium-contents a[aria-current] {
-  font-weight: 500;
+.elysium-menu,
+.elysium-nav,
+.elysium-contents {
+  --_active: var(
+    --elysium-active,
+    light-dark(
+      color-mix(in srgb, var(--charon-body) 12%, var(--charon-background)),
+      color-mix(in srgb, var(--charon-body) 25%, var(--charon-background))
+    )
+  );
+}
+
+:is(.elysium-menu, .elysium-nav, .elysium-contents) .elysium-label {
+  padding: 0 0.75rem 0.5rem;
+  font-weight: 600;
+}
+
+:is(.elysium-menu, .elysium-nav, .elysium-contents) ul {
+  display: grid;
+  gap: 0.125rem;
+}
+
+:is(.elysium-menu, .elysium-nav, .elysium-contents) a {
+  display: block;
+  border-radius: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--_text);
+  text-decoration: none;
+  outline-offset: -2px;
+}
+
+:is(.elysium-menu, .elysium-nav, .elysium-contents) a[aria-current] {
   color: var(--charon-headings);
+  background: color-mix(in srgb, var(--_active) 80%, transparent);
 }
 
 /* Narrow screens: search and a menu above the page. */
 
 .elysium-phone {
-  display: grid;
-  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: -1rem;
+  padding: 0.625rem 1rem;
+  background: var(--charon-background);
+}
+
+.elysium-phone .elysium-search-button {
+  flex: 1;
+  width: auto;
 }
 
 .elysium-menu {
-  border-bottom: 1px solid var(--charon-hr);
-  padding-bottom: 1rem;
+  flex: none;
+  order: -1;
   color: var(--charon-captions);
 }
 
+/* Lines in place of the label, which screen readers still read. */
 .elysium-menu summary {
-  cursor: pointer;
+  position: relative;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  font-size: 0;
+  list-style: none;
   color: var(--charon-headings);
+  cursor: pointer;
+}
+
+.elysium-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.elysium-menu summary::before {
+  content: '';
+  position: absolute;
+  inset: 0.75rem 0.6875rem;
+  background:
+    linear-gradient(currentColor 0 0) top / 100% 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) bottom / 100% 1.5px no-repeat;
 }
 
 .elysium-menu nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
   display: grid;
+  align-content: start;
   gap: 1.5rem;
-  padding-top: 1rem;
+  height: calc(100dvh - 3.5rem);
+  box-sizing: border-box;
+  padding: 0.5rem 1rem 2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--charon-background);
 }
 
-/* Wide screens: the nav and "On this page" beside the article. Their padding
-   mirrors, so both sit the same distance from the article and the edges. */
+/* Wide screens: the nav and "On this page" beside the article. */
 
 .elysium-nav,
 .elysium-contents {
   position: sticky;
-  top: 2rem;
   display: none;
-  max-height: calc(100dvh - 4rem);
   align-self: start;
+  box-sizing: border-box;
   color: var(--charon-captions);
 }
 
 .elysium-nav {
+  top: 0;
   flex-direction: column;
   gap: 1.5rem;
-  padding-inline: 0.75rem 3.25rem;
+  max-height: 100dvh;
+  padding: 1.5rem 0.75rem;
 }
 
 /* The negative margin gives focus rings room the scroll box would clip. */
 .elysium-nav-pages {
   display: grid;
-  gap: 2rem;
+  gap: 1.5rem;
   min-height: 0;
   margin: -0.25rem -0.25rem 0;
   padding: 0.25rem;
   overflow-y: auto;
 }
 
-.elysium-nav-group {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.elysium-nav-group ul {
-  display: grid;
-  gap: 0.375rem;
-}
-
 .elysium-contents {
-  padding: 0 0.75rem 0.25rem 3.25rem;
+  top: 0;
+  max-height: 100dvh;
+  padding-block: 1.5rem;
   overflow-y: auto;
 }
 
-.elysium-contents .elysium-label {
-  margin-bottom: 0.5rem;
-}
-
-.elysium-contents > ul {
-  display: grid;
-  gap: 0.625rem;
-}
-
 .elysium-contents ul ul {
-  display: grid;
-  gap: 0.375rem;
-  margin-top: 0.375rem;
-  border-left: 1px solid var(--charon-hr);
-  padding-left: 0.75rem;
+  margin-top: 0.125rem;
+}
+
+.elysium-contents ul ul a {
+  padding-left: 1.5rem;
 }
 
 .elysium-contents-empty {
   display: none;
 }
 
-/* The article: its title row, last update, and previous and next. */
+/* The article: its title row, text, last update, and previous and next. */
 
 .elysium-title {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  margin-bottom: 1.75rem;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 
-.elysium-title h1 {
+:where(.elysium-main) .charon {
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+  color: var(--_text);
+}
+
+.charon :where(.elysium-main h1):not(:where(.not-prose, .not-prose *)) {
+  margin-bottom: 1.25rem;
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 2.25rem;
+  letter-spacing: -0.025em;
+}
+
+.charon .elysium-title h1 {
   margin-bottom: 0;
+}
+
+.charon
+  :where(
+    .elysium-main
+      :is(p, ul, ol, dl, pre, table, blockquote, figure, picture, img, video)
+  ):not(:where(.not-prose, .not-prose *)) {
+  margin-block: 1.25rem;
+}
+
+.charon :where(.elysium-main h2):not(:where(.not-prose, .not-prose *)) {
+  margin-block: 3.25rem 1.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+
+.charon :where(.elysium-main h3):not(:where(.not-prose, .not-prose *)) {
+  margin-block: 2.25rem 1.25rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.charon :where(.elysium-main li):not(:where(.not-prose, .not-prose *)) {
+  margin-block: 0;
+}
+
+.charon
+  :where(.elysium-main li :is(ul, ol)):not(:where(.not-prose, .not-prose *)) {
+  margin-block: 0;
+}
+
+.charon
+  :where(.elysium-main ul > li):not(:where(.not-prose, .not-prose *))::marker {
+  color: inherit;
+}
+
+.charon :where(.elysium-main a):not(:where(.not-prose, .not-prose *)) {
+  font-weight: inherit;
+  text-underline-offset: 4px;
+}
+
+.charon :where(.elysium-main code):not(:where(.not-prose, .not-prose *)) {
+  font-size: 1em;
+}
+
+.charon
+  :where(.elysium-main :is(thead, tbody tr)):not(
+    :where(.not-prose, .not-prose *)
+  ) {
+  border-bottom-width: 0;
+}
+
+.charon :where(.elysium-main thead th):not(:where(.not-prose, .not-prose *)) {
+  font-size: 0.75rem;
+  color: var(--charon-captions);
+}
+
+.charon :where(.elysium-main table):not(:where(.not-prose, .not-prose *)) {
+  font-size: 1em;
+}
+
+/* The code scrolls inside its box, so the copy button stays in the corner. */
+.charon :where(.elysium-main pre.tm-code) {
+  padding: 0;
+  overflow: visible;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+.charon :where(.elysium-main pre.tm-code > code) {
+  display: block;
+  max-height: 600px;
+  border-radius: inherit;
+  padding: 0.75rem 1rem;
+  overflow: auto;
+}
+
+.charon :where(.elysium-main .charon > :first-child) {
+  margin-top: 0;
+}
+
+.elysium-main .charon-contents {
+  display: none;
 }
 
 .elysium-markdown {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 0.5rem;
-  height: 2rem;
+  justify-content: center;
+  gap: 0.375rem;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
   border: 1px solid var(--charon-th-borders);
-  border-radius: 0.375rem;
-  padding-inline: 0.75rem;
-  font-size: 0.75rem;
-  color: var(--charon-body);
+  border-radius: 0.25rem;
+  font-size: 0;
+  font-weight: 500;
+  color: var(--charon-headings);
+  background: var(--charon-background);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.1),
+    0 1px 2px -1px rgb(0 0 0 / 0.1);
   text-decoration: none;
   transition: background-color 150ms;
 }
@@ -155,29 +318,38 @@
 }
 
 .elysium-steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  justify-content: space-between;
   gap: 1rem;
-  margin-top: 4rem;
-  border-top: 1px solid var(--charon-hr);
-  padding-top: 1.5rem;
+  margin-top: 3rem;
 }
 
 .elysium-step {
-  display: grid;
-  justify-items: start;
-  gap: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.75rem;
   color: var(--charon-captions);
+  text-decoration: none;
+}
+
+.elysium-step .elysium-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.elysium-step[data-elysium-step='previous'] .elysium-step-title::before {
+  content: '← ' / '';
 }
 
 .elysium-step[data-elysium-step='next'] {
-  justify-items: end;
   text-align: right;
 }
 
-.elysium-step-title {
-  font-weight: 500;
-  color: var(--charon-headings);
+.elysium-step[data-elysium-step='next'] .elysium-step-title::after {
+  content: ' →' / '';
 }
 
 /* The search button, and the keys it and the dialog show. */
@@ -189,16 +361,15 @@
   gap: 0.5rem;
   width: 100%;
   height: 2.25rem;
-  border: 1px solid var(--charon-th-borders);
+  box-sizing: border-box;
+  border: 1px solid var(--charon-hr);
   border-radius: 0.5rem;
-  padding-inline: 0.625rem 0.4375rem;
+  padding-inline: 0.75rem 0.4375rem;
   font: inherit;
-  color: var(--charon-captions);
+  font-size: 0.875rem;
+  color: var(--elysium-faint, var(--charon-captions));
   background: none;
-  cursor: pointer;
-  transition:
-    color 150ms,
-    background-color 150ms;
+  cursor: text;
 }
 
 .elysium-search-button span {
@@ -235,7 +406,7 @@
   max-height: 70vh;
   margin: 1rem auto auto;
   border: 1px solid var(--charon-hr);
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   padding: 0;
   overflow: hidden;
   color: var(--charon-headings);
@@ -337,8 +508,7 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  border-top: 1px solid var(--charon-hr);
-  padding: 0.5rem;
+  padding: 0 0.5rem 0.5rem;
   overflow-y: auto;
 }
 
@@ -441,15 +611,11 @@
   align-items: center;
   gap: 1rem;
   height: 2.25rem;
-  border-top: 1px solid var(--charon-hr);
-  padding-inline: 0.75rem;
+  padding-inline: 1rem;
   font-size: 0.75rem;
   line-height: 1rem;
   color: var(--charon-captions);
-  background: var(
-    --elysium-surface-subtle,
-    var(--charon-code-inline-background)
-  );
+  background: var(--elysium-surface-subtle, transparent);
 }
 
 .elysium-search-hints {
@@ -472,14 +638,20 @@
 /* Hover, where the pointer can. */
 
 @media (hover: hover) {
-  :is(.elysium-menu, .elysium-nav, .elysium-contents) a:hover,
-  .elysium-step:hover,
-  .elysium-search-button:hover {
+  :is(.elysium-menu, .elysium-nav, .elysium-contents)
+    a:not([aria-current]):hover {
+    background: color-mix(in srgb, var(--_active) 60%, transparent);
+  }
+
+  .elysium-step:hover {
     color: var(--charon-headings);
   }
 
-  .elysium-markdown:hover,
   .elysium-search-button:hover {
+    border-color: var(--charon-counters);
+  }
+
+  :is(.elysium-markdown, .elysium-menu summary):hover {
     background: var(--charon-code-inline-background);
   }
 }
@@ -502,7 +674,13 @@
   }
 }
 
-@media (width >= 48rem) {
+@media (width < 64rem) {
+  :root:has(.elysium-phone) {
+    scroll-padding-top: 4.5rem;
+  }
+}
+
+@media (width >= 64rem) {
   .elysium-phone {
     display: none;
   }
@@ -510,16 +688,19 @@
   .elysium-nav {
     display: flex;
   }
+
+  .elysium-markdown {
+    width: auto;
+    height: 2rem;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
 }
 
-@media (width >= 96rem) {
+@media (width >= 80rem) {
   .elysium-contents,
   .elysium-contents-empty {
     display: block;
-  }
-
-  .charon-contents {
-    display: none;
   }
 }
 
