@@ -1,6 +1,7 @@
 import { posix, resolve, sep } from 'node:path'
 import { folderImages } from '@memomori-app/charon/assets'
 import { decodePath } from '@memomori-app/charon/syntax'
+import type { Containers } from '@memomori-app/charon/containers'
 import type { DiagramOptions } from '@memomori-app/charon/diagrams'
 import { contentsHtml } from '@memomori-app/charon/contents'
 import { fileWithoutComments, hidingComments } from './comments.ts'
@@ -142,6 +143,11 @@ export type DocsOptions = {
    */
   instantPages?: boolean
   fences?: Fences
+  /** `::: name` blocks to add to Charon's own, replace or turn off. */
+  containers?: Containers
+  /** URLs of more stylesheets and module scripts for every page. */
+  stylesheets?: string[]
+  scripts?: string[]
   exclude?: string[]
   updated?: (path: string) => string | undefined
 }
@@ -230,6 +236,16 @@ function themeHead(theme: Theme = 'system'): string {
     : `<style>@supports (color:light-dark(#000,#fff)){:root{color-scheme:${theme}}}</style>`
 }
 
+const assetsHead = ({ stylesheets = [], scripts = [] }: DocsOptions): string =>
+  [
+    ...stylesheets.map(
+      (url) => `<link rel="stylesheet" href="${escapeHtml(url)}">`,
+    ),
+    ...scripts.map(
+      (url) => `<script type="module" src="${escapeHtml(url)}"></script>`,
+    ),
+  ].join('')
+
 function escapedData(value: unknown): unknown {
   if (typeof value === 'string') return escapeHtml(value)
   if (Array.isArray(value)) return value.map(escapedData)
@@ -305,7 +321,8 @@ export function createDocs(options: DocsOptions): Docs {
   const links = options.links ?? {}
   const lang = options.lang ?? 'en'
   const labels: Labels = { ...DEFAULT_LABELS, ...options.labels }
-  const renderer = hidingComments(createRenderer({ fences: options.fences }))
+  const { containers, fences } = options
+  const renderer = hidingComments(createRenderer({ containers, fences }))
   const assetsDir = options.assets
     ? fromRoot(options.assets)
     : source.join(dir, '_assets')
@@ -474,7 +491,7 @@ export function createDocs(options: DocsOptions): Docs {
         const { tocOfSlug } = now
         let toc = tocOfSlug.get(found)
         if (!toc) {
-          toc = extractToc(pageOf(now, found).body)
+          toc = extractToc(pageOf(now, found).body, { containers })
           tocOfSlug.set(found, toc)
         }
         const wanted = heading.toLowerCase()
@@ -615,6 +632,7 @@ export function createDocs(options: DocsOptions): Docs {
       head:
         fontHead(options.font) +
         themeHead(options.theme) +
+        assetsHead(options) +
         math +
         (options.instantPages === false
           ? '<meta name="elysium-instant-pages" content="off">'

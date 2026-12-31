@@ -525,6 +525,25 @@ test('a custom font links its stylesheet and sets the docs font, either alone, a
   )
 })
 
+test('a page takes containers, stylesheets and scripts of its own, and a link finds a heading in one', async () => {
+  const docs = createDocs({
+    dir: folder({
+      'index.md': '# Home\n\n[[fares#Fare]]\n\n::: card\nOne coin\n:::',
+      'fares.md': '# Fares\n\n::: card\n## Fare\n:::',
+    }),
+    template,
+    containers: { card: { draw: () => ({ tag: 'section' }) } },
+    stylesheets: ['/cards.css?a&b'],
+    scripts: ['/cards.js'],
+  })
+  const page = (await docs.page('/'))!
+  expect(page).toContain(
+    '<link rel="stylesheet" href="/cards.css?a&amp;b"><script type="module" src="/cards.js"></script>',
+  )
+  expect(page).toContain('<section data-container="card">')
+  expect(await docs.check()).toEqual([])
+})
+
 test('fonts, video and other common files are served with their own type', async () => {
   const dir = folder({
     'index.md': '# Home',

@@ -38,7 +38,7 @@ Build a docs site from every Markdown file under <dir>.
 
 export type BuildConfig = Omit<
   DocsOptions,
-  'dir' | 'files' | 'mathStylesheet' | 'fences' | 'exclude'
+  'dir' | 'files' | 'mathStylesheet' | 'fences' | 'containers' | 'exclude'
 > & {
   out?: string
 }

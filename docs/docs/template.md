@@ -22,32 +22,32 @@ not know fails the build, so a typo never reaches readers.
 
 ## Placeholders
 
-| Placeholder           | Value                                                                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `{{.lang}}`           | `lang`, such as `en`                                                                                   |
-| `{{.title}}`          | the page title, escaped                                                                                |
-| `{{.documentTitle}}`  | `Install — Acme` for the `<title>`, or the title alone when it is the site name                        |
-| `{{.description}}`    | the page description, escaped, or empty                                                                |
-| `{{.name}}`           | the site name, escaped                                                                                 |
-| `{{.url}}`            | `siteUrl` plus the page route                                                                          |
-| `{{.home}}`           | the route of the root page                                                                             |
-| `{{.base}}`           | the base, such as `/docs`, or empty                                                                    |
-| `{{.markdown}}`       | the route of the Markdown copy                                                                         |
-| `{{.markdownLink}}`   | a "View as Markdown" button that opens the copy                                                        |
-| `{{.image}}`          | the URL of the page's social card; empty without `og`                                                  |
-| `{{.updated}}`        | a `p.elysium-updated` with the last commit date                                                        |
-| `{{.nav}}`            | a `details` menu for phones and a sticky `nav`, each with the search button                            |
-| `{{.sidebar}}`        | `{{.nav}}` under the [header](build.md#header); on phones a bar whose menu slides in                   |
-| `{{.search}}`         | the search button alone, for a page without `{{.nav}}`                                                 |
-| `{{.content}}`        | the rendered page; wrap it in `.charon`                                                                |
-| `{{.contentsInline}}` | "On this page" above the content; `docs.css` hides it                                                  |
-| `{{.contents}}`       | the "On this page" column                                                                              |
-| `{{.footer}}`         | the previous and next links                                                                            |
-| `{{.meta}}`           | the icon, description, Open Graph and Twitter tags, with the card if `og` is set                       |
-| `{{.head}}`           | extra head tags: the KaTeX stylesheet, the `font` stylesheet and family, and the `instantPages` switch |
-| `{{.themeScript}}`    | the script that applies the reader's saved light or dark; empty without the theme button               |
-| `{{.frontmatter}}`    | the page's [frontmatter](#frontmatter), every string escaped                                           |
-| `{{.labels}}`         | the [labels](labels.md), escaped, such as `{{.labels.search}}`                                         |
+| Placeholder           | Value                                                                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `{{.lang}}`           | `lang`, such as `en`                                                                                                                     |
+| `{{.title}}`          | the page title, escaped                                                                                                                  |
+| `{{.documentTitle}}`  | `Install — Acme` for the `<title>`, or the title alone when it is the site name                                                          |
+| `{{.description}}`    | the page description, escaped, or empty                                                                                                  |
+| `{{.name}}`           | the site name, escaped                                                                                                                   |
+| `{{.url}}`            | `siteUrl` plus the page route                                                                                                            |
+| `{{.home}}`           | the route of the root page                                                                                                               |
+| `{{.base}}`           | the base, such as `/docs`, or empty                                                                                                      |
+| `{{.markdown}}`       | the route of the Markdown copy                                                                                                           |
+| `{{.markdownLink}}`   | a "View as Markdown" button that opens the copy                                                                                          |
+| `{{.image}}`          | the URL of the page's social card; empty without `og`                                                                                    |
+| `{{.updated}}`        | a `p.elysium-updated` with the last commit date                                                                                          |
+| `{{.nav}}`            | a `details` menu for phones and a sticky `nav`, each with the search button                                                              |
+| `{{.sidebar}}`        | `{{.nav}}` under the [header](build.md#header); on phones a bar whose menu slides in                                                     |
+| `{{.search}}`         | the search button alone, for a page without `{{.nav}}`                                                                                   |
+| `{{.content}}`        | the rendered page; wrap it in `.charon`                                                                                                  |
+| `{{.contentsInline}}` | "On this page" above the content; `docs.css` hides it                                                                                    |
+| `{{.contents}}`       | the "On this page" column                                                                                                                |
+| `{{.footer}}`         | the previous and next links                                                                                                              |
+| `{{.meta}}`           | the icon, description, Open Graph and Twitter tags, with the card if `og` is set                                                         |
+| `{{.head}}`           | extra head tags: the KaTeX stylesheet, the `font` stylesheet and family, your `stylesheets` and `scripts`, and the `instantPages` switch |
+| `{{.themeScript}}`    | the script that applies the reader's saved light or dark; empty without the theme button                                                 |
+| `{{.frontmatter}}`    | the page's [frontmatter](#frontmatter), every string escaped                                                                             |
+| `{{.labels}}`         | the [labels](labels.md), escaped, such as `{{.labels.search}}`                                                                           |
 
 Search and <kbd>Ctrl</kbd> <kbd>K</kbd> work on a page that has the search
 button, from `{{.sidebar}}`, `{{.nav}}` or `{{.search}}`.
