@@ -1,8 +1,5 @@
-import { mkdtempSync, rmSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { chromium, type Browser, type Page } from 'playwright'
 import { build } from 'vite'
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest'
@@ -15,13 +12,11 @@ let server: Server | undefined
 let page: Page
 
 beforeAll(async () => {
-  const outDir = mkdtempSync(join(tmpdir(), 'elysium-client-'))
   const built = await build({
     configFile: 'vite.client.config.ts',
     logLevel: 'silent',
-    build: { outDir },
+    build: { write: false },
   })
-  rmSync(outDir, { recursive: true })
   const { output } = [built].flat()[0] as { output: { code: string }[] }
   client = output[0]!.code
   browser = await chromium.launch()
@@ -150,6 +145,7 @@ test('the last link clicked wins over a slower one', async () => {
   await page.waitForTimeout(1200)
   await title('Home')
   expect(new URL(page.url()).pathname).toBe('/')
+  expect(await page.locator('[data-elysium-loading]').count()).toBe(0)
 })
 
 test.each([

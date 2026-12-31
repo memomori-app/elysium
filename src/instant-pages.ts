@@ -2,11 +2,13 @@
 const REGIONS =
   '.elysium-main, .elysium-contents-aside, .elysium-contents-empty'
 const CURRENT = 'aria-current'
+const MARKED = `a[${CURRENT}="page"]`
 const HOVER_MS = 50
 const FRESH_MS = 60_000
 const SLOW_MS = 300
 
-const PAGE_EVENT = 'elysium:page'
+/** Comes on `document` once a new page is in place and scrolled. */
+export const PAGE_EVENT = 'elysium:page'
 
 // TypeScript 5's DOM library lacks the Navigation API.
 type NavigateEvent = Event & {
@@ -33,9 +35,15 @@ type Page = {
   /** The page without what may change, to compare with another page's. */
   shell: string
   scripts: string
+  /** The addresses the links around the content mark as current. */
+  marked: Set<string | null>
 }
+type Swap = { from: Page; to: Page }
 
 const pathOf = ({ pathname, search }: URL | Location) => pathname + search
+
+const linksAround = (page: Document, selector: string) =>
+  [...page.querySelectorAll(selector)].filter((link) => !link.closest(REGIONS))
 
 const withoutCurrent = (html: string) =>
   html.replaceAll(` ${CURRENT}="page"`, '')
@@ -70,15 +78,78 @@ function pageOf(html: string, address: string): Page | undefined {
     return undefined
   const url = new URL(address)
   url.hash = ''
+  const shell = shellOf(page.body)
+  const marked = new Set(
+    linksAround(page, MARKED).map((link) => link.getAttribute('href')),
+  )
+  // The page stays in memory, so drop the sidebar and the rest of its shell.
+  page.body.replaceChildren(...regions)
   return {
     url,
     document: page,
-    shell: shellOf(page.body),
+    shell,
+    marked,
     scripts: [...page.head.children]
       .filter(isScript)
       .map((script) => script.outerHTML)
       .join(),
   }
+}
+
+/** Where `link` leads, if that is another page of this site. */
+function pageLink(target: EventTarget | null, base: string): URL | undefined {
+  const link = target instanceof Element ? target.closest('a[href]') : null
+  if (!(link instanceof HTMLAnchorElement)) return undefined
+  if ((link.target && link.target !== '_self') || link.hasAttribute('download'))
+    return undefined
+  const url = new URL(link.href)
+  const { origin, pathname, href } = url
+  if (origin !== location.origin) return undefined
+  if (pathname !== base && !pathname.startsWith(`${base}/`)) return undefined
+  if (/\.(?!html$)[^./]+$/.test(pathname)) return undefined
+  if (href.includes('#') && pathOf(url) === pathOf(location)) return undefined
+  return url
+}
+
+const inHead = (node: Element) =>
+  [...document.head.children].find(
+    ({ outerHTML }) => outerHTML === node.outerHTML,
+  )
+
+/** Adds a copy of `node` where its own page has it, unless it is there. */
+function addToHead(node: Element): Element {
+  const known = inHead(node)
+  if (known) return known
+  const copy = document.importNode(node, true)
+  for (
+    let before = node.previousElementSibling;
+    before;
+    before = before.previousElementSibling
+  ) {
+    const place = inHead(before)
+    if (place) {
+      place.after(copy)
+      return copy
+    }
+  }
+  document.head.append(copy)
+  return copy
+}
+
+function swapHead({ from, to }: Swap) {
+  const head = headOf(to.document)
+  const kept = new Set(head.map((node) => node.outerHTML))
+  for (const node of headOf(from.document))
+    if (!kept.has(node.outerHTML)) inHead(node)?.remove()
+  head.forEach(addToHead)
+  document.title = to.document.title
+}
+
+function markCurrent(marked: Page['marked']) {
+  for (const link of linksAround(document, 'a[href]'))
+    if (marked.has(link.getAttribute('href')))
+      link.setAttribute(CURRENT, 'page')
+    else if (link.matches(MARKED)) link.removeAttribute(CURRENT)
 }
 
 /**
@@ -88,13 +159,11 @@ function pageOf(html: string, address: string): Page | undefined {
  * usual. So does every page in a browser without the Navigation API, which
  * keeps the scroll position and focus right.
  */
-export function startInstantPages(
-  base: string,
-  signal: AbortSignal,
-  onPage: () => void,
-) {
+export function startInstantPages(base: string, signal: AbortSignal) {
   const { navigation } = window as { navigation?: Navigation }
+  // Without the API, `navigation` can be an element with that id.
   if (!navigation || !('NavigateEvent' in window)) return
+  if (!document.querySelector(REGIONS)) return
   const root = document.documentElement
   const pages = new Map<
     string,
@@ -103,6 +172,7 @@ export function startInstantPages(
   const scrolled = new Map<string, number>()
   let shown = pathOf(location)
   let latest = 0
+  let slow: ReturnType<typeof setTimeout> | undefined
 
   const announcer = document.createElement('p')
   announcer.setAttribute('aria-live', 'polite')
@@ -133,44 +203,11 @@ export function startInstantPages(
   /** The page on screen as the server sent it, before scripts changed it. */
   const current = () => read(shown, Infinity, 'force-cache')
 
-  /** Where `link` leads, if that is another page of this site. */
-  function pageLink(target: EventTarget | null): URL | undefined {
-    const link = target instanceof Element ? target.closest('a[href]') : null
-    if (!(link instanceof HTMLAnchorElement)) return undefined
-    if (
-      (link.target && link.target !== '_self') ||
-      link.hasAttribute('download')
-    )
-      return undefined
-    const url = new URL(link.href)
-    const { origin, pathname, href } = url
-    if (origin !== location.origin) return undefined
-    if (pathname !== base && !pathname.startsWith(`${base}/`)) return undefined
-    if (/\.(?!html$)[^./]+$/.test(pathname)) return undefined
-    if (href.includes('#') && pathOf(url) === pathOf(location)) return undefined
-    return url
-  }
-
-  const inHead = (node: Element) =>
-    [...document.head.children].find(
-      ({ outerHTML }) => outerHTML === node.outerHTML,
-    )
-
-  function addToHead(node: Element): Element {
-    const known = inHead(node)
-    if (known) return known
-    const copy = document.importNode(node, true)
-    let before = node.previousElementSibling
-    let place: Element | undefined
-    while (before && !(place = inHead(before)))
-      before = before.previousElementSibling
-    if (place) place.after(copy)
-    else document.head.append(copy)
-    return copy
-  }
-
   /** The page to swap in, its stylesheets loaded, if it fits around this one. */
-  async function ready(path: string, maxAge?: number) {
+  async function ready(
+    path: string,
+    maxAge?: number,
+  ): Promise<Swap | undefined> {
     const [from, to] = await Promise.all([current(), read(path, maxAge)])
     if (!from || !to) return undefined
     if (from.shell !== to.shell || from.scripts !== to.scripts) return undefined
@@ -188,32 +225,14 @@ export function startInstantPages(
     return { from, to }
   }
 
-  function show({ from, to }: { from: Page; to: Page }) {
+  function show(swap: Swap) {
+    const { to } = swap
     const next = [...to.document.querySelectorAll(REGIONS)]
     const regions = [...document.querySelectorAll(REGIONS)]
     if (regions.length !== next.length) return false
 
-    const head = headOf(to.document)
-    const kept = new Set(head.map((node) => node.outerHTML))
-    for (const node of headOf(from.document))
-      if (!kept.has(node.outerHTML)) inHead(node)?.remove()
-    head.forEach(addToHead)
-    document.title = to.document.title
-
-    const marked = `a[${CURRENT}="page"]`
-    const inside = (link: Element) => link.closest(REGIONS)
-    const hrefs = new Set(
-      [...to.document.querySelectorAll(marked)]
-        .filter((link) => !inside(link))
-        .map((link) => link.getAttribute('href')),
-    )
-    for (const link of document.querySelectorAll('a[href]')) {
-      if (inside(link)) continue
-      if (hrefs.has(link.getAttribute('href')))
-        link.setAttribute(CURRENT, 'page')
-      else if (link.matches(marked)) link.removeAttribute(CURRENT)
-    }
-
+    swapHead(swap)
+    markCurrent(to.marked)
     regions.forEach((region, i) =>
       region.replaceWith(document.importNode(next[i]!, true)),
     )
@@ -224,15 +243,21 @@ export function startInstantPages(
     return true
   }
 
+  /** Drops the page a click still waits for. */
+  function stopWaiting() {
+    clearTimeout(slow)
+    delete root.dataset.elysiumLoading
+    return ++latest
+  }
+  signal.addEventListener('abort', stopWaiting)
+
   async function open(url: URL) {
-    const attempt = ++latest
-    const slow = setTimeout(() => {
+    const attempt = stopWaiting()
+    slow = setTimeout(() => {
       root.dataset.elysiumLoading = ''
     }, SLOW_MS)
     const page = await ready(pathOf(url))
-    clearTimeout(slow)
-    if (attempt !== latest || signal.aborted) return
-    delete root.dataset.elysiumLoading
+    if (attempt !== latest) return
     if (!page) {
       location.assign(url)
       return
@@ -252,7 +277,7 @@ export function startInstantPages(
       if (event.defaultPrevented || event.button) return
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
         return
-      const url = pageLink(event.target)
+      const url = pageLink(event.target, base)
       if (!url) return
       event.preventDefault()
       void open(url)
@@ -271,7 +296,7 @@ export function startInstantPages(
     (event) => {
       const { connection } = navigator as { connection?: { saveData: boolean } }
       if (event.pointerType !== 'mouse' || connection?.saveData) return
-      const url = pageLink(event.target)
+      const url = pageLink(event.target, base)
       if (url?.href === hovered) return
       hovered = url?.href
       clearTimeout(hover)
@@ -282,7 +307,7 @@ export function startInstantPages(
   document.addEventListener(
     'pointerdown',
     (event) => {
-      const url = event.button ? undefined : pageLink(event.target)
+      const url = event.button ? undefined : pageLink(event.target, base)
       if (url) prefetch(url)
     },
     { signal, passive: true },
@@ -292,8 +317,7 @@ export function startInstantPages(
     'navigate',
     (navigate) => {
       const event = navigate as NavigateEvent
-      latest++
-      delete root.dataset.elysiumLoading
+      stopWaiting()
       root.style.removeProperty('scroll-behavior')
       scrolled.set(navigation.currentEntry?.key ?? '', window.scrollY)
       if (!event.canIntercept) return
@@ -301,13 +325,13 @@ export function startInstantPages(
       const { info } = event
       const page =
         info && typeof info === 'object' && 'from' in info && 'to' in info
-          ? (info as { from: Page; to: Page })
+          ? (info as Swap)
           : undefined
-      const back =
+      const traversal =
         event.navigationType === 'traverse' &&
         event.destination.sameDocument &&
         to !== shown
-      if (!page && !back) return
+      if (!page && !traversal) return
       event.intercept({
         handler: async () => {
           const next = page ?? (await ready(to, Infinity))
@@ -321,9 +345,8 @@ export function startInstantPages(
           root.style.scrollBehavior = 'auto'
           void getComputedStyle(root).scrollBehavior
           event.scroll()
-          const top = back && scrolled.get(event.destination.key)
+          const top = traversal && scrolled.get(event.destination.key)
           if (top) window.scrollTo(0, top)
-          onPage()
           document.dispatchEvent(new Event(PAGE_EVENT))
         },
       })

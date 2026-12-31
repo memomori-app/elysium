@@ -1,5 +1,5 @@
 import { copyButtons } from '@memomori-app/charon/copy-buttons'
-import { startInstantPages } from './instant-pages.ts'
+import { PAGE_EVENT, startInstantPages } from './instant-pages.ts'
 import type { SearchLabels } from './labels.ts'
 import { rememberVisit } from './recent.ts'
 
@@ -115,7 +115,6 @@ export function startDocs({
     },
     { passive: true },
   )
-  findSections()
 
   if (arrowKeys)
     on(window, 'keydown', (event) => {
@@ -150,9 +149,21 @@ export function startDocs({
   const searchButton = document.querySelector<HTMLElement>(
     '[data-elysium-search]',
   )
+  const index = searchButton?.dataset.elysiumSearch ?? ''
+  const mac = /mac|iphone|ipad/i.test(
+    (navigator as { userAgentData?: { platform: string } }).userAgentData
+      ?.platform ?? navigator.userAgent,
+  )
+
+  function labelSearchKeys() {
+    for (const key of document.querySelectorAll('[data-elysium-search] kbd')) {
+      if (!searchKey) key.remove()
+      else if (!mac) key.textContent = 'Ctrl K'
+    }
+  }
 
   function remember() {
-    rememberVisit(searchButton?.dataset.elysiumSearch ?? '', {
+    rememberVisit(index, {
       route: location.pathname,
       title:
         document.querySelector('h1')?.textContent?.trim() || document.title,
@@ -160,25 +171,18 @@ export function startDocs({
   }
 
   if (searchButton) {
-    remember()
     const search = async () => {
       const { openSearch } = await import('./search.ts')
       if (signal.aborted) return
       openSearch(
-        searchButton.dataset.elysiumSearch ?? '',
+        index,
         JSON.parse(searchButton.dataset.elysiumLabels ?? '{}') as SearchLabels,
       )
     }
-    const mac = /mac|iphone|ipad/i.test(
-      (navigator as { userAgentData?: { platform: string } }).userAgentData
-        ?.platform ?? navigator.userAgent,
-    )
-    for (const button of document.querySelectorAll('[data-elysium-search]')) {
-      on(button, 'click', search)
-      const key = button.querySelector('kbd')
-      if (key && !searchKey) key.remove()
-      else if (key && !mac) key.textContent = 'Ctrl K'
-    }
+    on(document, 'click', ({ target }) => {
+      if (target instanceof Element && target.closest('[data-elysium-search]'))
+        search()
+    })
     if (searchKey)
       on(window, 'keydown', (event) => {
         const keyEvent = event as KeyboardEvent
@@ -196,14 +200,20 @@ export function startDocs({
 
   signal.addEventListener('abort', copyButtons(document))
 
-  const index = searchButton?.dataset.elysiumSearch
+  /** What each page needs, the first one and those swapped in. */
+  function startPage() {
+    findSections()
+    if (!searchButton) return
+    labelSearchKeys()
+    remember()
+  }
+  startPage()
+  on(document, PAGE_EVENT, startPage)
+
   const off = document.querySelector(
     'meta[name="elysium-instant-pages"][content="off"]',
   )
   if (instantPages && index && !off)
-    startInstantPages(index.replace(/\/[^/]*$/, ''), signal, () => {
-      findSections()
-      remember()
-    })
+    startInstantPages(index.replace(/\/[^/]*$/, ''), signal)
   return () => controller.abort()
 }
