@@ -65,6 +65,11 @@ export function siteBase(base = ''): string {
   return trimmed
 }
 
+/** `slug` as links write it, so a `#` or `"` in a name stays in the name. */
+export function encodeSlug(slug: string): string {
+  return slug.split('/').map(encodeURIComponent).join('/')
+}
+
 export function routeOf(base: string, slug: string): string {
   return slug ? `${base}/${slug}` : base || '/'
 }

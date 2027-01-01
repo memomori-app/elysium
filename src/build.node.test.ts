@@ -276,6 +276,34 @@ test('og: true draws each card in the JetBrains Mono Elysium ships', async () =>
   )
 })
 
+test('a page opens from every link to it, whatever marks its file name has', async () => {
+  const names = ['a "b" & c', 'what? now', 'c# notes', '50% off', '日本 語']
+  const docs = createDocs({
+    files: {
+      'index.md': `# Home\n\n${names.map((name) => `[x](<${encodeURIComponent(name)}.md>)`).join(' ')}`,
+      ...Object.fromEntries(names.map((name) => [`${name}.md`, `# ${name}`])),
+    },
+    siteUrl: 'https://x.dev',
+  })
+  expect(await docs.check()).toEqual([])
+  const home = (await docs.page('/'))!
+  const sitemap = String((await docs.file('/sitemap.xml'))!.body)
+  const search = JSON.parse(
+    String((await docs.file('/search-index.json'))!.body),
+  ).map((entry: { route: string }) => entry.route)
+  for (const name of names) {
+    const href = `/${encodeURIComponent(name)}`
+    expect(docs.at(href)).toEqual({ page: `/${name}` })
+    expect(home).toContain(`<li><a href="${href}">`)
+    expect(home).toContain(`<a href="${href}">x</a>`)
+    expect(sitemap).toContain(`<loc>https://x.dev${href}</loc>`)
+    expect(search).toContain(href)
+    const page = (await docs.page(`/${name}`))!
+    expect(page).toContain(`<a href="${href}" aria-current="page">`)
+    expect(page).toContain(`href="${href}.md"`)
+  }
+})
+
 test('a hidden page is built and linkable but missing from the nav, the steps, search, llms.txt and the sitemap', async () => {
   const dir = folder({
     'index.md': '# Home\n\n[hush](secret.md)',

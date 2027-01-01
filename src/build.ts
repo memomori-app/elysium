@@ -46,6 +46,7 @@ import {
   type Header,
 } from './page.ts'
 import {
+  encodeSlug,
   fileRouteOf,
   siteBase,
   imageRouteOf,
@@ -479,11 +480,15 @@ export function createDocs(options: DocsOptions): Docs {
               : posix.normalize(posix.join(from, path))
         if (target === undefined) return undefined
         const found = slugOfPath.get(target)
-        return found === undefined ? undefined : routeOf(base, found)
+        return found === undefined
+          ? undefined
+          : routeOf(base, encodeSlug(found))
       },
       wiki: (target: string) => {
         const found = slugOfWiki(now, target)
-        return found === undefined ? undefined : routeOf(base, found)
+        return found === undefined
+          ? undefined
+          : routeOf(base, encodeSlug(found))
       },
       heading: (target: string, heading: string) => {
         const found = slugOfWiki(now, target)
@@ -551,8 +556,8 @@ export function createDocs(options: DocsOptions): Docs {
     return {
       title,
       description,
-      url: siteUrl + routeOf(base, slug),
-      markdown: siteUrl + markdownRouteOf(base, slug),
+      url: siteUrl + routeOf(base, encodeSlug(slug)),
+      markdown: siteUrl + markdownRouteOf(base, encodeSlug(slug)),
       updated: updatedOf(now, slug),
     }
   }
@@ -565,8 +570,8 @@ export function createDocs(options: DocsOptions): Docs {
   const metaTags = (
     title: string,
     description: string | undefined,
-    route: string,
-    slug: string,
+    address: string,
+    image: string,
   ) => {
     const alt = escapeHtml(documentTitle(title))
     return [
@@ -583,11 +588,11 @@ export function createDocs(options: DocsOptions): Docs {
       `<meta property="og:site_name" content="${escapeHtml(name)}">`,
       `<meta property="og:title" content="${escapeHtml(title)}">`,
       ...(siteUrl
-        ? [`<meta property="og:url" content="${escapeHtml(siteUrl + route)}">`]
+        ? [`<meta property="og:url" content="${escapeHtml(address)}">`]
         : []),
       ...(og
         ? [
-            `<meta property="og:image" content="${escapeHtml(siteUrl + imageRouteOf(base, slug))}">`,
+            `<meta property="og:image" content="${escapeHtml(image)}">`,
             '<meta property="og:image:width" content="1200">',
             '<meta property="og:image:height" content="630">',
             `<meta property="og:image:alt" content="${alt}">`,
@@ -603,6 +608,10 @@ export function createDocs(options: DocsOptions): Docs {
     const slug = now.pageOfRoute.get(route)
     if (slug === undefined) return undefined
     const doc = pageOf(now, slug)
+    const written = encodeSlug(slug)
+    const address = routeOf(base, written)
+    const markdown = markdownRouteOf(base, written)
+    const image = og ? siteUrl + imageRouteOf(base, written) : ''
     const { content, contentsInline, contents } = await render(now, slug)
     const math =
       mathStylesheet && content.includes('class="katex')
@@ -614,15 +623,15 @@ export function createDocs(options: DocsOptions): Docs {
       title: escapeHtml(doc.title),
       documentTitle: escapeHtml(documentTitle(doc.title)),
       description: escapeHtml(doc.description ?? ''),
-      url: siteUrl + route,
+      url: siteUrl + address,
       home: routeOf(base, ''),
       base,
-      markdown: markdownRouteOf(base, slug),
-      markdownLink: markdownLinkHtml(markdownRouteOf(base, slug), labels),
-      image: og ? siteUrl + imageRouteOf(base, slug) : '',
+      markdown,
+      markdownLink: markdownLinkHtml(markdown, labels),
+      image,
       updated: updatedHtml(updatedOf(now, slug), labels, lang),
-      nav: markCurrent(now.nav, route),
-      sidebar: markCurrent(now.sidebar, route),
+      nav: markCurrent(now.nav, address),
+      sidebar: markCurrent(now.sidebar, address),
       themeScript: themeScriptHtml(base, options.header),
       search: searchHtml(now.site, labels),
       content,
@@ -637,7 +646,7 @@ export function createDocs(options: DocsOptions): Docs {
         (options.instantPages === false
           ? '<meta name="elysium-instant-pages" content="off">'
           : ''),
-      meta: metaTags(doc.title, doc.description, route, slug),
+      meta: metaTags(doc.title, doc.description, siteUrl + address, image),
       frontmatter: escapedData(doc.frontmatter),
       labels: escapedData(labels),
     }
@@ -665,7 +674,7 @@ export function createDocs(options: DocsOptions): Docs {
         .sections)
         entries.push({
           id: entries.length,
-          route: routeOf(base, slug) + (anchor ? `#${anchor}` : ''),
+          route: routeOf(base, encodeSlug(slug)) + (anchor ? `#${anchor}` : ''),
           title: doc.title,
           heading,
           text: anchor ? text : `${doc.description ?? ''} ${text}`.trim(),
