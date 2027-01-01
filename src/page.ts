@@ -4,7 +4,13 @@ import { escapeHtml } from '@memomori-app/charon/html'
 import { ElysiumError } from './errors.ts'
 import { SEARCH_SHAPES, strokeIcon } from './icons.ts'
 import { searchLabels, type Labels } from './labels.ts'
-import { fileRouteOf, routeOf, themeRouteOf, type Site } from './site.ts'
+import {
+  encodeSlug,
+  fileRouteOf,
+  routeOf,
+  themeRouteOf,
+  type Site,
+} from './site.ts'
 
 function labelOf(site: Site, slug: string): string {
   const page = site.pages.get(slug)!
@@ -69,7 +75,7 @@ function groupsHtml(site: Site): string {
         '<ul>',
         ...pages.map(
           (slug) =>
-            `<li><a href="${routeOf(site.base, slug)}">${escapeHtml(labelOf(site, slug))}</a></li>`,
+            `<li><a href="${routeOf(site.base, encodeSlug(slug))}">${escapeHtml(labelOf(site, slug))}</a></li>`,
         ),
         '</ul>',
         '</div>',
@@ -169,7 +175,7 @@ export function stepsHtml(site: Site, current: string, labels: Labels): string {
   const step = (slug: string | undefined, label: string, name: string) =>
     slug === undefined
       ? '<span></span>'
-      : `<a href="${routeOf(site.base, slug)}" data-elysium-step="${name}" class="elysium-step"><span class="elysium-label">${escapeHtml(label)}</span><span class="elysium-step-title">${escapeHtml(labelOf(site, slug))}</span></a>`
+      : `<a href="${routeOf(site.base, encodeSlug(slug))}" data-elysium-step="${name}" class="elysium-step"><span class="elysium-label">${escapeHtml(label)}</span><span class="elysium-step-title">${escapeHtml(labelOf(site, slug))}</span></a>`
   return [
     `<nav aria-label="${escapeHtml(labels.moreDocs)}" class="elysium-steps">`,
     step(site.order[at - 1], labels.previous, 'previous'),
