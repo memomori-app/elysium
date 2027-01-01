@@ -1,4 +1,3 @@
-import MiniSearch from 'minisearch'
 import type { SearchEntry } from './outputs.ts'
 import {
   LINKED_HEADING_CLASS,
@@ -7,8 +6,7 @@ import {
 import { SEARCH_SHAPES, strokeIcon } from './icons.ts'
 import { fillLabel, type SearchLabels } from './labels.ts'
 import { recentVisits } from './recent.ts'
-
-type Hit = SearchEntry & { terms: string[] }
+import { createEngine, type Hit } from './search-engine.ts'
 
 const shown = 20
 const recents = 5
@@ -41,20 +39,7 @@ function load(url: string) {
       if (!response.ok) throw new Error(`search index: ${response.status}`)
       return response.json()
     })
-    .then(async (entries: SearchEntry[]) => {
-      const engine = new MiniSearch<SearchEntry>({
-        fields: ['heading', 'title', 'text'],
-        storeFields: ['route', 'title', 'heading', 'text'],
-        searchOptions: {
-          boost: { heading: 3, title: 2 },
-          prefix: true,
-          fuzzy: (term) => (term.length > 4 ? 0.2 : false),
-          combineWith: 'AND',
-        },
-      })
-      await engine.addAllAsync(entries, { chunkSize: 100 })
-      return engine
-    })
+    .then((entries: SearchEntry[]) => createEngine(entries))
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(
@@ -80,8 +65,11 @@ function marked(text: string, pattern: RegExp | null): Node[] {
 
 function excerpt(text: string, pattern: RegExp | null): string {
   const at = pattern ? text.search(pattern) : -1
-  const cut = at > before ? text.indexOf(' ', at - before) + 1 : 0
-  return (cut ? '… ' : '') + text.slice(cut, cut + length)
+  if (at <= before) return text.slice(0, length)
+  const from = at - before
+  const space = text.indexOf(' ', from)
+  const cut = space >= 0 && space < at ? space + 1 : from
+  return `… ${text.slice(cut, cut + length)}`
 }
 
 function option(
@@ -109,9 +97,9 @@ function option(
 }
 
 function row(hit: Hit): HTMLAnchorElement {
-  const words = [...hit.terms]
+  const words = [...hit.words]
     .sort((a, b) => b.length - a.length)
-    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   const pattern = words.length ? new RegExp(`(${words.join('|')})`, 'gi') : null
   const link = option(
     hit.route,
@@ -275,7 +263,7 @@ function build(url: string, labels: SearchLabels) {
     state = loading
     let hits: Hit[] | undefined
     try {
-      hits = (await index()).search(query).slice(0, shown) as unknown as Hit[]
+      hits = (await index())(query).slice(0, shown)
     } catch {}
     if (state !== loading) return
     delete dialog.dataset.loading
