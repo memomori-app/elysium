@@ -106,3 +106,14 @@ test('a pointer at rest on the list does not take the selection from the arrow k
   }
   expect(path).toEqual(Array.from({ length: 18 }, (_, i) => i + 2))
 })
+
+test('the line under a result shows the match in text without spaces', async () => {
+  const text = `${'あ'.repeat(300)}検索機能${'い'.repeat(300)}`
+  vi.stubGlobal('fetch', async () => Response.json([{ ...pages(1)[0]!, text }]))
+  const { dialog, input, options } = opened('/japanese/search-index.json')
+  await userEvent.fill(input, '検索機能')
+  await vi.waitFor(() => expect(options()).toHaveLength(1))
+  const line = dialog.querySelector('.elysium-search-match')!
+  expect(line.querySelector('mark')!.textContent).toBe('検索機能')
+  expect(line.textContent!.indexOf('検索機能')).toBeLessThan(30)
+})

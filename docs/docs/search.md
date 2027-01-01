@@ -16,8 +16,13 @@ Open search from the sidebar, or press <kbd>Ctrl</kbd> <kbd>K</kbd>
 - An empty search lists the last five pages you opened, then the current
   page's `h2` and `h3` sections. The browser keeps the visited pages in
   `localStorage`, per site.
-- Every word of the query must match. Words match by prefix; words of five
-  letters or more also allow typos.
+- Results that hold every word of the query come up. When there are none, those
+  that hold some of the words do. Filler words such as "how" and "the" count
+  only on their own.
+- Words match by prefix, and `publishing` also finds `publish`. A word of five
+  letters or more that the site doesn't use is taken as a typo.
+- `instantPages` is found by `instant`, `pages` or the whole name.
+- Japanese and Chinese words are found anywhere in a sentence.
 - The index holds only each example's output, not its source, so a word in an
   example matches once.
 
