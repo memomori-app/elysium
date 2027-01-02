@@ -115,7 +115,8 @@
     }
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/declarations.js && vite build --config vite.client.config.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/declarations.js && pnpm build:client",
+    "build:client": "node scripts/client.js",
     "docs": "node src/bin.ts build docs -o site",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
@@ -123,7 +124,7 @@
     "lint": "oxlint src --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
+    "verify": "pnpm build:client && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
   },
   "dependencies": {
     "@memomori-app/charon": "latest",

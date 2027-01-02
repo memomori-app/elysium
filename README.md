@@ -32,6 +32,11 @@ pnpm docs     # build the docs into site/
 
 The docs live in [`docs/`](docs).
 
+## Contribute
+
+This repository is a copy: the source lives in MemoMori's own repository. Open issues and
+pull requests here, and we apply them there.
+
 ## License
 
 [MIT](LICENSE). See [THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES) for the bundled
