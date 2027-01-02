@@ -26,7 +26,7 @@ Elysium fills in `{heading}` and `{count}`:
 | --------------------------- | ------------------------------------------------- |
 | `docs`                      | `Docs`, the sidebar's label                       |
 | `menu`                      | `Docs menu`                                       |
-| `theme`                     | `Switch between light and dark`                   |
+| `theme`                     | `Switch between light, dark and system`           |
 | `moreDocs`                  | `More docs`, the previous and next links' label   |
 | `onThisPage`                | `On this page`                                    |
 | `previous`, `next`          | `← Previous`, `Next →`                            |
@@ -86,14 +86,15 @@ blocks and maps follow it too.
 When the system states no preference, or the browser is too old for
 `light-dark()`, the page is light.
 
-The button in the [header](build.md#header) switches between the two and
-remembers the choice in the browser, under `elysium-theme` in `localStorage`.
+The button in the [header](build.md#header) has three steps: system, light and
+dark. Its icon shows the current one: a screen, a sun or a moon. The browser
+remembers the choice under `elysium-theme` in `localStorage`.
 
 Set `theme` to pick the colors a page opens in:
 
 - `system` follows the reader's system. This is the default.
 - `light` and `dark` open every page in that one, until the reader clicks the
-  button.
+  button. Its system step then follows the reader's system.
 
 To keep every reader on your choice, remove the button too:
 
@@ -103,7 +104,9 @@ To keep every reader on your choice, remove the button too:
 
 In a [template](template.md) of your own, give a button the attribute
 `data-elysium-theme` and Elysium's script does the same. Put `{{.themeScript}}`
-in the `head`, so the saved choice applies before the page paints.
+in the `head`, after your stylesheets, so the saved choice applies before the
+page paints. To draw the choice, style on `data-elysium-colors` of the root, which
+is `system`, `light` or `dark`.
 
 The [MemoMori docs](https://memomori.app/docs) use their own button in a header
 above the sidebar.

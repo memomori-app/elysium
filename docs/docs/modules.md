@@ -7,19 +7,20 @@ description: Every import path in the package and what it holds.
 `themeFiles`, `DEFAULT_LABELS` and `ElysiumError`.
 Import everything else by its own path, such as `@memomori-app/elysium/vite`.
 
-| Path        | Holds                                                              |
-| ----------- | ------------------------------------------------------------------ |
-| `site`      | find pages, read frontmatter, order sections, routes (Node)        |
-| `page`      | the nav, search button, previous and next, and contents            |
-| `templates` | `pageTemplates`: load, pick and fill page templates (Node)         |
-| `outputs`   | Markdown copies, search sections, `llms.txt`, sitemap, link checks |
-| `build`     | `createDocs`: every page and file by route, plus `check` (Node)    |
-| `write`     | `writeDocs`: write a built site to a folder (Node)                 |
-| `vite`      | the [Vite plugin](vite.md)                                         |
-| `og`        | [social cards](social-cards.md) with Satori                        |
-| `client`    | `startDocs`, the browser script                                    |
-| `labels`    | `DEFAULT_LABELS` and the `Labels` type                             |
-| `errors`    | `ElysiumError`, for a problem in the site                          |
+| Path           | Holds                                                              |
+| -------------- | ------------------------------------------------------------------ |
+| `site`         | find pages, read frontmatter, order sections, routes (Node)        |
+| `page`         | the nav, search button, previous and next, and contents            |
+| `templates`    | `pageTemplates`: load, pick and fill page templates (Node)         |
+| `outputs`      | Markdown copies, search sections, `llms.txt`, sitemap, link checks |
+| `build`        | `createDocs`: every page and file by route, plus `check` (Node)    |
+| `write`        | `writeDocs`: write a built site to a folder (Node)                 |
+| `vite`         | the [Vite plugin](vite.md)                                         |
+| `og`           | [social cards](social-cards.md) with Satori                        |
+| `client`       | `startDocs`, the browser script                                    |
+| `theme-button` | `switchTheme` and `markTheme`, the steps of the theme button       |
+| `labels`       | `DEFAULT_LABELS` and the `Labels` type                             |
+| `errors`       | `ElysiumError`, for a problem in the site                          |
 
 Each piece has its own path, so you can build a different kind of site from
 them.

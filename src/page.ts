@@ -2,7 +2,7 @@ import { contentsGroups } from '@memomori-app/charon/contents'
 import type { Heading } from '@memomori-app/charon/heading-links'
 import { escapeHtml } from '@memomori-app/charon/html'
 import { ElysiumError } from './errors.ts'
-import { SEARCH_SHAPES, strokeIcon } from './icons.ts'
+import { SEARCH_SHAPES, strokeIcon, SYSTEM_SHAPE } from './icons.ts'
 import { searchLabels, type Labels } from './labels.ts'
 import {
   encodeSlug,
@@ -27,7 +27,8 @@ const MENU_ICON = strokeIcon(
 )
 const THEME_ICON = strokeIcon(
   16,
-  '<g class="elysium-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></g><path class="elysium-moon" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>',
+  '<g class="elysium-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></g><path class="elysium-moon" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>' +
+    SYSTEM_SHAPE,
 )
 
 /** The icons a header link can name, with the label each has by default. */
@@ -51,7 +52,7 @@ export type Header = {
   logo?: string
   /** Icon links beside the theme button, such as to the repository. */
   links?: HeaderLink[]
-  /** Whether to show the light and dark button; default: true. */
+  /** Whether to show the light, dark and system button; default: true. */
   themeButton?: boolean
 }
 

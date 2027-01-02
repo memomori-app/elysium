@@ -230,30 +230,64 @@ test('a template with its own header opens the nav and the search from it', asyn
   expect(await stayed()).toBe(true)
 })
 
-test('the theme button switches the colors and a full load keeps the choice', async () => {
+const themeButton = () =>
+  page.getByRole('button', { name: 'light, dark and system' })
+const background = () =>
+  page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+const icon = () =>
+  page.evaluate(() =>
+    ['sun', 'moon', 'system'].filter((name) =>
+      [...document.querySelectorAll(`.elysium-${name}`)].some(
+        (shape) => shape.getClientRects().length,
+      ),
+    ),
+  )
+
+test('the theme button goes through dark, light and system, and a full load keeps each', async () => {
   await open()
-  const scheme = () =>
-    page.evaluate(() => document.documentElement.style.colorScheme)
-  const button = page.getByRole('button', { name: 'light and dark' })
-  expect(await scheme()).toBe('')
-  await button.click()
-  expect(await scheme()).toBe('dark')
-  await page.goto(new URL('/a', page.url()).href)
-  expect(await scheme()).toBe('dark')
-  await button.click()
-  expect(await scheme()).toBe('light')
+  const light = await background()
+  expect(await icon()).toEqual(['system'])
+  const seen = []
+  for (let click = 0; click < 3; click++) {
+    await themeButton().click()
+    await page.reload()
+    seen.push([await icon(), (await background()) === light])
+  }
+  expect(seen).toEqual([
+    [['moon'], false],
+    [['sun'], true],
+    [['system'], true],
+  ])
+  await page.emulateMedia({ colorScheme: 'dark' })
+  expect(await background()).not.toBe(light)
+  await themeButton().click()
+  expect(await icon()).toEqual(['sun'])
+  expect(await background()).toBe(light)
 })
 
-test('a dark site opens dark on a light system, and its button turns it light first', async () => {
+test('a dark site opens dark on a light system, and its system step follows the system', async () => {
   await open({ theme: 'dark' })
-  const background = () =>
-    page.evaluate(() => getComputedStyle(document.body).backgroundColor)
   const dark = await background()
-  await page.getByRole('button', { name: 'light and dark' }).click()
-  const light = await background()
-  expect(light).not.toBe(dark)
-  await page.goto(new URL('/a', page.url()).href)
-  expect(await background()).toBe(light)
+  expect(await icon()).toEqual(['moon'])
+  await themeButton().click()
+  expect(await background()).not.toBe(dark)
+  await themeButton().click()
+  await page.reload()
+  expect(await icon()).toEqual(['system'])
+  expect(await background()).not.toBe(dark)
+})
+
+test('a page built before the system step gets its icon', async () => {
+  await open({
+    files: {
+      'index.md': '# Home',
+      '_templates/page.html':
+        '<html><head><link rel="stylesheet" href="/_elysium/index.css"><script type="module" src="/_elysium/index.js"></script></head><body>{{.content}}<button data-elysium-theme><svg viewBox="0 0 24 24"><g class="elysium-sun"><path d="M12 2v2"/></g><path class="elysium-moon" d="M2 2h9"/></svg></button></body></html>',
+    },
+  })
+  await expect.poll(icon).toEqual(['system'])
+  await page.locator('button').click()
+  expect(await icon()).toEqual(['moon'])
 })
 
 test('without the theme button every reader gets the theme of the site, also one who picked another before', async () => {
