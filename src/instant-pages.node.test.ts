@@ -32,7 +32,7 @@ afterAll(() => browser.close())
 
 const long = Array.from({ length: 80 }, (_, i) => `Line ${i}`).join('\n\n')
 const tabs = (last: string) =>
-  `::: tabs\n::: tab {title="First"}\nText\n:::\n::: tab {title="Second"}\n${last}\n:::\n:::`
+  `::: tabs\n::: tab title="First"\nText\n:::\n::: tab title="Second"\n${last}\n:::\n:::`
 const files = {
   'index.md': `# Home\n\n[Down](a.md#deep) [File](notes.txt) [Tab](tabs.md#closed)\n\n${tabs('Home text')}\n\n${long}`,
   'a.md': `# Page A\n\n## One\n\n$x^2$\n\n## Two\n\n${long}\n\n## Deep\n\n${long}`,
