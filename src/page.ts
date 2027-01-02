@@ -66,7 +66,13 @@ export function searchHtml(site: Site, labels: Labels): string {
   return `<button ${searchAttributes(site, labels)} class="elysium-search-button">${strokeIcon(14, SEARCH_SHAPES)}<span>${escapeHtml(labels.search)}</span><kbd>⌘K</kbd></button>`
 }
 
-function groupsHtml(site: Site): string {
+/** The search button as an icon, for a header. */
+export function searchIconHtml(site: Site, labels: Labels): string {
+  return `<button ${searchAttributes(site, labels)} aria-label="${escapeHtml(labels.search)}" class="elysium-icon-button">${strokeIcon(16, SEARCH_SHAPES)}</button>`
+}
+
+/** The page links under their section titles, for any `nav`. */
+export function navPagesHtml(site: Site): string {
   return site.sections
     .map(({ title, pages }) =>
       [
@@ -85,7 +91,7 @@ function groupsHtml(site: Site): string {
 }
 
 export function navHtml(site: Site, labels: Labels): string {
-  const groups = groupsHtml(site)
+  const groups = navPagesHtml(site)
   const search = searchHtml(site, labels)
   const docs = escapeHtml(labels.docs)
   return [
@@ -121,7 +127,7 @@ export function sidebarHtml(
   name: string,
   { logo, links = [], themeButton = true }: Header = {},
 ): string {
-  const groups = groupsHtml(site)
+  const groups = navPagesHtml(site)
   const docs = escapeHtml(labels.docs)
   const mark =
     logo === undefined
@@ -142,7 +148,7 @@ export function sidebarHtml(
     '<div class="elysium-bar">',
     `<button type="button" popovertarget="elysium-sheet" aria-label="${escapeHtml(labels.menu)}" class="elysium-icon-button">${MENU_ICON}</button>`,
     home,
-    `<button ${searchAttributes(site, labels)} aria-label="${escapeHtml(labels.search)}" class="elysium-icon-button">${strokeIcon(16, SEARCH_SHAPES)}</button>`,
+    searchIconHtml(site, labels),
     tools,
     '</div>',
     `<nav popover id="elysium-sheet" aria-label="${docs}" class="elysium-sheet">${groups}</nav>`,
