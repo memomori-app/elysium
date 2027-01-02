@@ -457,7 +457,8 @@
   color: inherit;
 }
 
-/* A heading links to itself: its anchor covers the text instead of adding a #. */
+/* A heading links to itself: its anchor covers the text instead of adding a #.
+   Skipping the anchor's contents keeps the # out of selected and copied text. */
 .elysium-main .charon-heading {
   position: relative;
 }
@@ -470,6 +471,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+  content-visibility: hidden;
   color: transparent;
   opacity: 1;
 }
