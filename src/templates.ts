@@ -36,6 +36,7 @@ export const PLACEHOLDERS = [
   'navPages',
   'sidebar',
   'search',
+  'searchIcon',
   'content',
   'contentsInline',
   'contents',

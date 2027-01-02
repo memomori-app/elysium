@@ -40,6 +40,7 @@ not know fails the build, so a typo never reaches readers.
 | `{{.navPages}}`       | the page links alone, for a [nav of your own](#a-nav-of-your-own)                                                                        |
 | `{{.sidebar}}`        | `{{.nav}}` under the [header](build.md#header); on phones a bar whose menu slides in                                                     |
 | `{{.search}}`         | the search button alone, for a page without `{{.nav}}`                                                                                   |
+| `{{.searchIcon}}`     | the search button as an icon, for a header                                                                                               |
 | `{{.content}}`        | the rendered page; wrap it in `.charon`                                                                                                  |
 | `{{.contentsInline}}` | "On this page" above the content; `docs.css` hides it                                                                                    |
 | `{{.contents}}`       | the "On this page" column                                                                                                                |
@@ -51,7 +52,7 @@ not know fails the build, so a typo never reaches readers.
 | `{{.labels}}`         | the [labels](labels.md), escaped, such as `{{.labels.search}}`                                                                           |
 
 Search and <kbd>Ctrl</kbd> <kbd>K</kbd> work on a page that has the search
-button, from `{{.sidebar}}`, `{{.nav}}` or `{{.search}}`.
+button, from `{{.sidebar}}`, `{{.nav}}`, `{{.search}}` or `{{.searchIcon}}`.
 
 ## The default
 
@@ -285,37 +286,37 @@ on narrow screens.
 
 ### A nav of your own
 
-`{{.nav}}` puts the menu button beside the search on phones. To put it
-elsewhere, build the nav from `{{.search}}` and `{{.navPages}}`. Here the button
-goes before the page title, and slides the nav in:
+On phones, `{{.nav}}` puts a menu button and the search in a row of their own. To
+put them in your site's header, build the nav from `{{.navPages}}`, `{{.search}}`
+and `{{.searchIcon}}`. The menu button opens the sheet by its `id`:
 
 ```html
-<div class="elysium-phone">{{.search}}</div>
-<nav popover id="elysium-sheet" aria-label="Docs" class="elysium-sheet">
-  {{.navPages}}
-</nav>
-<div class="elysium-nav">
-  {{.search}}
-  <nav aria-label="Docs" class="elysium-nav-pages">{{.navPages}}</nav>
-</div>
-<div class="elysium-main">
-  <article class="charon">
-    <div class="elysium-title">
-      <button
-        type="button"
-        popovertarget="elysium-sheet"
-        aria-label="Docs menu"
-        class="elysium-icon-button"
-      >
-        <svg><!-- your icon --></svg>
-      </button>
-      <h1>{{.title}}</h1>
-      {{.markdownLink}}
-    </div>
-    {{.content}}
-  </article>
-</div>
+<header>
+  <button
+    type="button"
+    popovertarget="elysium-sheet"
+    aria-label="Docs menu"
+    class="elysium-icon-button"
+  >
+    <svg><!-- your icon --></svg>
+  </button>
+  <a href="/">Acme</a>
+  {{.searchIcon}}
+</header>
+<main class="elysium-layout">
+  <nav popover id="elysium-sheet" aria-label="Docs" class="elysium-sheet">
+    {{.navPages}}
+  </nav>
+  <div class="elysium-nav">
+    {{.search}}
+    <nav aria-label="Docs" class="elysium-nav-pages">{{.navPages}}</nav>
+  </div>
+  <div class="elysium-main">…</div>
+</main>
 ```
+
+Hide both buttons where the sidebar shows, from `64rem` wide, or from `46.5rem`
+wide and `37.5rem` high.
 
 > [!WARNING] Keep these tags
 >

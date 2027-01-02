@@ -203,8 +203,8 @@ test('on a phone the menu opens the nav, and a link in it closes it again', asyn
   expect(await stayed()).toBe(true)
 })
 
-test('a menu button beside the title opens a nav of the template on every page', async () => {
-  const body = `<main class="elysium-layout"><div class="elysium-phone">{{.search}}</div><nav popover id="elysium-sheet" class="elysium-sheet">{{.navPages}}</nav><div class="elysium-nav"><nav class="elysium-nav-pages">{{.navPages}}</nav></div><div class="elysium-main"><div class="elysium-title"><button popovertarget="elysium-sheet" class="elysium-icon-button">Menu</button><h1>{{.title}}</h1></div>{{.content}}</div></main>`
+test('a template with its own header opens the nav and the search from it', async () => {
+  const body = `<header><button popovertarget="elysium-sheet">Menu</button>{{.searchIcon}}</header><main class="elysium-layout"><nav popover id="elysium-sheet" class="elysium-sheet">{{.navPages}}</nav><div class="elysium-main"><h1>{{.title}}</h1>{{.content}}</div></main>`
   await open({
     files: {
       'index.md': '# Home',
@@ -214,7 +214,6 @@ test('a menu button beside the title opens a nav of the template on every page',
     },
   })
   const button = page.getByRole('button', { name: 'Menu' })
-  expect(await button.isVisible()).toBe(false)
   await page.setViewportSize({ width: 390, height: 700 })
   const sheet = page.locator('#elysium-sheet')
   for (const name of ['Page A', 'Page B']) {
@@ -226,6 +225,8 @@ test('a menu button beside the title opens a nav of the template on every page',
       name,
     ])
   }
+  await page.getByRole('button', { name: 'Search' }).click()
+  await page.locator('.elysium-search[open]').waitFor()
   expect(await stayed()).toBe(true)
 })
 
