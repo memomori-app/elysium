@@ -29,9 +29,11 @@ const opened = () => {
   }
 }
 
-test('an empty search lists the pages read before, then the sections of this page', () => {
+test('an empty search lists the pages read before that the site still has, then the sections of this page', async () => {
   const site = '/empty-search/search-index.json'
-  rememberVisit(site, { route: '/docs/tables', title: 'Tables' })
+  rememberVisit(site, { route: '/docs/tables/', title: 'Old name' })
+  rememberVisit(site, { route: '/docs/deleted', title: 'Deleted' })
+  rememberVisit(site, { route: "/docs/it's-%E8%A1%A8", title: '表' })
   rememberVisit(site, { route: location.pathname, title: 'This page' })
   rememberVisit(site, { route: '/docs/links', title: 'Links' })
   document.body.innerHTML = `
@@ -58,17 +60,36 @@ test('an empty search lists the pages read before, then the sections of this pag
     ])
   const defaults = [
     ['Links', '/docs/links', ''],
+    ['表', '/docs/it%27s-%E8%A1%A8', ''],
     ['Tables', '/docs/tables', ''],
     ['Setup', '#setup', ''],
     ['Keys', '#keys', 'Setup'],
   ]
 
+  expect(rows()).toEqual([])
+  answer(
+    Response.json(
+      [
+        ['/docs/links', 'Links'],
+        ['/docs/tables', 'Tables'],
+        ['/docs/tables#rows', 'Tables'],
+        ['/docs/it%27s-%E8%A1%A8', '表'],
+        [location.pathname, 'This page'],
+      ].map(([route, title], id) => ({
+        id,
+        route,
+        title,
+        heading: '',
+        text: '',
+      })),
+    ),
+  )
+  await vi.waitFor(() => expect(rows()).toEqual(defaults))
   expect(
     [...dialog.querySelectorAll('[role="group"]')].map((group) =>
       group.getAttribute('aria-label'),
     ),
   ).toEqual(['Recent', 'On this page'])
-  expect(rows()).toEqual(defaults)
   expect(dialog.querySelector('[aria-selected="true"]')!.textContent).toBe(
     'Links',
   )
@@ -77,10 +98,9 @@ test('an empty search lists the pages read before, then the sections of this pag
   type('tab')
   expect(dialog.dataset.loading).toBe('')
   type('')
+  await vi.waitFor(() => expect(rows()).toEqual(defaults))
   expect(dialog.dataset.loading).toBeUndefined()
-  expect(rows()).toEqual(defaults)
 
-  answer(Response.json([]))
   vi.unstubAllGlobals()
 })
 
