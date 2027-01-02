@@ -33,6 +33,7 @@ export const PLACEHOLDERS = [
   'image',
   'updated',
   'nav',
+  'navPages',
   'sidebar',
   'search',
   'content',

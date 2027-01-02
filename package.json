@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/elysium",
-  "version": "1.20.0",
+  "version": "1.21.0",
   "description": "Turn a folder of Markdown into a docs site with search.",
   "license": "MIT",
   "homepage": "https://elysium.zerousers.com",

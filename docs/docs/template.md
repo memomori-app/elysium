@@ -37,6 +37,7 @@ not know fails the build, so a typo never reaches readers.
 | `{{.image}}`          | the URL of the page's social card; empty without `og`                                                                                    |
 | `{{.updated}}`        | a `p.elysium-updated` with the last commit date                                                                                          |
 | `{{.nav}}`            | a `details` menu for phones and a sticky `nav`, each with the search button                                                              |
+| `{{.navPages}}`       | the page links alone, for a [nav of your own](#a-nav-of-your-own)                                                                        |
 | `{{.sidebar}}`        | `{{.nav}}` under the [header](build.md#header); on phones a bar whose menu slides in                                                     |
 | `{{.search}}`         | the search button alone, for a page without `{{.nav}}`                                                                                   |
 | `{{.content}}`        | the rendered page; wrap it in `.charon`                                                                                                  |
@@ -282,13 +283,47 @@ know. Where a field is optional, read it with `index`:
 three-column grid lays them out. `docs-layout.css` does that, and stacks them
 on narrow screens.
 
+### A nav of your own
+
+`{{.nav}}` puts the menu button beside the search on phones. To put it
+elsewhere, build the nav from `{{.search}}` and `{{.navPages}}`. Here the button
+goes before the page title, and slides the nav in:
+
+```html
+<div class="elysium-phone">{{.search}}</div>
+<nav popover id="elysium-sheet" aria-label="Docs" class="elysium-sheet">
+  {{.navPages}}
+</nav>
+<div class="elysium-nav">
+  {{.search}}
+  <nav aria-label="Docs" class="elysium-nav-pages">{{.navPages}}</nav>
+</div>
+<div class="elysium-main">
+  <article class="charon">
+    <div class="elysium-title">
+      <button
+        type="button"
+        popovertarget="elysium-sheet"
+        aria-label="Docs menu"
+        class="elysium-icon-button"
+      >
+        <svg><!-- your icon --></svg>
+      </button>
+      <h1>{{.title}}</h1>
+      {{.markdownLink}}
+    </div>
+    {{.content}}
+  </article>
+</div>
+```
+
 > [!WARNING] Keep these tags
 >
 > - Keep `{{.head}}` in the `head`: pages with math put KaTeX's stylesheet
 >   there, and `font` puts its stylesheet and family there. Turning off
 >   `instantPages` works through it too.
 > - Keep what differs from page to page in `.elysium-main`, apart from
->   `{{.sidebar}}`, `{{.nav}}` and `{{.contents}}`. Otherwise [every page loads in full](search.md#instant-pages).
+>   `{{.sidebar}}`, `{{.nav}}`, `{{.navPages}}` and `{{.contents}}`. Otherwise [every page loads in full](search.md#instant-pages).
 > - With the CLI, keep the `_elysium/index.css` and `_elysium/index.js` tags
 >   too, or add your own.
 

@@ -37,6 +37,7 @@ import {
   markCurrent,
   markdownLinkHtml,
   navHtml,
+  navPagesHtml,
   searchHtml,
   searchRouteOf,
   sidebarHtml,
@@ -78,6 +79,7 @@ type Target =
 type Index = {
   site: Site
   nav: string
+  navPages: string
   sidebar: string
   pageOfRoute: Map<string, string>
   fileOfRoute: Map<string, Target>
@@ -397,6 +399,7 @@ export function createDocs(options: DocsOptions): Docs {
     return {
       site,
       nav: navHtml(site, labels),
+      navPages: navPagesHtml(site),
       sidebar: sidebarHtml(site, labels, name, options.header),
       pageOfRoute: new Map(
         site.slugs.map((slug) => [routeOf(base, slug), slug]),
@@ -631,6 +634,7 @@ export function createDocs(options: DocsOptions): Docs {
       image,
       updated: updatedHtml(updatedOf(now, slug), labels, lang),
       nav: markCurrent(now.nav, address),
+      navPages: markCurrent(now.navPages, address),
       sidebar: markCurrent(now.sidebar, address),
       themeScript: themeScriptHtml(base, options.header),
       search: searchHtml(now.site, labels),

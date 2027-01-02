@@ -390,6 +390,16 @@
   margin-bottom: 0;
 }
 
+/* A menu button before the title lines up its icon with the text below. */
+.elysium-title > .elysium-icon-button {
+  margin-right: -0.5rem;
+  margin-left: -0.625rem;
+}
+
+.elysium-title > .elysium-icon-button + h1 {
+  margin-right: auto;
+}
+
 .elysium-title:has(+ .elysium-description) {
   margin-bottom: 0.5rem;
 }
@@ -959,6 +969,7 @@
 @media (width >= 64rem), (width >= 46.5rem) and (height >= 37.5rem) {
   .elysium-phone,
   .elysium-bar,
+  .elysium-title > .elysium-icon-button,
   .elysium-sheet:popover-open {
     display: none;
   }

@@ -203,6 +203,32 @@ test('on a phone the menu opens the nav, and a link in it closes it again', asyn
   expect(await stayed()).toBe(true)
 })
 
+test('a menu button beside the title opens a nav of the template on every page', async () => {
+  const body = `<main class="elysium-layout"><div class="elysium-phone">{{.search}}</div><nav popover id="elysium-sheet" class="elysium-sheet">{{.navPages}}</nav><div class="elysium-nav"><nav class="elysium-nav-pages">{{.navPages}}</nav></div><div class="elysium-main"><div class="elysium-title"><button popovertarget="elysium-sheet" class="elysium-icon-button">Menu</button><h1>{{.title}}</h1></div>{{.content}}</div></main>`
+  await open({
+    files: {
+      'index.md': '# Home',
+      'a.md': '# Page A',
+      'b.md': '# Page B',
+      '_templates/page.html': `{{template "elysium" .}}{{define "elysium-body"}}${body}{{end}}`,
+    },
+  })
+  const button = page.getByRole('button', { name: 'Menu' })
+  expect(await button.isVisible()).toBe(false)
+  await page.setViewportSize({ width: 390, height: 700 })
+  const sheet = page.locator('#elysium-sheet')
+  for (const name of ['Page A', 'Page B']) {
+    await button.click()
+    await sheet.getByRole('link', { name }).click()
+    await title(name)
+    await sheet.waitFor({ state: 'hidden' })
+    expect(await sheet.locator('[aria-current=page]').allInnerTexts()).toEqual([
+      name,
+    ])
+  }
+  expect(await stayed()).toBe(true)
+})
+
 test('the theme button switches the colors and a full load keeps the choice', async () => {
   await open()
   const scheme = () =>

@@ -66,7 +66,8 @@ export function searchHtml(site: Site, labels: Labels): string {
   return `<button ${searchAttributes(site, labels)} class="elysium-search-button">${strokeIcon(14, SEARCH_SHAPES)}<span>${escapeHtml(labels.search)}</span><kbd>⌘K</kbd></button>`
 }
 
-function groupsHtml(site: Site): string {
+/** The page links under their section titles, for any `nav`. */
+export function navPagesHtml(site: Site): string {
   return site.sections
     .map(({ title, pages }) =>
       [
@@ -85,7 +86,7 @@ function groupsHtml(site: Site): string {
 }
 
 export function navHtml(site: Site, labels: Labels): string {
-  const groups = groupsHtml(site)
+  const groups = navPagesHtml(site)
   const search = searchHtml(site, labels)
   const docs = escapeHtml(labels.docs)
   return [
@@ -121,7 +122,7 @@ export function sidebarHtml(
   name: string,
   { logo, links = [], themeButton = true }: Header = {},
 ): string {
-  const groups = groupsHtml(site)
+  const groups = navPagesHtml(site)
   const docs = escapeHtml(labels.docs)
   const mark =
     logo === undefined
