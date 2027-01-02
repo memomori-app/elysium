@@ -108,9 +108,6 @@ in the `head`, after your stylesheets, so the saved choice applies before the
 page paints. To draw the choice, style on `data-elysium-colors` of the root, which
 is `system`, `light` or `dark`.
 
-The [MemoMori docs](https://memomori.app/docs) use their own button in a header
-above the sidebar.
-
 ## Font
 
 The default theme sets every page, code included, in JetBrains Mono. Elysium

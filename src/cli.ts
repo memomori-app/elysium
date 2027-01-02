@@ -31,7 +31,8 @@ Build a docs site from every Markdown file under <dir>.
                           instead; give it twice for a bold title
       --config <file>     JSON with any of the above, plus sections, links,
                           icon, header, theme, font, lang, labels,
-                          contents and instantPages;
+                          contents, instantPages, stylesheets
+                          and scripts;
                           default: <dir>/elysium.json
   -h, --help              show this help
 `

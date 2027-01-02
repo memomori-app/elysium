@@ -11,8 +11,8 @@ elysium build docs -o site
 That reads every `.md` file under `docs/` and writes a finished site to
 `site/`. Every page gets:
 
-- a header with the site name, your [logo and links](#header), and a light and
-  dark button
+- a header with the site name, your [logo and links](#header), and a button
+  for light, dark and system
 - a sidebar, previous and next links, and an "On this page" list
 - an anchor link on every `h2` and `h3`
 - links between pages by file path, `[Install](install.md)`, or by wikilink,
@@ -92,6 +92,8 @@ the file:
 |                  | `labels`       | English                                          |
 |                  | `contents`     | `{ "minHeadings": 3 }`                           |
 |                  | `instantPages` | `true`                                           |
+|                  | `stylesheets`  | `[]`                                             |
+|                  | `scripts`      | `[]`                                             |
 
 `--diagram-font Inter` is `"diagrams": { "fontFamily": "Inter" }` in the file.
 
@@ -108,6 +110,8 @@ the file:
   [Light and dark](labels.md#light-and-dark).
 - `font` sets the family every page uses, and a stylesheet to link. See
   [Font](labels.md#font).
+- `stylesheets` and `scripts` list the URLs of more stylesheets and module scripts
+  for every page.
 - `icon` is the URL of the favicon, such as `/favicon.svg` or a `data:` URL.
 - `lang` and `labels` set the language; see [Labels and styles](labels.md).
 
