@@ -15,7 +15,7 @@ Open search from the sidebar, or press <kbd>Ctrl</kbd> <kbd>K</kbd>
   of it up front.
 - An empty search lists the last five pages you opened, then the current
   page's `h2` and `h3` sections. The browser keeps the visited pages in
-  `localStorage`, per site.
+  `localStorage`, per site. Pages the site no longer has are left out.
 - Results that hold every word of the query come up. When there are none, those
   that hold some of the words do. Filler words such as "how" and "the" count
   only on their own.
