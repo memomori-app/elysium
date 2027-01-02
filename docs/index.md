@@ -38,8 +38,8 @@ MemoMori, but uses no React. To change the look, see
 
 ## Related projects
 
-Elysium builds the docs of [MemoMori](https://memomori.app), a Markdown notes
-app, and of [Charon](https://charon.zerousers.com) and
+Elysium builds the docs of [MemoMori](https://memomori.app), a Markdown-based
+digital garden, and of [Charon](https://charon.zerousers.com) and
 [Obol](https://obol.zerousers.com). Charon renders the pages, and Obol fills
 the page templates.
 
