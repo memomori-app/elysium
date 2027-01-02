@@ -126,11 +126,11 @@ logo and links beside it:
 }
 ```
 
-| Key           | Means                                                      |
-| ------------- | ---------------------------------------------------------- |
-| `logo`        | the URL of a picture, or `<svg>` markup                    |
-| `links`       | icon links, each with an `icon`, an `href` and a `label`   |
-| `themeButton` | `false` removes the light and dark button; default: `true` |
+| Key           | Means                                                              |
+| ------------- | ------------------------------------------------------------------ |
+| `logo`        | the URL of a picture, or `<svg>` markup                            |
+| `links`       | icon links, each with an `icon`, an `href` and a `label`           |
+| `themeButton` | `false` removes the light, dark and system button; default: `true` |
 
 - A logo given as `<svg>` markup can use `currentColor`, so it is black in light
   and white in dark. It goes into the page twice, so leave out `id`s. A picture

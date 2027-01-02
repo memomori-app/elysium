@@ -24,7 +24,7 @@ export type Labels = {
 export const DEFAULT_LABELS: Labels = {
   docs: 'Docs',
   menu: 'Docs menu',
-  theme: 'Switch between light and dark',
+  theme: 'Switch between light, dark and system',
   moreDocs: 'More docs',
   onThisPage: 'On this page',
   previous: '← Previous',

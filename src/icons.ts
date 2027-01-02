@@ -3,3 +3,6 @@ export const strokeIcon = (size: number, shapes: string) =>
 
 export const SEARCH_SHAPES =
   '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'
+
+export const SYSTEM_SHAPE =
+  '<g class="elysium-system"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></g>'

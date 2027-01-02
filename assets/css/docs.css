@@ -172,14 +172,18 @@
   height: 1rem;
 }
 
-/* The moon shows on a light page and the sun on a dark one. */
-.elysium-sun {
-  stroke: transparent;
-  stroke: light-dark(transparent, currentColor);
+/* The theme button shows the reader's choice: a sun, a moon, or a screen for
+   the system. */
+.elysium-sun,
+.elysium-moon,
+:is([data-elysium-colors='light'], [data-elysium-colors='dark'])
+  .elysium-system {
+  display: none;
 }
 
-.elysium-moon {
-  stroke: light-dark(currentColor, transparent);
+[data-elysium-colors='light'] .elysium-sun,
+[data-elysium-colors='dark'] .elysium-moon {
+  display: inline;
 }
 
 @media (scripting: none) {

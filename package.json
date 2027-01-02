@@ -1,6 +1,6 @@
 {
   "name": "@memomori-app/elysium",
-  "version": "1.21.0",
+  "version": "1.22.0",
   "description": "Turn a folder of Markdown into a docs site with search.",
   "license": "MIT",
   "homepage": "https://elysium.zerousers.com",
@@ -27,6 +27,7 @@
     "./page": "./src/page.ts",
     "./site": "./src/site.ts",
     "./templates": "./src/templates.ts",
+    "./theme-button": "./src/theme-button.ts",
     "./vite": "./src/vite.ts",
     "./write": "./src/write.ts",
     "./docs-site.css": "./assets/css/docs-site.css",
@@ -89,6 +90,10 @@
       "./templates": {
         "types": "./dist/templates.d.ts",
         "default": "./dist/templates.js"
+      },
+      "./theme-button": {
+        "types": "./dist/theme-button.d.ts",
+        "default": "./dist/theme-button.js"
       },
       "./vite": {
         "types": "./dist/vite.d.ts",
