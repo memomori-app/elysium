@@ -267,6 +267,8 @@ const TYPES: Record<string, string> = {
   css: 'text/css; charset=utf-8',
   csv: 'text/csv; charset=utf-8',
   gif: 'image/gif',
+  heic: 'image/heic',
+  heif: 'image/heif',
   html: 'text/html; charset=utf-8',
   ico: 'image/x-icon',
   jpeg: 'image/jpeg',
