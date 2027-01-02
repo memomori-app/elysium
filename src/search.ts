@@ -5,11 +5,10 @@ import {
 } from '@memomori-app/charon/heading-links'
 import { SEARCH_SHAPES, strokeIcon } from './icons.ts'
 import { fillLabel, type SearchLabels } from './labels.ts'
-import { recentVisits } from './recent.ts'
+import { pagesRead, recentVisits } from './recent.ts'
 import { createEngine, type Hit } from './search-engine.ts'
 
 const shown = 20
-const recents = 5
 const before = 24
 const length = 200
 
@@ -39,7 +38,10 @@ function load(url: string) {
       if (!response.ok) throw new Error(`search index: ${response.status}`)
       return response.json()
     })
-    .then((entries: SearchEntry[]) => createEngine(entries))
+    .then(async (entries: SearchEntry[]) => ({
+      entries,
+      search: await createEngine(entries),
+    }))
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(
@@ -144,11 +146,14 @@ function headingsOfPage(): { id: string; text: string; context: string }[] {
   })
 }
 
-function suggestions(site: string, labels: SearchLabels) {
-  const visited = recentVisits(site)
-    .filter(({ route }) => route !== location.pathname)
-    .slice(0, recents)
-    .map(({ route, title }) => option(route, icons.page, [new Text(title)], ''))
+function suggestions(
+  site: string,
+  labels: SearchLabels,
+  entries: SearchEntry[],
+) {
+  const visited = pagesRead(site, entries, location.pathname).map(
+    ({ route, title }) => option(route, icons.page, [new Text(title)], ''),
+  )
   const headings = headingsOfPage().map(({ id, text, context }) =>
     option(`#${id}`, icons.section, [new Text(text)], context),
   )
@@ -218,7 +223,6 @@ function build(url: string, labels: SearchLabels) {
     return (engine = loading)
   }
   index().catch(() => {})
-  let defaults = suggestions(url, labels)
   let state: SearchState = { kind: 'listed', rows: [], selected: 0 }
 
   const select = (index: number, reveal: boolean) => {
@@ -252,28 +256,38 @@ function build(url: string, labels: SearchLabels) {
 
   const run = async () => {
     const query = input.value.trim()
-    if (!query) {
+    const suggest = (entries: SearchEntry[]) => {
+      const { rows, groups } = suggestions(url, labels, entries)
       delete dialog.dataset.loading
-      list.hidden = !defaults.rows.length
-      return show(defaults.rows, defaults.groups, 0)
+      list.hidden = !rows.length
+      show(rows, groups, 0)
+      return rows
     }
-    list.hidden = false
+    // Only the index knows which visited pages the site still has.
+    if (!query && !recentVisits(url).length) return suggest([])
+    if (query) list.hidden = false
     dialog.dataset.loading = ''
     const loading: SearchState = { kind: 'loading', opens: false }
     state = loading
-    let hits: Hit[] | undefined
+    let loaded: Awaited<ReturnType<typeof load>> | undefined
     try {
-      hits = (await index())(query).slice(0, shown)
+      loaded = await index()
     } catch {}
     if (state !== loading) return
+    if (!query) {
+      const rows = suggest(loaded?.entries ?? [])
+      if (loading.opens && dialog.open) rows[0]?.click()
+      return
+    }
     delete dialog.dataset.loading
-    if (!hits) {
+    if (!loaded) {
       const note = element('p', 'elysium-search-note', labels.searchFailed)
       note.setAttribute('role', 'alert')
       show([], [note])
       state = { kind: 'failed' }
       return
     }
+    const hits = loaded.search(query).slice(0, shown)
     if (!hits.length)
       return show([], [element('p', 'elysium-search-note', labels.noMatches)])
     const found = hits.map(row)
@@ -307,9 +321,9 @@ function build(url: string, labels: SearchLabels) {
     if (moved) {
       url = nextUrl
       engine = undefined
+      list.replaceChildren()
       index().catch(() => {})
     }
-    defaults = suggestions(url, labels)
     // Another site's index: what is typed is searched again in it.
     if (moved || state.kind === 'failed' || !input.value.trim()) void run()
   }

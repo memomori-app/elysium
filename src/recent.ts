@@ -1,6 +1,9 @@
+import type { SearchEntry } from './outputs.ts'
+
 export type Visit = { route: string; title: string }
 
 const kept = 6
+const listed = 5
 
 const keyOf = (site: string) => `elysium-recent:${site}`
 
@@ -32,4 +35,30 @@ export function rememberVisit(site: string, visit: Visit) {
   try {
     localStorage.setItem(keyOf(site), JSON.stringify(visits))
   } catch {}
+}
+
+/** One spelling for a page's address, however a host or browser writes it. */
+function pageOf(route: string): string {
+  const path = route.replace(/#.*/, '').replace(/(?<=.)\/$/, '')
+  try {
+    return decodeURIComponent(path)
+  } catch {
+    return path
+  }
+}
+
+/** The pages read before that the site still has, as its index names them. */
+export function pagesRead(
+  site: string,
+  entries: SearchEntry[],
+  current: string,
+): Visit[] {
+  const pages = new Map<string, Visit>()
+  for (const { route, title } of entries)
+    if (!route.includes('#')) pages.set(pageOf(route), { route, title })
+  pages.delete(pageOf(current))
+  const read = recentVisits(site).flatMap(
+    ({ route }) => pages.get(pageOf(route)) ?? [],
+  )
+  return [...new Set(read)].slice(0, listed)
 }
