@@ -29,6 +29,7 @@ All of it is optional:
 | ------------- | ----------------------------------------------------------------------------------- |
 | `title`       | the page title; falls back to a leading `# Heading`, then the file name             |
 | `nav`         | a shorter label for the sidebar                                                     |
+| `badge`       | a word after the title and the sidebar link, such as `Pro`; see [badges](#badges)   |
 | `description` | the line under the title, the meta tag, the search entry and the line in `llms.txt` |
 | `order`       | the page's place in its section, before titles sort the rest                        |
 | `template`    | the [template](template.md#a-template-per-page) to use, by its path in the folder   |
@@ -43,6 +44,25 @@ A hidden page stays out of the sidebar, previous and next, search, `llms.txt`,
 
 Frontmatter is YAML, so quote a value that holds `: `:
 `description: "Step one: install"`.
+
+## Badges
+
+`badge` marks a page that differs from the rest, such as one about a paid or a
+beta feature:
+
+```md
+---
+title: Backups
+badge: Pro
+---
+```
+
+To mark a whole [section](#sections), give it the badge. The sidebar shows it
+once, after the section's title, and each page shows it after its own:
+
+```json
+{ "title": "Integrations", "badge": "Pro", "pages": ["api", "webhooks"] }
+```
 
 ## Sections
 

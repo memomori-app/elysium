@@ -17,6 +17,18 @@ function labelOf(site: Site, slug: string): string {
   return page.nav ?? page.title
 }
 
+function badgeHtml(badge: string | undefined): string {
+  return badge ? ` <span class="elysium-badge">${escapeHtml(badge)}</span>` : ''
+}
+
+/** The badge of a page, or else of its section. */
+export function badgeOf(site: Site, slug: string): string | undefined {
+  return (
+    site.pages.get(slug)!.badge ??
+    site.sections.find(({ pages }) => pages.includes(slug))?.badge
+  )
+}
+
 export function searchRouteOf(base: string): string {
   return fileRouteOf(base, 'search-index.json')
 }
@@ -75,19 +87,23 @@ export function searchIconHtml(site: Site, labels: Labels): string {
 /** The page links under their section titles, for any `nav`. */
 export function navPagesHtml(site: Site): string {
   return site.sections
-    .map(({ title, pages }) =>
-      [
+    .map(({ title, pages, badge: shared }) => {
+      const pageHtml = (slug: string) => {
+        const { badge } = site.pages.get(slug)!
+        const shown = title && badge === shared ? '' : badgeHtml(badge)
+        return `<li><a href="${routeOf(site.base, encodeSlug(slug))}">${escapeHtml(labelOf(site, slug))}${shown}</a></li>`
+      }
+      return [
         '<div class="elysium-nav-group">',
-        title ? `<p class="elysium-label">${escapeHtml(title)}</p>` : '',
+        title
+          ? `<p class="elysium-label">${escapeHtml(title)}${badgeHtml(shared)}</p>`
+          : '',
         '<ul>',
-        ...pages.map(
-          (slug) =>
-            `<li><a href="${routeOf(site.base, encodeSlug(slug))}">${escapeHtml(labelOf(site, slug))}</a></li>`,
-        ),
+        ...pages.map(pageHtml),
         '</ul>',
         '</div>',
-      ].join(''),
-    )
+      ].join('')
+    })
     .join('')
 }
 

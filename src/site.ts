@@ -19,7 +19,12 @@ import {
   type Source,
 } from './source.ts'
 
-export type Section = { title: string; pages: string[] }
+export type Section = {
+  title: string
+  pages: string[]
+  /** A word after the title, such as `Pro`, which its pages take too. */
+  badge?: string
+}
 
 export type DocPage = {
   slug: string
@@ -27,6 +32,8 @@ export type DocPage = {
   path: string
   title: string
   nav?: string
+  /** A word after the title and the sidebar link, such as `Pro`. */
+  badge?: string
   description?: string
   order?: number
   template?: string
@@ -150,6 +157,7 @@ export function parsePage(source: string, file: string, slug: string): DocPage {
     path: file,
     title: title ?? (slug ? humanize(slug.split('/').at(-1)!) : 'Home'),
     nav: text(fields.nav),
+    badge: text(fields.badge),
     description: text(fields.description),
     order: typeof order === 'number' ? order : undefined,
     template: text(fields.template),

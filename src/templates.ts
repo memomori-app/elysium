@@ -23,6 +23,7 @@ export const PLACEHOLDERS = [
   'lang',
   'name',
   'title',
+  'badge',
   'documentTitle',
   'description',
   'url',

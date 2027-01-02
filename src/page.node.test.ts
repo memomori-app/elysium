@@ -1,10 +1,12 @@
 import { expect, test } from 'vitest'
 import { DEFAULT_LABELS as labels } from './labels.ts'
 import {
+  badgeOf,
   contentsAsideHtml,
   markCurrent,
   markdownLinkHtml,
   navHtml,
+  navPagesHtml,
   sidebarHtml,
   stepsHtml,
   updatedHtml,
@@ -47,6 +49,29 @@ test('the nav labels a page by its nav name, marks the current one and leaves an
   expect(nav).toContain('<p class="elysium-label">Write</p>')
   expect(nav.match(/class="elysium-label"/g)).toHaveLength(2)
   expect(nav.match(/aria-current/g)).toHaveLength(2)
+})
+
+test("a section's badge shows once in the nav, and its pages take it", () => {
+  const badged: Site = {
+    ...site,
+    pages: new Map([
+      ...site.pages,
+      ['install', { ...page('install', 'Install'), badge: 'Beta' }],
+      ['syntax', { ...page('syntax', 'Syntax'), badge: 'Pro' }],
+      ['links', page('links', 'Links')],
+    ]),
+    sections: [
+      { title: '', pages: ['', 'install'] },
+      { title: 'Write', badge: 'Pro', pages: ['syntax', 'links'] },
+    ],
+  }
+  const nav = navPagesHtml(badged)
+  expect(nav).toContain('Write <span class="elysium-badge">Pro</span></p>')
+  expect(nav).toContain('Install <span class="elysium-badge">Beta</span></a>')
+  expect(nav.match(/>Pro</g)).toHaveLength(1)
+  expect(badgeOf(badged, 'links')).toBe('Pro')
+  expect(badgeOf(badged, 'install')).toBe('Beta')
+  expect(badgeOf(badged, '')).toBeUndefined()
 })
 
 test('the steps link the pages on either side across sections', () => {

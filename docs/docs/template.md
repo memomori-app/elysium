@@ -26,6 +26,7 @@ not know fails the build, so a typo never reaches readers.
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `{{.lang}}`           | `lang`, such as `en`                                                                                                                     |
 | `{{.title}}`          | the page title, escaped                                                                                                                  |
+| `{{.badge}}`          | the page's [badge](pages.md#badges), escaped, or empty                                                                                   |
 | `{{.documentTitle}}`  | `Install — Acme` for the `<title>`, or the title alone when it is the site name                                                          |
 | `{{.description}}`    | the page description, escaped, or empty                                                                                                  |
 | `{{.name}}`           | the site name, escaped                                                                                                                   |
@@ -81,7 +82,7 @@ Elysium's own template:
       <div class="elysium-main">
         <article class="charon">
           <div class="elysium-title">
-            <h1>{{.title}}</h1>
+            <h1>{{.title}}{{with .badge}} <span class="elysium-badge">{{.}}</span>{{end}}</h1>
             {{.markdownLink}}
           </div>
           {{with .description}}<p class="elysium-description">{{.}}</p>{{end}}
